@@ -147,13 +147,13 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Combined Report Header & Actions */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-slate-950">
             Combined Report of All
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Complete consolidated ledger for {trip.tripName} · {analytics.activeLeadsCount}{' '}
+          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+            Consolidated ledger for {trip.tripName} · {analytics.activeLeadsCount}{' '}
             leads · {analytics.defaultTotalTravellers} total travellers
           </p>
         </div>
@@ -162,7 +162,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
           <button
             type="button"
             onClick={handleCopySummary}
-            className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             {copied ? (
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -176,7 +176,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
             type="button"
             disabled={downloadingPdf}
             onClick={handleDownloadPdf}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <FileText className="w-4 h-4 shrink-0" />
             <span>{downloadingPdf ? 'Generating...' : 'Final Report PDF'}</span>
@@ -186,7 +186,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
             type="button"
             disabled={downloading}
             onClick={handleDownload}
-            className="col-span-2 sm:col-span-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            className="col-span-2 sm:col-span-1 min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>{downloading ? 'Exporting...' : 'Excel (.xlsx)'}</span>
@@ -196,36 +196,36 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
 
       {/* Section 1: Consolidated KPIs */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
-          <span className="block text-[11px] font-medium text-slate-500">
+        <div className="bg-slate-900 text-white rounded-2xl p-4">
+          <span className="block text-[11px] font-medium text-slate-300">
             Total Trip Spend
           </span>
-          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tabular-nums mt-1">
             {formatAmount(analytics.totalTripExpense, trip.currency)}
           </span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
           <span className="block text-[11px] font-medium text-slate-500">
             Avg / Person
           </span>
-          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 mt-1">
             {formatAmount(analytics.avgPerPersonCost, trip.currency)}
           </span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
           <span className="block text-[11px] font-medium text-slate-500">
             Pool Collected
           </span>
-          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 mt-1">
             {formatAmount(analytics.totalPoolCollected, trip.currency)}
           </span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
           <span className="block text-[11px] font-medium text-slate-500">
             Pool Cash Left
           </span>
           <span
-            className={`block text-base font-bold font-mono tabular-nums mt-1 ${
+            className={`block text-base sm:text-lg font-bold font-display tabular-nums mt-1 ${
               round2(analytics.remainingPoolCash) < 0
                 ? 'text-rose-700'
                 : 'text-teal-700'
@@ -234,19 +234,19 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
             {formatAmount(analytics.remainingPoolCash, trip.currency)}
           </span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
           <span className="block text-[11px] font-medium text-slate-500">
             Settled So Far
           </span>
-          <span className="block text-base font-bold font-mono tabular-nums text-emerald-700 mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-emerald-700 mt-1">
             {formatAmount(analytics.totalSettledSoFar, trip.currency)}
           </span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
           <span className="block text-[11px] font-medium text-slate-500">
             Unsettled Left
           </span>
-          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 mt-1">
             {formatAmount(analytics.remainingUnsettledTransfers, trip.currency)}
           </span>
         </div>
@@ -254,8 +254,8 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
 
       {/* Section 2: Member-Wise Combined Ledger */}
       <section className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">
+        <div className="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
+          <h3 className="font-display text-base font-bold text-slate-950">
             All Members — Paid, Share &amp; Live Balance
           </h3>
           <span className="text-xs text-slate-500 tabular-nums">
@@ -274,10 +274,10 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   : 'text-slate-600';
 
             return (
-              <div key={ms.member.id} className="p-3.5 space-y-2.5">
+              <div key={ms.member.id} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">
+                    <p className="text-sm font-semibold text-slate-950 truncate">
                       {ms.slotIndex}. {ms.member.name}
                     </p>
                     <p className="text-[11px] text-slate-500 tabular-nums">
@@ -287,21 +287,21 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                     </p>
                   </div>
                   <span
-                    className={`text-xs font-bold font-mono tabular-nums shrink-0 ${statusClass}`}
+                    className={`text-xs font-bold font-display tabular-nums shrink-0 ${statusClass}`}
                   >
                     {formatAmount(ms.remainingBalance, trip.currency, true)}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-[11px] bg-slate-50/80 rounded-xl p-2.5">
+                <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-slate-100">
                   <div>
                     <span className="block text-slate-400">Total Paid</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-semibold text-slate-900 tabular-nums">
                       {formatAmount(ms.totalPaid, trip.currency)}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-400">Actual Share</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-semibold text-slate-900 tabular-nums">
                       {formatAmount(ms.actualFamilyShare, trip.currency)}
                     </span>
                   </div>
@@ -309,10 +309,10 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                     <span className="block text-slate-400">Status</span>
                     <span className={`font-semibold tabular-nums ${statusClass}`}>
                       {ms.liveStatusType === 'receive'
-                        ? 'TO RECEIVE'
+                        ? 'To Receive'
                         : ms.liveStatusType === 'due'
-                          ? 'DUE'
-                          : 'SETTLED'}
+                          ? 'Due'
+                          : 'Settled'}
                     </span>
                   </div>
                 </div>
@@ -325,33 +325,33 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">Sr.</th>
-                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">
+              <tr className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
+                <th className="py-3 px-3.5 font-semibold whitespace-nowrap">Sr.</th>
+                <th className="py-3 px-3.5 font-semibold whitespace-nowrap">
                   Family Lead
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Heads
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Pool Paid
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Direct Paid
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Total Paid
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Actual Share
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Settled
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold text-right whitespace-nowrap">
                   Remaining
                 </th>
-                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">
+                <th className="py-3 px-3.5 font-semibold whitespace-nowrap">
                   Status
                 </th>
               </tr>
@@ -367,37 +367,37 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
 
                 return (
                   <tr key={ms.member.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-slate-500">
+                    <td className="py-3 px-3.5 font-mono tabular-nums text-slate-500">
                       {ms.slotIndex}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                    <td className="py-3 px-3.5 font-semibold text-slate-950 whitespace-nowrap">
                       {ms.member.name}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-700">
                       {ms.member.defaultHeadcount}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-700">
                       {formatAmount(ms.poolContribution, trip.currency)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-700">
                       {formatAmount(ms.directExpensePaid, trip.currency)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                    <td className="py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950">
                       {formatAmount(ms.totalPaid, trip.currency)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800">
+                    <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-800">
                       {formatAmount(ms.actualFamilyShare, trip.currency)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                    <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-600">
                       {formatAmount(ms.settledViaTransfers, trip.currency, true)}
                     </td>
                     <td
-                      className={`py-2.5 px-3 text-right font-mono font-bold tabular-nums ${statusClass}`}
+                      className={`py-3 px-3.5 text-right font-mono font-bold tabular-nums ${statusClass}`}
                     >
                       {formatAmount(ms.remainingBalance, trip.currency, true)}
                     </td>
                     <td
-                      className={`py-2.5 px-3 font-semibold whitespace-nowrap tabular-nums ${statusClass}`}
+                      className={`py-3 px-3.5 font-semibold whitespace-nowrap tabular-nums ${statusClass}`}
                     >
                       {ms.liveStatusLabel}
                     </td>
@@ -406,32 +406,32 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
               })}
             </tbody>
             <tfoot>
-              <tr className="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
-                <td className="py-2.5 px-3" colSpan={2}>
-                  TOTAL
+              <tr className="bg-slate-50 border-t border-slate-200 font-bold text-slate-950">
+                <td className="py-3 px-3.5" colSpan={2}>
+                  Total
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {totals.heads}
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {formatAmount(totals.pool, trip.currency)}
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {formatAmount(totals.direct, trip.currency)}
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {formatAmount(totals.paid, trip.currency)}
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {formatAmount(totals.share, trip.currency)}
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {formatAmount(totals.settled, trip.currency, true)}
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                <td className="py-3 px-3.5 text-right font-mono tabular-nums">
                   {formatAmount(totals.remaining, trip.currency, true)}
                 </td>
-                <td className="py-2.5 px-3" />
+                <td className="py-3 px-3.5" />
               </tr>
             </tfoot>
           </table>
@@ -441,8 +441,8 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
       {/* Section 3 & 4: Category Breakdown + Settlement Plan */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <section className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200/80">
-            <h3 className="text-sm font-semibold text-slate-900">
+          <div className="px-5 py-3.5 border-b border-slate-200/80">
+            <h3 className="font-display text-base font-bold text-slate-950">
               Category Breakdown
             </h3>
           </div>
@@ -463,15 +463,15 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                     className="px-4 py-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
+                      <p className="text-sm font-medium text-slate-950 truncate">
                         {cs.category}
                       </p>
-                      <p className="text-[11px] text-slate-500 font-mono tabular-nums">
+                      <p className="text-[11px] text-slate-500 tabular-nums">
                         {formatAmount(cs.avgPerPerson, trip.currency)}/person ·{' '}
                         {(cs.percentOfTotal * 100).toFixed(1)}%
                       </p>
                     </div>
-                    <span className="text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                    <span className="text-sm font-bold font-display tabular-nums text-slate-950 shrink-0">
                       {formatAmount(cs.totalSpent, trip.currency)}
                     </span>
                   </div>
@@ -483,15 +483,15 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2.5 px-3 font-semibold">Category</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">
+                <tr className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
+                  <th className="py-3 px-3.5 font-semibold">Category</th>
+                  <th className="py-3 px-3.5 font-semibold text-right">
                     Total Spent
                   </th>
-                  <th className="py-2.5 px-3 font-semibold text-right">
+                  <th className="py-3 px-3.5 font-semibold text-right">
                     Avg / Person
                   </th>
-                  <th className="py-2.5 px-3 font-semibold text-right">%</th>
+                  <th className="py-3 px-3.5 font-semibold text-right">%</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -499,17 +499,17 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   .filter((c) => c.totalSpent > 0)
                   .sort((a, b) => b.totalSpent - a.totalSpent)
                   .map((cs) => (
-                    <tr key={cs.category}>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                    <tr key={cs.category} className="hover:bg-slate-50/60">
+                      <td className="py-3 px-3.5 font-medium text-slate-950">
                         {cs.category}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      <td className="py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950">
                         {formatAmount(cs.totalSpent, trip.currency)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                      <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-600">
                         {formatAmount(cs.avgPerPerson, trip.currency)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                      <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-600">
                         {(cs.percentOfTotal * 100).toFixed(1)}%
                       </td>
                     </tr>
@@ -518,7 +518,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-6 px-3 text-center text-slate-500"
+                      className="py-6 px-3.5 text-center text-slate-500"
                     >
                       No expenses recorded yet.
                     </td>
@@ -530,8 +530,8 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200/80">
-            <h3 className="text-sm font-semibold text-slate-900">
+          <div className="px-5 py-3.5 border-b border-slate-200/80">
+            <h3 className="font-display text-base font-bold text-slate-950">
               Who-Pays-Whom Transfer Plan
             </h3>
           </div>
@@ -549,7 +549,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   className="px-4 py-3 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">
+                    <p className="text-sm font-medium text-slate-950 truncate">
                       {t.fromName} &rarr; {t.toName}
                     </p>
                     <p
@@ -561,11 +561,11 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                     >
                       {t.status}
                       {t.settledRecord?.datePaid
-                        ? ` (${t.settledRecord.datePaid})`
+                        ? ` · ${t.settledRecord.datePaid}`
                         : ''}
                     </p>
                   </div>
-                  <span className="text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                  <span className="text-sm font-bold font-display tabular-nums text-slate-950 shrink-0">
                     {formatAmount(t.amount, trip.currency)}
                   </span>
                 </div>
@@ -577,13 +577,13 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2.5 px-3 font-semibold">From</th>
-                  <th className="py-2.5 px-3 font-semibold">To</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">
+                <tr className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
+                  <th className="py-3 px-3.5 font-semibold">From</th>
+                  <th className="py-3 px-3.5 font-semibold">To</th>
+                  <th className="py-3 px-3.5 font-semibold text-right">
                     Amount
                   </th>
-                  <th className="py-2.5 px-3 font-semibold">Status</th>
+                  <th className="py-3 px-3.5 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -591,25 +591,25 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-6 px-3 text-center text-slate-500"
+                      className="py-6 px-3.5 text-center text-slate-500"
                     >
                       All balances are settled.
                     </td>
                   </tr>
                 ) : (
                   analytics.allTransfers.map((t) => (
-                    <tr key={t.key}>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                    <tr key={t.key} className="hover:bg-slate-50/60">
+                      <td className="py-3 px-3.5 font-medium text-slate-950">
                         {t.fromName}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                      <td className="py-3 px-3.5 font-medium text-slate-950">
                         {t.toName}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      <td className="py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950">
                         {formatAmount(t.amount, trip.currency)}
                       </td>
                       <td
-                        className={`py-2.5 px-3 font-semibold whitespace-nowrap ${
+                        className={`py-3 px-3.5 font-semibold whitespace-nowrap ${
                           t.status === 'Paid / Settled'
                             ? 'text-emerald-700'
                             : 'text-amber-700'
@@ -632,11 +632,11 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
       {/* Section 5: Combined Expenses & Pool Deposits Log */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">
+          <div className="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 className="font-display text-base font-bold text-slate-950">
               All Expenses ({sortedExpenses.length})
             </h3>
-            <span className="text-xs font-mono font-semibold text-slate-700 tabular-nums">
+            <span className="text-xs font-display font-semibold text-slate-700 tabular-nums">
               {formatAmount(analytics.totalTripExpense, trip.currency)}
             </span>
           </div>
@@ -654,7 +654,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   className="px-4 py-3 flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">
+                    <p className="text-sm font-medium text-slate-950 truncate">
                       {expense.description}
                     </p>
                     <p className="text-[11px] text-slate-500 mt-0.5">
@@ -663,7 +663,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="block text-sm font-bold font-mono tabular-nums text-slate-900">
+                    <span className="block text-sm font-bold font-display tabular-nums text-slate-950">
                       {formatAmount(expense.amount, trip.currency)}
                     </span>
                     <span className="block text-[11px] text-slate-400 tabular-nums">
@@ -679,13 +679,13 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2.5 px-3 font-semibold">Date</th>
-                  <th className="py-2.5 px-3 font-semibold">Description</th>
-                  <th className="py-2.5 px-3 font-semibold">Category</th>
-                  <th className="py-2.5 px-3 font-semibold">Paid By</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Heads</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                <tr className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
+                  <th className="py-3 px-3.5 font-semibold">Date</th>
+                  <th className="py-3 px-3.5 font-semibold">Description</th>
+                  <th className="py-3 px-3.5 font-semibold">Category</th>
+                  <th className="py-3 px-3.5 font-semibold">Paid By</th>
+                  <th className="py-3 px-3.5 font-semibold text-right">Heads</th>
+                  <th className="py-3 px-3.5 font-semibold text-right">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -693,30 +693,30 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-6 px-3 text-center text-slate-500"
+                      className="py-6 px-3.5 text-center text-slate-500"
                     >
                       No expenses logged yet.
                     </td>
                   </tr>
                 ) : (
                   sortedExpenses.map(({ expense, totalHeads }) => (
-                    <tr key={expense.id}>
-                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <tr key={expense.id} className="hover:bg-slate-50/60">
+                      <td className="py-3 px-3.5 font-mono tabular-nums text-slate-500 whitespace-nowrap">
                         {expense.date}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                      <td className="py-3 px-3.5 font-medium text-slate-950">
                         {expense.description}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-3.5 text-slate-600 whitespace-nowrap">
                         {expense.category}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-3.5 text-slate-700 whitespace-nowrap">
                         {memberNameById[expense.paidBy] ?? 'Common Pool'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                      <td className="py-3 px-3.5 text-right font-mono tabular-nums text-slate-600">
                         {totalHeads}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      <td className="py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950">
                         {formatAmount(expense.amount, trip.currency)}
                       </td>
                     </tr>
@@ -728,11 +728,11 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
         </section>
 
         <section className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">
+          <div className="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 className="font-display text-base font-bold text-slate-950">
               All Pool Deposits ({sortedDeposits.length})
             </h3>
-            <span className="text-xs font-mono font-semibold text-teal-700 tabular-nums">
+            <span className="text-xs font-display font-semibold text-teal-700 tabular-nums">
               {formatAmount(analytics.totalPoolCollected, trip.currency)}
             </span>
           </div>
@@ -750,14 +750,14 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   className="px-4 py-3 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">
+                    <p className="text-sm font-medium text-slate-950 truncate">
                       {memberNameById[dep.memberId] ?? 'Unknown'}
                     </p>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       {dep.date} · {dep.paymentMode}
                     </p>
                   </div>
-                  <span className="text-sm font-bold font-mono tabular-nums text-teal-700 shrink-0">
+                  <span className="text-sm font-bold font-display tabular-nums text-teal-700 shrink-0">
                     +{formatAmount(dep.amount, trip.currency)}
                   </span>
                 </div>
@@ -769,11 +769,11 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2.5 px-3 font-semibold">Date</th>
-                  <th className="py-2.5 px-3 font-semibold">Member</th>
-                  <th className="py-2.5 px-3 font-semibold">Mode</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                <tr className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
+                  <th className="py-3 px-3.5 font-semibold">Date</th>
+                  <th className="py-3 px-3.5 font-semibold">Member</th>
+                  <th className="py-3 px-3.5 font-semibold">Mode</th>
+                  <th className="py-3 px-3.5 font-semibold text-right">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -781,24 +781,24 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-6 px-3 text-center text-slate-500"
+                      className="py-6 px-3.5 text-center text-slate-500"
                     >
                       No pool deposits logged yet.
                     </td>
                   </tr>
                 ) : (
                   sortedDeposits.map((dep) => (
-                    <tr key={dep.id}>
-                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <tr key={dep.id} className="hover:bg-slate-50/60">
+                      <td className="py-3 px-3.5 font-mono tabular-nums text-slate-500 whitespace-nowrap">
                         {dep.date}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                      <td className="py-3 px-3.5 font-medium text-slate-950">
                         {memberNameById[dep.memberId] ?? 'Unknown'}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-3.5 text-slate-600 whitespace-nowrap">
                         {dep.paymentMode}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-teal-700">
+                      <td className="py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-teal-700">
                         {formatAmount(dep.amount, trip.currency)}
                       </td>
                     </tr>

@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CzCJ0MMk.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-BtJzCAME.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12142,6 +12142,19 @@ var createLucideIcon = (iconName, iconNode) => {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowDownLeft = createLucideIcon("arrow-down-left", [["path", {
+	d: "M17 7 7 17",
+	key: "15tmo1"
+}], ["path", {
+	d: "M17 17H7V7",
+	key: "1org7z"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ArrowLeft = createLucideIcon("arrow-left", [["path", {
 	d: "m12 19-7-7 7-7",
 	key: "1l729n"
@@ -12168,28 +12181,13 @@ var ArrowRight = createLucideIcon("arrow-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Calendar = createLucideIcon("calendar", [
-	["path", {
-		d: "M8 2v4",
-		key: "1cmpym"
-	}],
-	["path", {
-		d: "M16 2v4",
-		key: "4m81vk"
-	}],
-	["rect", {
-		width: "18",
-		height: "18",
-		x: "3",
-		y: "4",
-		rx: "2",
-		key: "1hopcy"
-	}],
-	["path", {
-		d: "M3 10h18",
-		key: "8toen8"
-	}]
-]);
+var ArrowUpRight = createLucideIcon("arrow-up-right", [["path", {
+	d: "M7 7h10v10",
+	key: "1tivn9"
+}], ["path", {
+	d: "M7 17 17 7",
+	key: "1vkiza"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12296,6 +12294,21 @@ var CircleQuestionMark = createLucideIcon("circle-question-mark", [
 var Clock = createLucideIcon("clock", [["path", {
 	d: "M12 6v6l4 2",
 	key: "mmk7yg"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Compass = createLucideIcon("compass", [["path", {
+	d: "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
+	key: "9ktpf1"
 }], ["circle", {
 	cx: "12",
 	cy: "12",
@@ -13199,7 +13212,7 @@ var BottomSheet = ({ open, onClose, title, subtitle, children, footer }) => {
 	}, [open, onClose]);
 	if (!open) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-slate-950/50 backdrop-blur-[2px]",
+		className: "fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-slate-950/55 backdrop-blur-[3px] p-0 lg:p-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": title,
@@ -13207,18 +13220,18 @@ var BottomSheet = ({ open, onClose, title, subtitle, children, footer }) => {
 			if (e.target === e.currentTarget) onClose();
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full lg:max-w-xl bg-white rounded-t-3xl lg:rounded-2xl shadow-2xl border border-slate-200/80 max-h-[92dvh] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-150",
+			className: "w-full lg:max-w-xl bg-white rounded-t-3xl lg:rounded-2xl shadow-2xl border border-slate-200/90 max-h-[92dvh] flex flex-col overflow-hidden animate-sheet-enter",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "lg:hidden pt-3 pb-1 flex justify-center shrink-0",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1.5 rounded-full bg-slate-300" })
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1 rounded-full bg-slate-300" })
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between px-5 py-3.5 border-b border-slate-200/80 shrink-0",
+					className: "flex items-center justify-between px-5 py-4 border-b border-slate-200/80 shrink-0",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0 pr-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-semibold text-slate-900 truncate",
+							className: "font-display text-lg font-semibold text-slate-950 truncate",
 							children: title
 						}), subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs text-slate-500 truncate mt-0.5",
@@ -13228,16 +13241,16 @@ var BottomSheet = ({ open, onClose, title, subtitle, children, footer }) => {
 						type: "button",
 						onClick: onClose,
 						"aria-label": "Close",
-						className: "min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors",
+						className: "min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4",
+					className: "flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-4",
 					children
 				}),
 				footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "px-5 py-3.5 border-t border-slate-200/80 bg-slate-50/80 pb-safe shrink-0",
+					className: "px-5 py-3.5 border-t border-slate-200/80 bg-slate-50/90 pb-safe shrink-0",
 					children: footer
 				})
 			]
@@ -39534,10 +39547,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-DnUTyvBw.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-BfIgyXrv.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BT-QaUXv.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-DBNjb9aA.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -59518,7 +59531,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-Cv-IVF4w.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DyPL03ar.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60685,7 +60698,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BJyn1As2.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-4oZMPurZ.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -66376,14 +66389,14 @@ var CombinedReportView = ({ trip, analytics }) => {
 		className: "space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+				className: "bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-base sm:text-lg font-bold text-slate-900",
+					className: "font-display text-lg sm:text-xl font-bold text-slate-950",
 					children: "Combined Report of All"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "text-xs text-slate-500 mt-0.5",
+					className: "text-xs text-slate-500 mt-0.5 tabular-nums",
 					children: [
-						"Complete consolidated ledger for ",
+						"Consolidated ledger for ",
 						trip.tripName,
 						" · ",
 						analytics.activeLeadsCount,
@@ -66398,21 +66411,21 @@ var CombinedReportView = ({ trip, analytics }) => {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: handleCopySummary,
-							className: "min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							className: "min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
 							children: [copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 text-emerald-600 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4 text-slate-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copied ? "Copied" : "Copy Summary" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							disabled: downloadingPdf,
 							onClick: handleDownloadPdf,
-							className: "min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							className: "min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdf ? "Generating..." : "Final Report PDF" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							disabled: downloading,
 							onClick: handleDownload,
-							className: "col-span-2 sm:col-span-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							className: "col-span-2 sm:col-span-1 min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloading ? "Exporting..." : "Excel (.xlsx)" })]
 						})
 					]
@@ -66422,62 +66435,62 @@ var CombinedReportView = ({ trip, analytics }) => {
 				className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5",
+						className: "bg-slate-900 text-white rounded-2xl p-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-[11px] font-medium text-slate-500",
+							className: "block text-[11px] font-medium text-slate-300",
 							children: "Total Trip Spend"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-base font-bold font-mono tabular-nums text-slate-900 mt-1",
+							className: "block text-base sm:text-lg font-bold font-display tabular-nums mt-1",
 							children: formatAmount(analytics.totalTripExpense, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5",
+						className: "bg-white rounded-2xl border border-slate-200/90 p-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-[11px] font-medium text-slate-500",
 							children: "Avg / Person"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-base font-bold font-mono tabular-nums text-slate-900 mt-1",
+							className: "block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 mt-1",
 							children: formatAmount(analytics.avgPerPersonCost, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5",
+						className: "bg-white rounded-2xl border border-slate-200/90 p-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-[11px] font-medium text-slate-500",
 							children: "Pool Collected"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-base font-bold font-mono tabular-nums text-slate-900 mt-1",
+							className: "block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 mt-1",
 							children: formatAmount(analytics.totalPoolCollected, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5",
+						className: "bg-white rounded-2xl border border-slate-200/90 p-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-[11px] font-medium text-slate-500",
 							children: "Pool Cash Left"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: `block text-base font-bold font-mono tabular-nums mt-1 ${round2(analytics.remainingPoolCash) < 0 ? "text-rose-700" : "text-teal-700"}`,
+							className: `block text-base sm:text-lg font-bold font-display tabular-nums mt-1 ${round2(analytics.remainingPoolCash) < 0 ? "text-rose-700" : "text-teal-700"}`,
 							children: formatAmount(analytics.remainingPoolCash, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5",
+						className: "bg-white rounded-2xl border border-slate-200/90 p-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-[11px] font-medium text-slate-500",
 							children: "Settled So Far"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-base font-bold font-mono tabular-nums text-emerald-700 mt-1",
+							className: "block text-base sm:text-lg font-bold font-display tabular-nums text-emerald-700 mt-1",
 							children: formatAmount(analytics.totalSettledSoFar, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5",
+						className: "bg-white rounded-2xl border border-slate-200/90 p-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-[11px] font-medium text-slate-500",
 							children: "Unsettled Left"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-base font-bold font-mono tabular-nums text-slate-900 mt-1",
+							className: "block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 mt-1",
 							children: formatAmount(analytics.remainingUnsettledTransfers, trip.currency)
 						})]
 					})
@@ -66487,9 +66500,9 @@ var CombinedReportView = ({ trip, analytics }) => {
 				className: "bg-white rounded-2xl border border-slate-200/90 overflow-hidden",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-4 py-3 border-b border-slate-200/80 flex items-center justify-between",
+						className: "px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-sm font-semibold text-slate-900",
+							className: "font-display text-base font-bold text-slate-950",
 							children: "All Members — Paid, Share & Live Balance"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "text-xs text-slate-500 tabular-nums",
@@ -66501,13 +66514,13 @@ var CombinedReportView = ({ trip, analytics }) => {
 						children: analytics.memberSummaries.map((ms) => {
 							const statusClass = ms.liveStatusType === "receive" ? "text-emerald-700" : ms.liveStatusType === "due" ? "text-rose-700" : "text-slate-600";
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-3.5 space-y-2.5",
+								className: "p-4 space-y-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-start justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "min-w-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-sm font-semibold text-slate-900 truncate",
+											className: "text-sm font-semibold text-slate-950 truncate",
 											children: [
 												ms.slotIndex,
 												". ",
@@ -66526,24 +66539,24 @@ var CombinedReportView = ({ trip, analytics }) => {
 											]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `text-xs font-bold font-mono tabular-nums shrink-0 ${statusClass}`,
+										className: `text-xs font-bold font-display tabular-nums shrink-0 ${statusClass}`,
 										children: formatAmount(ms.remainingBalance, trip.currency, true)
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-3 gap-2 text-[11px] bg-slate-50/80 rounded-xl p-2.5",
+									className: "grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-slate-100",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "block text-slate-400",
 											children: "Total Paid"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-mono font-semibold text-slate-900 tabular-nums",
+											className: "font-semibold text-slate-900 tabular-nums",
 											children: formatAmount(ms.totalPaid, trip.currency)
 										})] }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "block text-slate-400",
 											children: "Actual Share"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-mono font-semibold text-slate-900 tabular-nums",
+											className: "font-semibold text-slate-900 tabular-nums",
 											children: formatAmount(ms.actualFamilyShare, trip.currency)
 										})] }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -66553,7 +66566,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 												children: "Status"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: `font-semibold tabular-nums ${statusClass}`,
-												children: ms.liveStatusType === "receive" ? "TO RECEIVE" : ms.liveStatusType === "due" ? "DUE" : "SETTLED"
+												children: ms.liveStatusType === "receive" ? "To Receive" : ms.liveStatusType === "due" ? "Due" : "Settled"
 											})]
 										})
 									]
@@ -66567,46 +66580,46 @@ var CombinedReportView = ({ trip, analytics }) => {
 							className: "w-full text-left border-collapse text-xs",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "bg-slate-50 text-slate-600 border-b border-slate-200",
+									className: "bg-slate-50/90 text-slate-600 border-b border-slate-200",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold whitespace-nowrap",
 											children: "Sr."
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold whitespace-nowrap",
 											children: "Family Lead"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Heads"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Pool Paid"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Direct Paid"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Total Paid"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Actual Share"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Settled"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold text-right whitespace-nowrap",
 											children: "Remaining"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold whitespace-nowrap",
+											className: "py-3 px-3.5 font-semibold whitespace-nowrap",
 											children: "Status"
 										})
 									]
@@ -66619,43 +66632,43 @@ var CombinedReportView = ({ trip, analytics }) => {
 											className: "hover:bg-slate-50/70",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 font-mono tabular-nums text-slate-500",
+													className: "py-3 px-3.5 font-mono tabular-nums text-slate-500",
 													children: ms.slotIndex
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap",
+													className: "py-3 px-3.5 font-semibold text-slate-950 whitespace-nowrap",
 													children: ms.member.name
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-700",
+													className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-700",
 													children: ms.member.defaultHeadcount
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-700",
+													className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-700",
 													children: formatAmount(ms.poolContribution, trip.currency)
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-700",
+													className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-700",
 													children: formatAmount(ms.directExpensePaid, trip.currency)
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900",
+													className: "py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950",
 													children: formatAmount(ms.totalPaid, trip.currency)
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-800",
+													className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-800",
 													children: formatAmount(ms.actualFamilyShare, trip.currency)
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-600",
+													className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-600",
 													children: formatAmount(ms.settledViaTransfers, trip.currency, true)
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: `py-2.5 px-3 text-right font-mono font-bold tabular-nums ${statusClass}`,
+													className: `py-3 px-3.5 text-right font-mono font-bold tabular-nums ${statusClass}`,
 													children: formatAmount(ms.remainingBalance, trip.currency, true)
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: `py-2.5 px-3 font-semibold whitespace-nowrap tabular-nums ${statusClass}`,
+													className: `py-3 px-3.5 font-semibold whitespace-nowrap tabular-nums ${statusClass}`,
 													children: ms.liveStatusLabel
 												})
 											]
@@ -66663,42 +66676,42 @@ var CombinedReportView = ({ trip, analytics }) => {
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("tfoot", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "bg-slate-50 border-t border-slate-200 font-bold text-slate-900",
+									className: "bg-slate-50 border-t border-slate-200 font-bold text-slate-950",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3",
+											className: "py-3 px-3.5",
 											colSpan: 2,
-											children: "TOTAL"
+											children: "Total"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: totals.heads
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: formatAmount(totals.pool, trip.currency)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: formatAmount(totals.direct, trip.currency)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: formatAmount(totals.paid, trip.currency)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: formatAmount(totals.share, trip.currency)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: formatAmount(totals.settled, trip.currency, true)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums",
+											className: "py-3 px-3.5 text-right font-mono tabular-nums",
 											children: formatAmount(totals.remaining, trip.currency, true)
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "py-2.5 px-3" })
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "py-3 px-3.5" })
 									]
 								}) })
 							]
@@ -66712,9 +66725,9 @@ var CombinedReportView = ({ trip, analytics }) => {
 					className: "bg-white rounded-2xl border border-slate-200/90 overflow-hidden",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "px-4 py-3 border-b border-slate-200/80",
+							className: "px-5 py-3.5 border-b border-slate-200/80",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-sm font-semibold text-slate-900",
+								className: "font-display text-base font-bold text-slate-950",
 								children: "Category Breakdown"
 							})
 						}),
@@ -66728,10 +66741,10 @@ var CombinedReportView = ({ trip, analytics }) => {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-sm font-medium text-slate-900 truncate",
+										className: "text-sm font-medium text-slate-950 truncate",
 										children: cs.category
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-[11px] text-slate-500 font-mono tabular-nums",
+										className: "text-[11px] text-slate-500 tabular-nums",
 										children: [
 											formatAmount(cs.avgPerPerson, trip.currency),
 											"/person ·",
@@ -66741,7 +66754,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 										]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0",
+									className: "text-sm font-bold font-display tabular-nums text-slate-950 shrink-0",
 									children: formatAmount(cs.totalSpent, trip.currency)
 								})]
 							}, cs.category))
@@ -66751,47 +66764,50 @@ var CombinedReportView = ({ trip, analytics }) => {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 								className: "w-full text-left border-collapse text-xs",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "bg-slate-50 text-slate-600 border-b border-slate-200",
+									className: "bg-slate-50/90 text-slate-600 border-b border-slate-200",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Category"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "Total Spent"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "Avg / Person"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "%"
 										})
 									]
 								}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tbody", {
 									className: "divide-y divide-slate-100",
-									children: [analytics.categorySummaries.filter((c) => c.totalSpent > 0).sort((a, b) => b.totalSpent - a.totalSpent).map((cs) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-medium text-slate-900",
-											children: cs.category
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900",
-											children: formatAmount(cs.totalSpent, trip.currency)
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-600",
-											children: formatAmount(cs.avgPerPerson, trip.currency)
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-600",
-											children: [(cs.percentOfTotal * 100).toFixed(1), "%"]
-										})
-									] }, cs.category)), analytics.categorySummaries.every((c) => c.totalSpent === 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									children: [analytics.categorySummaries.filter((c) => c.totalSpent > 0).sort((a, b) => b.totalSpent - a.totalSpent).map((cs) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "hover:bg-slate-50/60",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-medium text-slate-950",
+												children: cs.category
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950",
+												children: formatAmount(cs.totalSpent, trip.currency)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-600",
+												children: formatAmount(cs.avgPerPerson, trip.currency)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+												className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-600",
+												children: [(cs.percentOfTotal * 100).toFixed(1), "%"]
+											})
+										]
+									}, cs.category)), analytics.categorySummaries.every((c) => c.totalSpent === 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										colSpan: 4,
-										className: "py-6 px-3 text-center text-slate-500",
+										className: "py-6 px-3.5 text-center text-slate-500",
 										children: "No expenses recorded yet."
 									}) })]
 								})]
@@ -66802,9 +66818,9 @@ var CombinedReportView = ({ trip, analytics }) => {
 					className: "bg-white rounded-2xl border border-slate-200/90 overflow-hidden",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "px-4 py-3 border-b border-slate-200/80",
+							className: "px-5 py-3.5 border-b border-slate-200/80",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-sm font-semibold text-slate-900",
+								className: "font-display text-base font-bold text-slate-950",
 								children: "Who-Pays-Whom Transfer Plan"
 							})
 						}),
@@ -66818,7 +66834,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-sm font-medium text-slate-900 truncate",
+										className: "text-sm font-medium text-slate-950 truncate",
 										children: [
 											t.fromName,
 											" → ",
@@ -66826,10 +66842,10 @@ var CombinedReportView = ({ trip, analytics }) => {
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: `text-[11px] font-semibold mt-0.5 ${t.status === "Paid / Settled" ? "text-emerald-700" : "text-amber-700"}`,
-										children: [t.status, t.settledRecord?.datePaid ? ` (${t.settledRecord.datePaid})` : ""]
+										children: [t.status, t.settledRecord?.datePaid ? ` · ${t.settledRecord.datePaid}` : ""]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0",
+									className: "text-sm font-bold font-display tabular-nums text-slate-950 shrink-0",
 									children: formatAmount(t.amount, trip.currency)
 								})]
 							}, t.key))
@@ -66839,22 +66855,22 @@ var CombinedReportView = ({ trip, analytics }) => {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 								className: "w-full text-left border-collapse text-xs",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "bg-slate-50 text-slate-600 border-b border-slate-200",
+									className: "bg-slate-50/90 text-slate-600 border-b border-slate-200",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "From"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "To"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "Amount"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Status"
 										})
 									]
@@ -66862,26 +66878,29 @@ var CombinedReportView = ({ trip, analytics }) => {
 									className: "divide-y divide-slate-100",
 									children: analytics.allTransfers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										colSpan: 4,
-										className: "py-6 px-3 text-center text-slate-500",
+										className: "py-6 px-3.5 text-center text-slate-500",
 										children: "All balances are settled."
-									}) }) : analytics.allTransfers.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-medium text-slate-900",
-											children: t.fromName
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-medium text-slate-900",
-											children: t.toName
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900",
-											children: formatAmount(t.amount, trip.currency)
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: `py-2.5 px-3 font-semibold whitespace-nowrap ${t.status === "Paid / Settled" ? "text-emerald-700" : "text-amber-700"}`,
-											children: [t.status, t.settledRecord?.datePaid ? ` (${t.settledRecord.datePaid})` : ""]
-										})
-									] }, t.key))
+									}) }) : analytics.allTransfers.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "hover:bg-slate-50/60",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-medium text-slate-950",
+												children: t.fromName
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-medium text-slate-950",
+												children: t.toName
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950",
+												children: formatAmount(t.amount, trip.currency)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+												className: `py-3 px-3.5 font-semibold whitespace-nowrap ${t.status === "Paid / Settled" ? "text-emerald-700" : "text-amber-700"}`,
+												children: [t.status, t.settledRecord?.datePaid ? ` (${t.settledRecord.datePaid})` : ""]
+											})
+										]
+									}, t.key))
 								})]
 							})
 						})
@@ -66894,16 +66913,16 @@ var CombinedReportView = ({ trip, analytics }) => {
 					className: "lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 overflow-hidden",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-4 py-3 border-b border-slate-200/80 flex items-center justify-between",
+							className: "px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-								className: "text-sm font-semibold text-slate-900",
+								className: "font-display text-base font-bold text-slate-950",
 								children: [
 									"All Expenses (",
 									sortedExpenses.length,
 									")"
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-mono font-semibold text-slate-700 tabular-nums",
+								className: "text-xs font-display font-semibold text-slate-700 tabular-nums",
 								children: formatAmount(analytics.totalTripExpense, trip.currency)
 							})]
 						}),
@@ -66917,7 +66936,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-sm font-medium text-slate-900 truncate",
+										className: "text-sm font-medium text-slate-950 truncate",
 										children: expense.description
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-[11px] text-slate-500 mt-0.5",
@@ -66933,7 +66952,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "text-right shrink-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-sm font-bold font-mono tabular-nums text-slate-900",
+										className: "block text-sm font-bold font-display tabular-nums text-slate-950",
 										children: formatAmount(expense.amount, trip.currency)
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "block text-[11px] text-slate-400 tabular-nums",
@@ -66947,30 +66966,30 @@ var CombinedReportView = ({ trip, analytics }) => {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 								className: "w-full text-left border-collapse text-xs",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "bg-slate-50 text-slate-600 border-b border-slate-200",
+									className: "bg-slate-50/90 text-slate-600 border-b border-slate-200",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Date"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Description"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Category"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Paid By"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "Heads"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "Amount"
 										})
 									]
@@ -66978,34 +66997,37 @@ var CombinedReportView = ({ trip, analytics }) => {
 									className: "divide-y divide-slate-100",
 									children: sortedExpenses.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										colSpan: 6,
-										className: "py-6 px-3 text-center text-slate-500",
+										className: "py-6 px-3.5 text-center text-slate-500",
 										children: "No expenses logged yet."
-									}) }) : sortedExpenses.map(({ expense, totalHeads }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-mono tabular-nums text-slate-500 whitespace-nowrap",
-											children: expense.date
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-medium text-slate-900",
-											children: expense.description
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-slate-600 whitespace-nowrap",
-											children: expense.category
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-slate-700 whitespace-nowrap",
-											children: memberNameById[expense.paidBy] ?? "Common Pool"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono tabular-nums text-slate-600",
-											children: totalHeads
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900",
-											children: formatAmount(expense.amount, trip.currency)
-										})
-									] }, expense.id))
+									}) }) : sortedExpenses.map(({ expense, totalHeads }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "hover:bg-slate-50/60",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-mono tabular-nums text-slate-500 whitespace-nowrap",
+												children: expense.date
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-medium text-slate-950",
+												children: expense.description
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-slate-600 whitespace-nowrap",
+												children: expense.category
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-slate-700 whitespace-nowrap",
+												children: memberNameById[expense.paidBy] ?? "Common Pool"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-right font-mono tabular-nums text-slate-600",
+												children: totalHeads
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-slate-950",
+												children: formatAmount(expense.amount, trip.currency)
+											})
+										]
+									}, expense.id))
 								})]
 							})
 						})
@@ -67014,16 +67036,16 @@ var CombinedReportView = ({ trip, analytics }) => {
 					className: "lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-4 py-3 border-b border-slate-200/80 flex items-center justify-between",
+							className: "px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-								className: "text-sm font-semibold text-slate-900",
+								className: "font-display text-base font-bold text-slate-950",
 								children: [
 									"All Pool Deposits (",
 									sortedDeposits.length,
 									")"
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-mono font-semibold text-teal-700 tabular-nums",
+								className: "text-xs font-display font-semibold text-teal-700 tabular-nums",
 								children: formatAmount(analytics.totalPoolCollected, trip.currency)
 							})]
 						}),
@@ -67037,7 +67059,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-sm font-medium text-slate-900 truncate",
+										className: "text-sm font-medium text-slate-950 truncate",
 										children: memberNameById[dep.memberId] ?? "Unknown"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-[11px] text-slate-500 mt-0.5",
@@ -67048,7 +67070,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 										]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-sm font-bold font-mono tabular-nums text-teal-700 shrink-0",
+									className: "text-sm font-bold font-display tabular-nums text-teal-700 shrink-0",
 									children: ["+", formatAmount(dep.amount, trip.currency)]
 								})]
 							}, dep.id))
@@ -67058,22 +67080,22 @@ var CombinedReportView = ({ trip, analytics }) => {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 								className: "w-full text-left border-collapse text-xs",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "bg-slate-50 text-slate-600 border-b border-slate-200",
+									className: "bg-slate-50/90 text-slate-600 border-b border-slate-200",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Date"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Member"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold",
+											className: "py-3 px-3.5 font-semibold",
 											children: "Mode"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "py-2.5 px-3 font-semibold text-right",
+											className: "py-3 px-3.5 font-semibold text-right",
 											children: "Amount"
 										})
 									]
@@ -67081,26 +67103,29 @@ var CombinedReportView = ({ trip, analytics }) => {
 									className: "divide-y divide-slate-100",
 									children: sortedDeposits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										colSpan: 4,
-										className: "py-6 px-3 text-center text-slate-500",
+										className: "py-6 px-3.5 text-center text-slate-500",
 										children: "No pool deposits logged yet."
-									}) }) : sortedDeposits.map((dep) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-mono tabular-nums text-slate-500 whitespace-nowrap",
-											children: dep.date
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 font-medium text-slate-900",
-											children: memberNameById[dep.memberId] ?? "Unknown"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-slate-600 whitespace-nowrap",
-											children: dep.paymentMode
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-teal-700",
-											children: formatAmount(dep.amount, trip.currency)
-										})
-									] }, dep.id))
+									}) }) : sortedDeposits.map((dep) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "hover:bg-slate-50/60",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-mono tabular-nums text-slate-500 whitespace-nowrap",
+												children: dep.date
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 font-medium text-slate-950",
+												children: memberNameById[dep.memberId] ?? "Unknown"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-slate-600 whitespace-nowrap",
+												children: dep.paymentMode
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-3 px-3.5 text-right font-mono font-semibold tabular-nums text-teal-700",
+												children: formatAmount(dep.amount, trip.currency)
+											})
+										]
+									}, dep.id))
 								})]
 							})
 						})
@@ -67143,19 +67168,19 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 	};
 	const activeCategories = analytics.categorySummaries.filter((c) => c.totalSpent > 0);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
+		className: "space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit",
+				className: "flex items-center gap-1 p-1 bg-slate-200/75 rounded-xl w-full sm:w-fit",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => setViewMode("dashboard"),
-					className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "dashboard" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+					className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "dashboard" ? "bg-white text-slate-950 shadow-xs" : "text-slate-600 hover:text-slate-950"}`,
 					children: "Live Dashboard"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => setViewMode("combined"),
-					className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "combined" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+					className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "combined" ? "bg-white text-slate-950 shadow-xs" : "text-slate-600 hover:text-slate-950"}`,
 					children: "Combined Report of All"
 				})]
 			}),
@@ -67165,21 +67190,21 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 				"aria-label": "Trip summary metrics",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3",
+					className: "grid grid-cols-2 lg:grid-cols-4 gap-3",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 min-w-0",
+							className: "bg-slate-900 text-white rounded-2xl p-4 sm:p-5 min-w-0 flex flex-col justify-between",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] sm:text-xs font-medium text-slate-500 truncate",
+									className: "text-xs font-medium text-slate-300 truncate",
 									children: "Total Trip Expense"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-lg sm:text-2xl font-bold text-slate-900 font-mono tabular-nums mt-1 truncate",
+									className: "text-xl sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate",
 									children: formatAmount(analytics.totalTripExpense, trip.currency)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-[11px] sm:text-xs text-slate-500 mt-1.5 tabular-nums truncate",
+									className: "text-[11px] sm:text-xs text-slate-300 mt-2 tabular-nums truncate",
 									children: [
 										trip.expenses.length,
 										" ",
@@ -67193,41 +67218,41 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 min-w-0",
+							className: "bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 min-w-0 flex flex-col justify-between",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] sm:text-xs font-medium text-slate-500 truncate",
+									className: "text-xs font-medium text-slate-500 truncate",
 									children: "Avg Per-Person Cost"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-lg sm:text-2xl font-bold text-slate-900 font-mono tabular-nums mt-1 truncate",
+									className: "text-xl sm:text-2xl font-bold text-slate-950 font-display tabular-nums mt-1.5 truncate",
 									children: formatAmount(analytics.avgPerPersonCost, trip.currency)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-[11px] sm:text-xs text-slate-500 mt-1.5 tabular-nums truncate",
+									className: "text-[11px] sm:text-xs text-slate-500 mt-2 tabular-nums truncate",
 									children: [
 										analytics.activeLeadsCount,
-										" leads · ",
-										analytics.defaultTotalTravellers,
+										" leads ·",
 										" ",
-										"heads"
+										analytics.defaultTotalTravellers,
+										" heads"
 									]
 								})
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 min-w-0",
+							className: "bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 min-w-0 flex flex-col justify-between",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] sm:text-xs font-medium text-slate-500 truncate",
+									className: "text-xs font-medium text-slate-500 truncate",
 									children: "Pool Cash Left"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: `text-lg sm:text-2xl font-bold font-mono tabular-nums mt-1 truncate ${round2(analytics.remainingPoolCash) < 0 ? "text-rose-700" : "text-teal-700"}`,
+									className: `text-xl sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate ${round2(analytics.remainingPoolCash) < 0 ? "text-rose-700" : "text-teal-700"}`,
 									children: formatAmount(analytics.remainingPoolCash, trip.currency)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-[11px] sm:text-xs text-slate-500 mt-1.5 tabular-nums truncate",
+									className: "text-[11px] sm:text-xs text-slate-500 mt-2 tabular-nums truncate",
 									children: [
 										formatAmount(analytics.totalPoolCollected, trip.currency),
 										" in ·",
@@ -67239,18 +67264,18 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 min-w-0",
+							className: "bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 min-w-0 flex flex-col justify-between",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] sm:text-xs font-medium text-slate-500 truncate",
+									className: "text-xs font-medium text-slate-500 truncate",
 									children: "Unsettled Transfers"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-lg sm:text-2xl font-bold text-slate-900 font-mono tabular-nums mt-1 truncate",
+									className: "text-xl sm:text-2xl font-bold text-slate-950 font-display tabular-nums mt-1.5 truncate",
 									children: formatAmount(analytics.remainingUnsettledTransfers, trip.currency)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-[11px] sm:text-xs text-slate-500 mt-1.5 tabular-nums truncate",
+									className: "text-[11px] sm:text-xs text-slate-500 mt-2 tabular-nums truncate",
 									children: [
 										analytics.pendingTransfers.length,
 										" pending ·",
@@ -67266,33 +67291,33 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "lg:col-span-7 space-y-3",
+					className: "lg:col-span-7 space-y-3.5",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
+							className: "flex items-end justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-base font-semibold text-slate-900",
-								children: "All-Member Status"
+								className: "font-display text-lg font-bold text-slate-950",
+								children: "All-Member Balances"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs text-slate-500",
-								children: "Tap any member to inspect their personal ledger"
+								children: "Tap any family lead to inspect their personal ledger"
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "text-xs font-medium text-slate-500 tabular-nums",
 								children: [analytics.activeLeadsCount, " leads"]
 							})]
 						}),
 						trip.expenses.length === 0 && trip.poolDeposits.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-white rounded-2xl border border-slate-200/90 p-6 text-center space-y-3",
+							className: "bg-white rounded-2xl border border-slate-200/90 p-7 text-center space-y-3",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto",
+									className: "w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, { className: "w-5 h-5" })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-sm font-semibold text-slate-900",
+									className: "font-display text-base font-bold text-slate-950",
 									children: "Ready for your first expense or pool deposit"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-500 mt-1",
+									className: "text-xs text-slate-500 mt-1 max-w-sm mx-auto",
 									children: "Log bills as you travel and balances will calculate live for every family."
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -67304,49 +67329,49 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
 							children: analytics.memberSummaries.map((ms) => {
-								const badgeStyle = ms.liveStatusType === "receive" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : ms.liveStatusType === "due" ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-slate-100 text-slate-700 border-slate-200";
-								const balColor = ms.liveStatusType === "receive" ? "text-emerald-700" : ms.liveStatusType === "due" ? "text-rose-700" : "text-slate-600";
+								const statusColor = ms.liveStatusType === "receive" ? "text-emerald-700" : ms.liveStatusType === "due" ? "text-rose-700" : "text-slate-500";
+								const StatusIcon = ms.liveStatusType === "receive" ? ArrowDownLeft : ms.liveStatusType === "due" ? ArrowUpRight : CircleCheck;
+								const statusText = ms.liveStatusType === "receive" ? "To Receive" : ms.liveStatusType === "due" ? "Due to Pay" : "Settled";
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => onSelectMemberView(ms.member.id),
-									className: "text-left bg-white rounded-2xl border border-slate-200/90 hover:border-teal-600/50 p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
+									className: "text-left bg-white rounded-2xl border border-slate-200/90 hover:border-teal-600/60 p-4 sm:p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-start justify-between gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "text-sm font-semibold text-slate-900 truncate",
+												className: "font-display text-base font-bold text-slate-950 truncate",
 												children: ms.member.name
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 												className: "text-xs text-slate-500 mt-0.5 tabular-nums",
 												children: [
 													ms.member.defaultHeadcount,
 													" ",
-													ms.member.defaultHeadcount === 1 ? "head" : "heads",
-													" default"
+													ms.member.defaultHeadcount === 1 ? "head" : "heads"
 												]
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `px-2 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap shrink-0 tabular-nums ${badgeStyle}`,
-											children: ms.liveStatusType === "receive" ? "TO RECEIVE" : ms.liveStatusType === "due" ? "DUE TO PAY" : "SETTLED"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: `inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0 ${statusColor}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusIcon, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusText })]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs",
+										className: "mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "block text-[11px] text-slate-400",
 												children: "Total Paid"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-semibold text-slate-800 font-mono tabular-nums",
+												className: "font-semibold text-slate-800 tabular-nums mt-0.5 block",
 												children: formatAmount(ms.totalPaid, trip.currency)
 											})] }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "block text-[11px] text-slate-400",
 												children: "Share"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-semibold text-slate-800 font-mono tabular-nums",
+												className: "font-semibold text-slate-800 tabular-nums mt-0.5 block",
 												children: formatAmount(ms.actualFamilyShare, trip.currency)
 											})] }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -67355,7 +67380,7 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 													className: "block text-[11px] text-slate-400",
 													children: "Net Balance"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: `font-bold font-mono tabular-nums ${balColor}`,
+													className: `font-bold font-display tabular-nums mt-0.5 block ${statusColor}`,
 													children: formatAmount(ms.remainingBalance, trip.currency, true)
 												})]
 											})
@@ -67368,11 +67393,11 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "lg:col-span-5 space-y-6",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "space-y-3",
+						className: "space-y-3.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
+							className: "flex items-end justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-base font-semibold text-slate-900",
+								className: "font-display text-lg font-bold text-slate-950",
 								children: "Who-Pays-Whom Plan"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs text-slate-500",
@@ -67403,7 +67428,7 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0 space-y-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5 text-sm font-semibold text-slate-900 flex-wrap",
+										className: "flex items-center gap-1.5 text-sm font-semibold text-slate-950 flex-wrap",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "truncate",
@@ -67422,12 +67447,12 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-right shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-base font-bold font-mono tabular-nums text-slate-900",
+										className: "block text-base font-bold font-display tabular-nums text-slate-950",
 										children: formatAmount(t.amount, trip.currency)
 									})
 								})]
 							}, t.key)), analytics.settledTransferItems.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 bg-slate-50/60 flex items-center justify-between gap-3",
+								className: "p-4 bg-slate-50/70 flex items-center justify-between gap-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0 space-y-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -67457,7 +67482,7 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-2 shrink-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-sm font-bold font-mono tabular-nums text-emerald-700",
+										className: "text-sm font-bold font-display tabular-nums text-emerald-700",
 										children: formatAmount(t.amount, trip.currency)
 									}), t.settledRecord && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
@@ -67471,26 +67496,27 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							}, t.key))] })
 						})]
 					}), activeCategories.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "space-y-3",
+						className: "space-y-3.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-semibold text-slate-900",
+							className: "font-display text-lg font-bold text-slate-950",
 							children: "Spending by Category"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "bg-white rounded-2xl border border-slate-200/90 p-4 space-y-3",
+							className: "bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3.5",
 							children: activeCategories.slice().sort((a, b) => b.totalSpent - a.totalSpent).map((cs) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between text-xs",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-medium text-slate-800 truncate pr-2",
+										className: "font-semibold text-slate-800 truncate pr-2",
 										children: cs.category
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-mono font-semibold text-slate-900 tabular-nums shrink-0",
+										className: "font-semibold text-slate-950 tabular-nums shrink-0",
 										children: [
 											formatAmount(cs.totalSpent, trip.currency),
-											" (",
+											" ·",
+											" ",
 											(cs.percentOfTotal * 100).toFixed(1),
-											"%)"
+											"%"
 										]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -67540,7 +67566,7 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							required: true,
 							value: settleAmount,
 							onChange: (e) => setSettleAmount(e.target.value),
-							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-mono font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-xs font-semibold text-slate-700 mb-1.5",
@@ -67564,7 +67590,7 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							required: true,
 							value: settleDate,
 							onChange: (e) => setSettleDate(e.target.value),
-							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							htmlFor: "settle-ref",
@@ -67577,7 +67603,7 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 							value: settleRemarks,
 							onChange: (e) => setSettleRemarks(e.target.value),
 							placeholder: "e.g., GPay Ref 412988...",
-							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 						})] })
 					]
 				})
@@ -67725,7 +67751,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 		setPartialHeads(next);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
+		className: "space-y-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between",
@@ -67737,17 +67763,17 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 						value: searchQuery,
 						onChange: (e) => setSearchQuery(e.target.value),
 						placeholder: "Search bills, notes, or payer...",
-						className: "w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+						className: "w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: openNewExpense,
-					className: "hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap shrink-0",
+					className: "hidden lg:inline-flex min-h-[46px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap shrink-0",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Expense" })]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 pb-1",
+				className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-3.5 px-3.5 lg:mx-0 lg:px-0 pb-1",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setCategoryFilter("ALL"),
@@ -67780,7 +67806,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Receipt, { className: "w-8 h-8 text-slate-300 mx-auto" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm font-semibold text-slate-800",
+							className: "font-display text-base font-bold text-slate-900",
 							children: trip.expenses.length === 0 ? "No trip expenses logged yet" : "No expenses match your filter"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -67793,16 +67819,13 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => openEditExpense(expense),
-						className: "w-full text-left p-4 hover:bg-slate-50/90 active:bg-slate-100/70 transition-colors flex items-start justify-between gap-3",
+						className: "w-full text-left p-4 sm:px-5 hover:bg-slate-50/90 active:bg-slate-100/70 transition-colors flex items-start justify-between gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "min-w-0 space-y-1",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex items-center gap-2",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-sm font-semibold text-slate-900 truncate",
-										children: expense.description
-									})
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "block text-sm font-semibold text-slate-950 truncate",
+									children: expense.description
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 									className: "text-xs text-slate-500",
@@ -67822,7 +67845,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "text-right shrink-0",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-base font-bold font-mono tabular-nums text-slate-900",
+								className: "text-base font-bold font-display tabular-nums text-slate-950",
 								children: formatAmount(expense.amount, trip.currency)
 							})
 						})]
@@ -67907,7 +67930,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 								value: amount,
 								onChange: (e) => setAmount(e.target.value),
 								placeholder: "0.00",
-								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-mono font-semibold text-slate-900 tabular-nums"
+								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums"
 							})] })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -67988,12 +68011,12 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => setIsPartialSplit(false),
-										className: `min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${!isPartialSplit ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+										className: `min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${!isPartialSplit ? "bg-white text-slate-950 shadow-xs" : "text-slate-600 hover:text-slate-950"}`,
 										children: "Split by Default Family Count"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => setIsPartialSplit(true),
-										className: `min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${isPartialSplit ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+										className: `min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${isPartialSplit ? "bg-white text-slate-950 shadow-xs" : "text-slate-600 hover:text-slate-950"}`,
 										children: "Custom Partial Riders"
 									})]
 								}),
@@ -68028,10 +68051,10 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "min-w-0",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "text-xs font-semibold text-slate-900 truncate",
+														className: "text-xs font-semibold text-slate-950 truncate",
 														children: m.name
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-														className: "text-[11px] text-slate-400 font-mono tabular-nums",
+														className: "text-[11px] text-slate-400 tabular-nums",
 														children: [
 															count,
 															"/",
@@ -68053,7 +68076,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "w-3.5 h-3.5" })
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "w-9 text-center text-sm font-bold font-mono tabular-nums text-slate-900",
+															className: "w-9 text-center text-sm font-bold font-display tabular-nums text-slate-950",
 															children: count
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -68081,42 +68104,48 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 // src/components/HelpModal.tsx
 var HELP_SECTIONS = [
 	{
+		num: "01",
 		icon: Users,
-		title: "1. Adding a Family Lead & People Under Them",
+		title: "Adding a Family Lead & People Under Them",
 		body: "Each entry represents one Lead (1 person) plus anyone travelling under them (spouse, kids, or guests). Set \"People under lead\" to 0 for a solo traveller (1 total head), or 2 if the lead is bringing 2 family members (1 lead + 2 under = 3 total heads)."
 	},
 	{
+		num: "02",
 		icon: Wallet,
-		title: "2. Recording Common Pool Deposits",
+		title: "Recording Common Pool Deposits",
 		body: "If members hand over advance cash or UPI to the trip organizer, record it in the Pool tab. Any bill paid from \"Common Pool\" automatically deducts from the remaining pool cash."
 	},
 	{
+		num: "03",
 		icon: Receipt,
-		title: "3. Logging & Splitting Expenses",
-		body: "Tap + Add Expense to log any bill. Choose \"Common Pool\" or the specific member who paid out of pocket. Keep \"Split by Default Family Count\" for shared bills, or switch to \"Custom Partial Riders\" when only some family members participated (set 0 for families who skipped)."
+		title: "Logging & Splitting Expenses",
+		body: "Tap + Add Expense to log any bill. Choose \"Common Pool\" or the specific member who paid out of pocket. Keep \"Split by Default Family Count\" for shared bills, or switch to \"Custom Partial Riders\" when only some family members participated."
 	},
 	{
+		num: "04",
 		icon: CircleCheck,
-		title: "4. Overview, Combined Report & Settlements",
-		body: "The Overview tab shows live net balances for every family and calculates the minimum Who-Pays-Whom transfers. Switch to \"Combined Report of All\" at the top of Overview to view the full trip ledger in one place or copy a text summary. Tap any pending transfer to mark it Paid / Settled."
+		title: "Overview, Combined Report & Settlements",
+		body: "The Overview tab shows live net balances for every family and calculates the minimum Who-Pays-Whom transfers. Switch to \"Combined Report of All\" to inspect the full trip ledger, copy a text summary, or export a PDF."
 	},
 	{
+		num: "05",
 		icon: User,
-		title: "5. My View (Personal Member Breakdown)",
-		body: "In the My View tab (or the top-right switcher), any member can select their name to see their personal pool deposits, direct payments, incoming/outgoing transfers, and exact share on every bill."
+		title: "My View (Personal Member Breakdown)",
+		body: "In the My View tab (or the top-right switcher), select any member name to inspect their personal pool deposits, direct payments, transfers, and exact share on every bill."
 	},
 	{
+		num: "06",
 		icon: FileSpreadsheet,
-		title: "6. Offline Storage & 5-Tab Excel Sync",
-		body: "All trip data stays locally on your device—no internet or login is needed. In Settings & Excel (or the top-right .xlsx button), you can download or share a formula-ready 5-tab Excel workbook or import an existing .xls/.xlsx file anytime."
+		title: "Offline Storage & 5-Tab Excel Sync",
+		body: "All trip data stays locally on your device—no internet or login is needed. In Settings & Excel (or the top-right .xlsx button), download or share a formula-ready 5-tab Excel workbook or import an existing .xls/.xlsx file."
 	}
 ];
 var HelpModal = ({ open, onClose }) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
 		open,
 		onClose,
-		title: "How to Use TripLedger",
-		subtitle: "Quick guide for trip organizers and members",
+		title: "How TripLedger Works",
+		subtitle: "Field guide for group organizers and family leads",
 		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 			type: "button",
 			onClick: onClose,
@@ -68124,27 +68153,30 @@ var HelpModal = ({ open, onClose }) => {
 			children: "Got It"
 		}),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "space-y-3.5",
+			className: "divide-y divide-slate-100",
 			children: [HELP_SECTIONS.map((sec) => {
 				const Icon = sec.icon;
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 flex items-start gap-3",
+					className: "py-3.5 first:pt-1 flex items-start gap-3.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/70 flex items-center justify-center shrink-0 mt-0.5",
+						className: "w-9 h-9 rounded-xl bg-slate-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4" })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
 							className: "text-sm font-semibold text-slate-900",
-							children: sec.title
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono text-xs text-teal-700 mr-1.5",
+								children: [sec.num, "."]
+							}), sec.title]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs text-slate-600 leading-relaxed mt-1",
 							children: sec.body
 						})]
 					})]
-				}, sec.title);
+				}, sec.num);
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3",
+				className: "py-3.5 last:pb-1 flex items-start gap-3.5",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "w-4 h-4" })
@@ -68215,12 +68247,14 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 		});
 		setSettlingTransfer(null);
 	};
-	const statusColors = memberSummary.liveStatusType === "receive" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : memberSummary.liveStatusType === "due" ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-slate-100 text-slate-700 border-slate-200";
+	const statusTextColor = memberSummary.liveStatusType === "receive" ? "text-emerald-300" : memberSummary.liveStatusType === "due" ? "text-rose-300" : "text-slate-300";
+	const StatusIcon = memberSummary.liveStatusType === "receive" ? ArrowDownLeft : memberSummary.liveStatusType === "due" ? ArrowUpRight : CircleCheck;
+	const statusLabel = memberSummary.liveStatusType === "receive" ? "To Receive" : memberSummary.liveStatusType === "due" ? "Due to Pay" : "Settled";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
+		className: "space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 pb-1",
+				className: "flex items-center gap-2 overflow-x-auto no-scrollbar -mx-3.5 px-3.5 lg:mx-0 lg:px-0 pb-1",
 				children: trip.members.map((m) => {
 					const active = m.id === memberId;
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -68237,43 +68271,46 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 lg:grid-cols-12 gap-5 items-start",
+				className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "lg:col-span-5 space-y-5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4",
+						className: "bg-slate-900 text-white rounded-3xl p-6 space-y-5",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-start justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-xs font-medium text-slate-500",
-									children: [
-										"Family Ledger · ",
-										memberSummary.member.defaultHeadcount,
-										" ",
-										memberSummary.member.defaultHeadcount === 1 ? "head" : "heads"
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-xl font-bold text-slate-900 mt-0.5",
-									children: memberName
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: `px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap shrink-0 tabular-nums ${statusColors}`,
-									children: memberSummary.liveStatusType === "receive" ? "TO RECEIVE" : memberSummary.liveStatusType === "due" ? "DUE TO PAY" : "SETTLED"
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-xs font-medium text-slate-300 tabular-nums",
+										children: [
+											"Family Ledger · ",
+											memberSummary.member.defaultHeadcount,
+											" ",
+											memberSummary.member.defaultHeadcount === 1 ? "head" : "heads"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "font-display text-2xl font-bold mt-0.5 truncate",
+										children: memberName
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: `inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0 ${statusTextColor}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusIcon, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusLabel })]
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pt-3 border-t border-slate-100",
+								className: "pt-4 border-t border-white/10",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-500",
+										className: "text-xs text-slate-300",
 										children: "Remaining Net Balance"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: `text-3xl font-bold font-mono tabular-nums mt-1 ${memberSummary.liveStatusType === "receive" ? "text-emerald-700" : memberSummary.liveStatusType === "due" ? "text-rose-700" : "text-slate-700"}`,
+										className: `text-3xl sm:text-4xl font-bold font-display tabular-nums mt-1 ${statusTextColor}`,
 										children: formatAmount(memberSummary.remainingBalance, trip.currency, true)
 									}),
 									round2(memberSummary.settledViaTransfers) !== 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-xs text-slate-500 mt-1 tabular-nums",
+										className: "text-xs text-slate-300 mt-1.5 tabular-nums",
 										children: [
 											"Initial balance",
 											" ",
@@ -68287,41 +68324,44 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs",
+								className: "grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-[11px] text-slate-400",
+										className: "block text-[11px] text-slate-300",
 										children: "Pool Deposit"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block",
+										className: "font-semibold font-display tabular-nums mt-0.5 block",
 										children: formatAmount(memberSummary.poolContribution, trip.currency)
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-[11px] text-slate-400",
+										className: "block text-[11px] text-slate-300",
 										children: "Direct Paid"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block",
+										className: "font-semibold font-display tabular-nums mt-0.5 block",
 										children: formatAmount(memberSummary.directExpensePaid, trip.currency)
 									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-[11px] text-slate-400",
-										children: "My Share"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block",
-										children: formatAmount(memberSummary.actualFamilyShare, trip.currency)
-									})] })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-right",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "block text-[11px] text-slate-300",
+											children: "My Share"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-semibold font-display tabular-nums mt-0.5 block",
+											children: formatAmount(memberSummary.actualFamilyShare, trip.currency)
+										})]
+									})
 								]
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "space-y-2.5",
+						className: "space-y-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-sm font-semibold text-slate-900",
+							className: "font-display text-base font-bold text-slate-950",
 							children: "My Settlement Transfers"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden",
 							children: myTransfers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-5 text-center",
+								className: "p-6 text-center",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-6 h-6 text-teal-600 mx-auto mb-1.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 									className: "text-xs font-medium text-slate-600",
 									children: [
@@ -68338,7 +68378,7 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "min-w-0 space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-1.5 text-sm font-semibold text-slate-900 flex-wrap",
+											className: "flex items-center gap-1.5 text-sm font-semibold text-slate-950 flex-wrap",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isPayer ? "Pay to" : "Receive from" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5 text-slate-400 shrink-0" }),
@@ -68363,12 +68403,12 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-2 shrink-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `text-sm font-bold font-mono tabular-nums ${isPending ? isPayer ? "text-rose-700" : "text-emerald-700" : "text-slate-500"}`,
+											className: `text-sm font-bold font-display tabular-nums ${isPending ? isPayer ? "text-rose-700" : "text-emerald-700" : "text-slate-500"}`,
 											children: formatAmount(t.amount, trip.currency)
 										}), isPending && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => openSettle(t),
-											className: "min-h-[40px] px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors",
+											className: "min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors whitespace-nowrap",
 											children: "Settle"
 										})]
 									})]
@@ -68377,13 +68417,13 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "lg:col-span-7 space-y-3",
+					className: "lg:col-span-7 space-y-3.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit",
+						className: "flex items-center gap-1 p-1 bg-slate-200/75 rounded-xl w-full sm:w-fit",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => setSubTab("participated"),
-							className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${subTab === "participated" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+							className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${subTab === "participated" ? "bg-white text-slate-950 shadow-xs" : "text-slate-600 hover:text-slate-950"}`,
 							children: [
 								"Bills Participated (",
 								participatedBills.length,
@@ -68392,7 +68432,7 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => setSubTab("paid"),
-							className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${subTab === "paid" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+							className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${subTab === "paid" ? "bg-white text-slate-950 shadow-xs" : "text-slate-600 hover:text-slate-950"}`,
 							children: [
 								"Paid by Me (",
 								directPaidBills.length + myPoolDeposits.length,
@@ -68417,7 +68457,7 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 									className: "min-w-0 space-y-1",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-sm font-semibold text-slate-900 truncate",
+											className: "text-sm font-semibold text-slate-950 truncate",
 											children: ec.expense.description
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -68437,19 +68477,19 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 												myHeads,
 												" of ",
 												ec.totalHeads,
-												" heads",
+												" heads ·",
 												" ",
-												ec.expense.isPartialSplit ? "(Partial split)" : "(Full group)"
+												ec.expense.isPartialSplit ? "Partial split" : "Full group"
 											]
 										})
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "text-right shrink-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-sm font-bold font-mono tabular-nums text-slate-900",
+										className: "block text-sm font-bold font-display tabular-nums text-slate-950",
 										children: formatAmount(myShare, trip.currency)
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "block text-[11px] text-slate-400 font-mono tabular-nums",
+										className: "block text-[11px] text-slate-400 tabular-nums",
 										children: ["of ", formatAmount(ec.expense.amount, trip.currency)]
 									})]
 								})]
@@ -68460,16 +68500,16 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between",
+								className: "px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-xs font-semibold text-slate-700",
+									className: "text-xs font-semibold text-slate-800",
 									children: [
 										"Direct Expenses Paid (",
 										directPaidBills.length,
 										")"
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-mono font-semibold text-slate-900 tabular-nums",
+									className: "text-xs font-display font-semibold text-slate-950 tabular-nums",
 									children: formatAmount(memberSummary.directExpensePaid, trip.currency)
 								})]
 							}), directPaidBills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -68484,7 +68524,7 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-sm font-semibold text-slate-900 truncate",
+										className: "text-sm font-semibold text-slate-950 truncate",
 										children: exp.description
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-xs text-slate-500 mt-0.5",
@@ -68496,23 +68536,23 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 										]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0",
+									className: "text-sm font-bold font-display tabular-nums text-slate-950 shrink-0",
 									children: formatAmount(exp.amount, trip.currency)
 								})]
 							}, exp.id))]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between",
+								className: "px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-xs font-semibold text-slate-700",
+									className: "text-xs font-semibold text-slate-800",
 									children: [
 										"Pool Deposits (",
 										myPoolDeposits.length,
 										")"
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-mono font-semibold text-slate-900 tabular-nums",
+									className: "text-xs font-display font-semibold text-slate-950 tabular-nums",
 									children: formatAmount(memberSummary.poolContribution, trip.currency)
 								})]
 							}), myPoolDeposits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -68530,7 +68570,7 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-sm font-semibold text-slate-900",
+										className: "text-sm font-semibold text-slate-950",
 										children: "Common Pool Deposit"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-xs text-slate-500 mt-0.5",
@@ -68541,9 +68581,9 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 											dep.notes ? ` · ${dep.notes}` : ""
 										]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-sm font-bold font-mono tabular-nums text-teal-700 shrink-0",
-									children: formatAmount(dep.amount, trip.currency)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-sm font-bold font-display tabular-nums text-teal-700 shrink-0",
+									children: ["+", formatAmount(dep.amount, trip.currency)]
 								})]
 							}, dep.id))]
 						})]
@@ -68609,6 +68649,10 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 		]
 	});
 };
+// src/assets/images/hero_coastal_highway_1796477428152.jpg
+var hero_coastal_highway_1796477428152_default = "/assets/hero_coastal_highway_1796477428152-DyIzbkO3.jpg";
+// src/assets/images/konkan_sample_coast_1796477428978.jpg
+var konkan_sample_coast_1796477428978_default = "/assets/konkan_sample_coast_1796477428978-NUs8dt9B.jpg";
 // src/utils/sampleKonkanTrip.ts
 function createKonkanSampleTrip() {
 	const m1 = createId("mem");
@@ -68806,6 +68850,23 @@ function createKonkanSampleTrip() {
 	};
 }
 // src/components/OnboardingSetup.tsx
+var WORKFLOW_STEPS = [
+	{
+		num: "01",
+		title: "Family Leads & Headcounts",
+		body: "Add each family lead plus everyone travelling under them. Solo riders count as 1 head; a family of 4 counts as 1 lead + 3 under."
+	},
+	{
+		num: "02",
+		title: "Pool Advances & Partial Splits",
+		body: "Track upfront pool cash alongside direct out-of-pocket bills. Lock partial rides or room splits strictly between 0 and each family’s headcount."
+	},
+	{
+		num: "03",
+		title: "Minimum Transfers & 5-Tab Excel",
+		body: "Settle balances with the fewest Who-Pays-Whom payments and export a formula-ready 5-tab Excel workbook or PDF report anytime."
+	}
+];
 var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip, onImportTrip, onOpenHelp }) => {
 	const [view, setView] = (0, import_react.useState)("welcome");
 	const [tripName, setTripName] = (0, import_react.useState)("");
@@ -68817,6 +68878,8 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)("");
 	const [importing, setImporting] = (0, import_react.useState)(false);
 	const [confirmDeleteId, setConfirmDeleteId] = (0, import_react.useState)(null);
+	const [heroImgFailed, setHeroImgFailed] = (0, import_react.useState)(false);
+	const [sampleImgFailed, setSampleImgFailed] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
 	const activeCurrency = customCurrency.trim() || currency;
 	const startNewTripWizard = () => {
@@ -68918,7 +68981,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 	};
 	const totalHeads = members.reduce((sum, m) => sum + m.defaultHeadcount, 0);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-dvh bg-[#F7F8FA] text-slate-900 flex flex-col",
+		className: "min-h-dvh bg-[#F5F7F8] text-slate-900 flex flex-col",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 				ref: fileInputRef,
@@ -68928,106 +68991,248 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 				className: "hidden"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-				className: "bg-white/95 backdrop-blur-md border-b border-slate-200/80 pt-safe sticky top-0 z-20",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2",
-					children: [view === "welcome" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "w-8 h-8 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm",
-							children: "TL"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-lg font-bold tracking-tight text-slate-900",
+				className: "bg-white/95 backdrop-blur-md border-b border-slate-200/80 pt-safe sticky top-0 z-30",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-8",
+					children: view === "welcome" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							href: "#top",
+							onClick: (e) => {
+								e.preventDefault();
+								window.scrollTo({
+									top: 0,
+									behavior: "smooth"
+								});
+							},
+							className: "font-display text-xl font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0",
 							children: "TripLedger"
-						})]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => {
-							setErrorMsg("");
-							setView(view === "members" ? "basics" : "welcome");
-						},
-						className: "min-h-[44px] -ml-2 px-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: view === "members" ? "Trip Details" : "Welcome" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 shrink-0",
-						children: [view !== "welcome" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-xs font-semibold text-slate-500 tabular-nums px-2",
-							children: view === "basics" ? "Step 1 of 2" : "Step 2 of 2"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+							"aria-label": "Landing sections",
+							className: "hidden md:flex items-center gap-7 text-sm font-medium text-slate-600",
+							children: [
+								savedTrips.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+									href: "#saved-trips",
+									className: "hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0",
+									children: "Saved Trips"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+									href: "#how-it-works",
+									className: "hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0",
+									children: "How It Works"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+									href: "#sample-trip",
+									className: "hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0",
+									children: "Sample Trip"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: onOpenHelp,
+									className: "hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0",
+									children: "Field Guide"
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onOpenHelp,
+								"aria-label": "Open help guide",
+								className: "md:hidden min-h-[44px] min-w-[44px] rounded-xl text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-5 h-5 text-teal-700" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: startNewTripWizard,
+								className: "min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors",
+								children: "New Trip"
+							})]
+						})
+					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								setErrorMsg("");
+								setView(view === "members" ? "basics" : "welcome");
+							},
+							className: "min-h-[44px] -ml-2 px-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: view === "members" ? "Trip Details" : "Welcome" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-semibold text-slate-500 tabular-nums whitespace-nowrap",
+							children: view === "basics" ? "Step 01 of 02" : "Step 02 of 02"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onOpenHelp,
-							className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-1.5 transition-colors whitespace-nowrap",
+							className: "min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help" })]
-						})]
-					})]
+						})
+					] })
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))]",
+				id: "top",
+				className: "flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 pb-[calc(3rem+env(safe-area-inset-bottom,0px))]",
 				children: [
 					errorMsg && view === "welcome" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium",
+						className: "mb-6 flex items-start gap-2.5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: errorMsg })]
 					}),
 					view === "welcome" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-6 sm:space-y-8",
+						className: "space-y-10 sm:space-y-14",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-								className: "bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-xs",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "max-w-2xl space-y-4",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								className: "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "lg:col-span-7 bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-8",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-4",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-semibold tracking-wide text-teal-700",
+												children: "Offline Group & Family Expense Ledger"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+												className: "font-display text-[clamp(2rem,4vw,3.35rem)] font-bold tracking-tight text-slate-950 text-balance leading-[1.08]",
+												children: "Split group travel bills fairly by family headcount"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl",
+												children: "Track common pool advances, full-group or partial rider bills, and live Who-Pays-Whom settlements—saved privately on your device with 5-tab formula Excel and PDF reports."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: startNewTripWizard,
+													className: "min-h-[50px] px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm whitespace-nowrap",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlus, { className: "w-4 h-4 shrink-0" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Create a New Trip" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4 shrink-0" })
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => fileInputRef.current?.click(),
+													disabled: importing,
+													className: "min-h-[50px] px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4 text-teal-700 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: importing ? "Reading Workbook..." : "Import Excel (.xlsx)" })]
+												})]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-display text-xl sm:text-2xl font-bold text-slate-950 tabular-nums",
+												children: "Up to 20"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-500 mt-0.5",
+												children: "Family leads & riders"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-display text-xl sm:text-2xl font-bold text-slate-950 tabular-nums",
+												children: "5-Tab"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-500 mt-0.5",
+												children: "Live Excel & PDF export"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-display text-xl sm:text-2xl font-bold text-slate-950 tabular-nums",
+												children: "100%"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-500 mt-0.5",
+												children: "Offline on-device vault"
+											})] })
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "lg:col-span-5 relative rounded-3xl overflow-hidden border border-slate-200/85 min-h-[280px] sm:min-h-[340px] lg:min-h-full bg-slate-900",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "inline-block text-xs font-semibold tracking-wide text-teal-700",
-											children: "Offline-First Group & Family Expense Ledger"
+										!heroImgFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: hero_coastal_highway_1796477428152_default,
+											alt: "Sunlit coastal highway overlooking turquoise sea during a family road trip",
+											referrerPolicy: "no-referrer",
+											onError: () => setHeroImgFailed(true),
+											className: "w-full h-full object-cover lg:absolute lg:inset-0"
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "w-full h-full lg:absolute lg:inset-0 bg-gradient-to-br from-teal-900 via-slate-900 to-slate-950 flex items-center justify-center",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Compass, { className: "w-14 h-14 text-teal-400/50" })
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-											className: "text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-tight",
-											children: "Split trip bills fairly by family headcount"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-sm sm:text-base text-slate-600 leading-relaxed",
-											children: "Track common pool contributions, full-group or partial rider bills, and live settlements—saved locally on your device with 5-tab Excel workbook export and import."
-										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: startNewTripWizard,
-												className: "min-h-[50px] px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm",
+											className: "absolute inset-x-0 bottom-0 p-6 sm:p-7 text-white space-y-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-1",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlus, { className: "w-4 h-4" }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Create a New Trip" }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "text-xs font-medium text-teal-300",
+														children: "Sample Ledger Preview"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+														className: "font-display text-xl font-bold tracking-tight",
+														children: "Konkan Coastal Road Trip"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "text-xs text-slate-300 tabular-nums",
+														children: "5 family leads · 15 travellers · 14 shared & partial bills"
+													})
 												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => fileInputRef.current?.click(),
-												disabled: importing,
-												className: "min-h-[50px] px-5 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: importing ? "Reading Workbook..." : "Import Existing Excel (.xlsx)" })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pt-3 border-t border-white/15 grid grid-cols-3 gap-3 text-xs",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "block text-[11px] text-slate-300",
+														children: "Pool Fund"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-display font-semibold tabular-nums",
+														children: "₹45,000"
+													})] }),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "block text-[11px] text-slate-300",
+														children: "Direct Paid"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-display font-semibold tabular-nums",
+														children: "₹23,800"
+													})] }),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "text-right",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "block text-[11px] text-slate-300",
+															children: "Settlement"
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-semibold text-emerald-300",
+															children: "Auto-Balanced"
+														})]
+													})
+												]
 											})]
 										})
 									]
-								})
+								})]
 							}),
 							savedTrips.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "space-y-3",
+								id: "saved-trips",
+								className: "space-y-4 scroll-mt-20",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex items-center justify-between px-1",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-										className: "text-base font-bold text-slate-900",
+									className: "flex flex-col sm:flex-row sm:items-end justify-between gap-2",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "font-display text-xl sm:text-2xl font-bold text-slate-950",
+										children: "Your Saved Trips"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-xs sm:text-sm text-slate-500 mt-0.5",
 										children: [
-											"Your Saved Trips (",
+											"Stored locally on this device · ",
 											savedTrips.length,
-											")"
+											" ",
+											savedTrips.length === 1 ? "trip" : "trips",
+											" available"
 										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-500",
-										children: "Saved locally on this device until you delete them"
 									})] })
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
+									className: "grid grid-cols-1 md:grid-cols-2 gap-4",
 									children: savedTrips.map((saved) => {
 										const stats = computeTripAnalytics(saved);
 										const updatedDate = saved.updatedAt ? new Date(saved.updatedAt).toLocaleDateString(void 0, {
@@ -69037,39 +69242,40 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 										}) : "";
 										const confirming = confirmDeleteId === saved.id;
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-slate-300 transition-colors",
+											className: "bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-5 hover:border-slate-300 transition-colors",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-start justify-between gap-3",
+												className: "flex items-start justify-between gap-4",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "min-w-0",
+													className: "min-w-0 space-y-1.5",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-														className: "text-base font-bold text-slate-900 truncate",
+														className: "font-display text-lg font-bold text-slate-950 truncate",
 														children: saved.tripName
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1 tabular-nums",
+														className: "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums",
 														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																className: "flex items-center gap-1",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-3.5 h-3.5 text-slate-400" }),
-																	stats.activeLeadsCount,
-																	" leads · ",
-																	stats.defaultTotalTravellers,
-																	" heads"
-																]
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																stats.activeLeadsCount,
+																" ",
+																stats.activeLeadsCount === 1 ? "lead" : "leads"
+															] }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																"aria-hidden": "true",
+																children: "·"
 															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																className: "flex items-center gap-1",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Receipt, { className: "w-3.5 h-3.5 text-slate-400" }),
-																	saved.expenses.length,
-																	" bills"
-																]
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [stats.defaultTotalTravellers, " heads"] }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																"aria-hidden": "true",
+																children: "·"
 															}),
-															updatedDate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																className: "flex items-center gap-1",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className: "w-3.5 h-3.5 text-slate-400" }), updatedDate]
-															})
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																saved.expenses.length,
+																" ",
+																saved.expenses.length === 1 ? "bill" : "bills"
+															] }),
+															updatedDate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																"aria-hidden": "true",
+																children: "·"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updatedDate })] })
 														]
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -69078,16 +69284,16 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 														className: "block text-[11px] font-medium text-slate-400",
 														children: "Total Spend"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-base font-bold font-mono tabular-nums text-slate-900",
+														className: "text-lg font-bold font-display tabular-nums text-slate-950",
 														children: formatAmount(stats.totalTripExpense, saved.currency)
 													})]
 												})]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "flex items-center gap-2 pt-2 border-t border-slate-100",
+												className: "flex items-center gap-2 pt-3.5 border-t border-slate-100",
 												children: confirming ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => setConfirmDeleteId(null),
-													className: "flex-1 min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700",
+													className: "flex-1 min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700",
 													children: "Cancel"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
@@ -69095,18 +69301,18 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 														setConfirmDeleteId(null);
 														onDeleteSavedTrip(saved.id);
 													},
-													className: "flex-1 min-h-[44px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold",
+													className: "flex-1 min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold",
 													children: "Confirm Delete"
 												})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => onOpenTrip(saved.id),
-													className: "flex-1 min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open Trip" })]
+													className: "flex-1 min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open Trip" })]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => setConfirmDeleteId(saved.id),
 													"aria-label": `Delete ${saved.tripName}`,
-													className: "min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-700 flex items-center justify-center transition-colors",
+													className: "min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-700 flex items-center justify-center transition-colors",
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
 												})] })
 											})]
@@ -69114,95 +69320,119 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 									})
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "text-sm font-semibold text-slate-900",
-										children: "How TripLedger Works"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-500 mt-0.5",
-										children: "Three simple steps from trip start to final settlement"
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
+									id: "how-it-works",
+									className: "lg:col-span-7 bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 flex flex-col justify-between gap-6 scroll-mt-20",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-semibold text-teal-700",
+										children: "Workflow Architecture"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "font-display text-2xl font-bold text-slate-950 mt-1 text-balance",
+										children: "Built for multi-family trips from day one to final settlement"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "divide-y divide-slate-100",
+										children: WORKFLOW_STEPS.map((step) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "py-4 first:pt-1 last:pb-1 flex items-start gap-4",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono text-sm font-bold text-teal-700 tabular-nums pt-0.5 shrink-0",
+												children: [step.num, "."]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-1 min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+													className: "text-sm sm:text-base font-semibold text-slate-950",
+													children: step.title
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-xs sm:text-sm text-slate-600 leading-relaxed",
+													children: step.body
+												})]
+											})]
+										}, step.num))
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									id: "sample-trip",
+									className: "lg:col-span-5 bg-white rounded-3xl border border-slate-200/85 overflow-hidden flex flex-col justify-between scroll-mt-20",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "relative aspect-[16/9] bg-slate-900 overflow-hidden shrink-0",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 space-y-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-bold text-teal-700",
-													children: "1. Leads & Heads"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs text-slate-600 leading-relaxed",
-													children: "Add each family lead plus the people travelling under them."
-												})]
+											!sampleImgFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: konkan_sample_coast_1796477428978_default,
+												alt: "Konkan coastal road fringed with coconut palms beside a sandy bay",
+												referrerPolicy: "no-referrer",
+												onError: () => setSampleImgFailed(true),
+												className: "w-full h-full object-cover"
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "w-full h-full bg-gradient-to-br from-teal-800 to-slate-900 flex items-center justify-center",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Compass, { className: "w-10 h-10 text-teal-300/60" })
 											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 space-y-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-bold text-teal-700",
-													children: "2. Pool & Bills"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs text-slate-600 leading-relaxed",
-													children: "Log pool cash and split full-group or partial rider bills."
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 space-y-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-bold text-teal-700",
-													children: "3. Settle & Excel"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs text-slate-600 leading-relaxed",
-													children: "View combined reports and export a 5-tab formula workbook."
+												className: "absolute inset-x-0 bottom-0 p-5 text-white",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-[11px] font-medium text-teal-300",
+													children: "Ready-to-Explore Dataset"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+													className: "font-display text-lg font-bold",
+													children: "Konkan Sample Trip"
 												})]
 											})
 										]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "text-sm font-semibold text-slate-900",
-										children: "Try with Sample Data"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-500 mt-1 leading-relaxed",
-										children: "Load or download a sample Konkan Trip (5 leads · 15 heads) to explore reports and Excel import without touching your saved trips."
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-1 sm:grid-cols-2 gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => onImportTrip(createKonkanSampleTrip()),
-											className: "min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Load Konkan Sample" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => {
-												exportTripExcel(createKonkanSampleTrip(), "download");
-											},
-											className: "min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sample .xlsx" })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-6 flex-1 flex flex-col justify-between gap-5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-500 tabular-nums",
+												children: "5 family leads · 15 total heads · 8 categories"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs sm:text-sm text-slate-600 leading-relaxed",
+												children: "Load our pre-built Konkan Road Trip ledger to test partial splits, pool deductions, PDF reports, and 5-tab Excel formulas without affecting your own saved trips."
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => onImportTrip(createKonkanSampleTrip()),
+												className: "min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Load Konkan Sample" })
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													exportTripExcel(createKonkanSampleTrip(), "download");
+												},
+												className: "min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-teal-700 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sample .xlsx" })]
+											})]
 										})]
 									})]
 								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
+								className: "pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-display font-semibold text-slate-700",
+									children: "TripLedger"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Offline on-device storage · Zero account setup · 5-Tab Excel & PDF reports" })]
 							})
 						]
 					}),
 					view === "basics" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 						onSubmit: handleContinueToMembers,
 						autoComplete: "off",
-						className: "max-w-xl mx-auto bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 space-y-6",
+						className: "max-w-xl mx-auto bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs font-semibold text-teal-700",
-									children: "Step 1 of 2"
+									className: "text-xs font-semibold text-teal-700 tabular-nums",
+									children: "Step 01 of 02 · Trip Basics"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-xl sm:text-2xl font-bold text-slate-900 mt-1",
+									className: "font-display text-2xl sm:text-3xl font-bold text-slate-950 mt-1 text-balance",
 									children: "Name your new trip"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs sm:text-sm text-slate-500 mt-1",
+									className: "text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed",
 									children: "Give your trip a clear name and select the currency symbol for all bills and reports."
 								})
 							] }),
@@ -69211,7 +69441,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: errorMsg })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-4",
+								className: "space-y-5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										htmlFor: "setup-trip-name",
@@ -69225,7 +69455,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 										value: tripName,
 										onChange: (e) => setTripName(e.target.value),
 										placeholder: "e.g., Goa Road Trip, Family Vacation",
-										className: "w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+										className: "w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "block text-xs font-semibold text-slate-700 mb-1.5",
@@ -69240,7 +69470,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 													setCurrency(sym);
 													setCustomCurrency("");
 												},
-												className: `min-h-[44px] min-w-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors ${active ? "bg-teal-700 text-white border-teal-700" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`,
+												className: `min-h-[44px] min-w-[48px] px-3 rounded-xl text-sm font-semibold border transition-colors ${active ? "bg-teal-700 text-white border-teal-700" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`,
 												children: sym
 											}, sym);
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -69251,16 +69481,16 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 											onChange: (e) => setCustomCurrency(e.target.value),
 											placeholder: "Other",
 											"aria-label": "Custom currency symbol",
-											className: "w-20 min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+											className: "w-20 min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 										})]
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "rounded-xl bg-slate-50 border border-slate-200/80 p-3.5",
+										className: "pt-4 border-t border-slate-100 space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs font-semibold text-slate-700",
+											className: "text-xs font-semibold text-slate-800",
 											children: "8 Standard Expense Categories Included"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] text-slate-500 mt-1 leading-relaxed",
+											className: "text-xs text-slate-500 leading-relaxed",
 											children: DEFAULT_CATEGORIES.join(" · ")
 										})]
 									})
@@ -69276,17 +69506,17 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 					view === "members" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 						onSubmit: handleStartTrip,
 						autoComplete: "off",
-						className: "max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 space-y-5",
+						className: "max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5",
+								className: "flex items-center justify-between gap-3 pb-4 border-b border-slate-100",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] font-medium text-slate-500",
-										children: "New Trip"
+										className: "text-xs font-medium text-teal-700 tabular-nums",
+										children: "Step 02 of 02 · New Trip"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-sm font-bold text-slate-900 truncate",
+										className: "font-display text-lg font-bold text-slate-950 truncate mt-0.5",
 										children: [
 											tripName.trim(),
 											" (",
@@ -69300,20 +69530,20 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 										setErrorMsg("");
 										setView("basics");
 									},
-									className: "min-h-[36px] px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 shrink-0",
+									className: "min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-semibold text-slate-800 shrink-0 transition-colors",
 									children: "Edit Name"
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
+								className: "flex items-start justify-between gap-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-lg sm:text-xl font-bold text-slate-900",
-									children: "Add Lead & People Under Lead"
+									className: "font-display text-xl sm:text-2xl font-bold text-slate-950",
+									children: "Add Leads & Headcounts"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-500 mt-0.5",
+									className: "text-xs sm:text-sm text-slate-500 mt-1",
 									children: "Add each family lead and how many people are joining under them."
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg tabular-nums shrink-0",
+									className: "text-xs font-semibold text-teal-800 tabular-nums shrink-0 pt-1",
 									children: [
 										members.length,
 										"/",
@@ -69329,11 +69559,11 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: errorMsg })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5",
+								className: "rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										htmlFor: "setup-lead-name",
-										className: "block text-xs font-semibold text-slate-700 mb-1",
+										className: "block text-xs font-semibold text-slate-700 mb-1.5",
 										children: "1. Lead Name"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										id: "setup-lead-name",
@@ -69348,10 +69578,10 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 											}
 										},
 										placeholder: "e.g., Suresh (Family Lead)",
-										className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+										className: "w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between mb-1.5",
+										className: "flex items-center justify-between mb-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-xs font-semibold text-slate-700",
 											children: "2. People Under This Lead"
@@ -69360,7 +69590,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 											children: underHeads === 0 ? "1 Lead only = 1 head" : `1 Lead + ${underHeads} under = ${1 + underHeads} heads`
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-2",
+										className: "space-y-2.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "grid grid-cols-5 gap-1.5",
 											children: [
@@ -69378,7 +69608,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between gap-2 pt-0.5",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[11px] font-medium text-slate-500",
+												className: "text-xs font-medium text-slate-500",
 												children: "Custom people under lead"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center border border-slate-300 rounded-xl bg-white h-[44px]",
@@ -69399,7 +69629,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 														value: underHeads,
 														onChange: (e) => setUnderHeads(Math.max(0, Math.min(29, Number(e.target.value) || 0))),
 														"aria-label": "Custom number of people under lead",
-														className: "w-11 text-center text-sm font-bold font-mono text-slate-900 bg-transparent focus:outline-none tabular-nums"
+														className: "w-11 text-center text-sm font-bold font-display text-slate-900 bg-transparent focus:outline-none tabular-nums"
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
@@ -69416,7 +69646,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 										type: "button",
 										onClick: handleAddMember,
 										disabled: members.length >= 20,
-										className: "w-full min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors",
+										className: "w-full min-h-[46px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 											"Add Lead (",
 											1 + underHeads,
@@ -69428,32 +69658,32 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 								]
 							}),
 							members.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-6 px-4 text-center",
+								className: "rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 py-7 px-4 text-center",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs font-medium text-slate-600",
+									className: "text-xs font-semibold text-slate-700",
 									children: "No leads added yet"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-400 mt-1",
+									className: "text-xs text-slate-500 mt-1",
 									children: "Enter a lead name, choose how many people are under them, and tap Add Lead."
 								})]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-								className: "divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden",
+								className: "divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden",
 								children: members.map((m, idx) => {
 									const under = Math.max(0, m.defaultHeadcount - 1);
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-										className: "flex items-center justify-between px-3.5 py-2.5 bg-white gap-2",
+										className: "flex items-center justify-between px-4 py-3 bg-white gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center gap-3 min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0",
-												children: idx + 1
+												className: "font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5",
+												children: String(idx + 1).padStart(2, "0")
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "min-w-0",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "block text-sm font-medium text-slate-900 truncate",
+													className: "block text-sm font-semibold text-slate-900 truncate",
 													children: m.name
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "block text-[11px] text-slate-500 tabular-nums",
+													className: "block text-xs text-slate-500 tabular-nums",
 													children: under === 0 ? "Solo lead · 1 head" : `1 lead + ${under} under = ${m.defaultHeadcount} heads`
 												})]
 											})]
@@ -69468,7 +69698,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "w-3.5 h-3.5" })
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-bold font-mono text-slate-900 tabular-nums min-w-[24px] text-center",
+													className: "text-xs font-bold font-display text-slate-900 tabular-nums min-w-[24px] text-center",
 													children: m.defaultHeadcount
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -69492,7 +69722,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "submit",
-								className: "w-full min-h-[48px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all",
+								className: "w-full min-h-[50px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Create Trip & Start Tracking" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })]
 							})
 						]
@@ -69564,51 +69794,67 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 		});
 		setSheetOpen(false);
 	};
+	const utilizationPct = analytics.totalPoolCollected > 0 ? Math.min(100, Math.max(0, analytics.paidFromPool / analytics.totalPoolCollected * 100)) : 0;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3",
+				className: "grid grid-cols-2 sm:grid-cols-3 gap-3",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4",
+						className: "bg-slate-900 text-white rounded-2xl p-4 sm:p-5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[11px] font-medium text-slate-500",
+							className: "text-xs font-medium text-slate-300",
 							children: "Pool Collected"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-base sm:text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 truncate",
+							className: "text-lg sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate",
 							children: formatAmount(analytics.totalPoolCollected, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4",
+						className: "bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[11px] font-medium text-slate-500",
+							className: "text-xs font-medium text-slate-500",
 							children: "Spent from Pool"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-base sm:text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 truncate",
+							className: "text-lg sm:text-2xl font-bold font-display tabular-nums text-slate-950 mt-1.5 truncate",
 							children: formatAmount(analytics.paidFromPool, trip.currency)
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 flex sm:block items-center justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[11px] font-medium text-slate-500",
-							children: "Pool Cash Left"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: `text-base sm:text-xl font-bold font-mono tabular-nums sm:mt-1 truncate ${round2(analytics.remainingPoolCash) < 0 ? "text-rose-700" : "text-teal-700"}`,
-							children: formatAmount(analytics.remainingPoolCash, trip.currency)
+						className: "col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex sm:block items-center justify-between gap-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium text-slate-500",
+								children: "Pool Cash Left"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: `text-lg sm:text-2xl font-bold font-display tabular-nums sm:mt-1.5 truncate ${round2(analytics.remainingPoolCash) < 0 ? "text-rose-700" : "text-teal-700"}`,
+								children: formatAmount(analytics.remainingPoolCash, trip.currency)
+							})]
+						}), analytics.totalPoolCollected > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "w-28 sm:w-full sm:mt-2.5 space-y-1 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-1.5 rounded-full bg-slate-100 overflow-hidden",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: `h-full rounded-full ${round2(analytics.remainingPoolCash) < 0 ? "bg-rose-600" : "bg-teal-600"}`,
+									style: { width: `${utilizationPct}%` }
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[11px] text-slate-400 tabular-nums text-right sm:text-left",
+								children: [utilizationPct.toFixed(0), "% used"]
+							})]
 						})]
 					})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between",
+				className: "flex items-end justify-between",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-base font-semibold text-slate-900",
+					className: "font-display text-lg font-bold text-slate-950",
 					children: "Common Pool Deposits"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "text-xs text-slate-500",
+					className: "text-xs text-slate-500 tabular-nums",
 					children: [
 						trip.poolDeposits.length,
 						" ",
@@ -69618,7 +69864,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: openAddDeposit,
-					className: "hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors",
+					className: "hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Deposit" })]
 				})]
 			}),
@@ -69629,7 +69875,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, { className: "w-8 h-8 text-slate-300 mx-auto" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm font-semibold text-slate-800",
+							className: "font-display text-base font-bold text-slate-900",
 							children: "No common pool deposits yet"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -69646,11 +69892,11 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 				}) : sortedDeposits.map((dep) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => openEditDeposit(dep),
-					className: "w-full text-left p-4 hover:bg-slate-50 active:bg-slate-100/70 transition-colors flex items-center justify-between gap-3",
+					className: "w-full text-left p-4 sm:px-5 hover:bg-slate-50 active:bg-slate-100/70 transition-colors flex items-center justify-between gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0 space-y-1",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm font-semibold text-slate-900 truncate",
+							className: "text-sm font-semibold text-slate-950 truncate",
 							children: memberNameById[dep.memberId] ?? "Unknown Member"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs text-slate-500",
@@ -69662,7 +69908,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 							]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-base font-bold font-mono tabular-nums text-teal-700 shrink-0",
+						className: "text-base font-bold font-display tabular-nums text-teal-700 shrink-0",
 						children: ["+", formatAmount(dep.amount, trip.currency)]
 					})]
 				}, dep.id))
@@ -69670,7 +69916,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
 				onClick: openAddDeposit,
-				className: "lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[52px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-900/20 flex items-center gap-2 text-sm font-semibold transition-all",
+				className: "lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Deposit" })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
@@ -69754,7 +70000,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 								value: amount,
 								onChange: (e) => setAmount(e.target.value),
 								placeholder: "0.00",
-								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-mono font-semibold text-slate-900 tabular-nums"
+								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums"
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								htmlFor: "dep-date",
 								className: "block text-xs font-semibold text-slate-700 mb-1.5",
@@ -69810,7 +70056,9 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 	const [editingCatName, setEditingCatName] = (0, import_react.useState)("");
 	const [confirmReset, setConfirmReset] = (0, import_react.useState)(false);
 	const [pendingDeleteMember, setPendingDeleteMember] = (0, import_react.useState)(null);
+	const [pendingMemberUpdate, setPendingMemberUpdate] = (0, import_react.useState)(null);
 	const [statusNotice, setStatusNotice] = (0, import_react.useState)(null);
+	const [memberNotice, setMemberNotice] = (0, import_react.useState)(null);
 	const [busyExcel, setBusyExcel] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
 	const handleDownloadOrShare = async (mode) => {
@@ -69858,16 +70106,26 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 		const clean = newMemberName.trim();
 		if (!clean) return;
 		if (trip.members.length >= 20) {
+			const msg = `Maximum 20 member slots allowed.`;
+			setMemberNotice({
+				type: "error",
+				text: msg
+			});
 			setStatusNotice({
 				type: "error",
-				text: `Maximum 20 member slots allowed.`
+				text: msg
 			});
 			return;
 		}
 		if (trip.members.some((m) => m.name.toLowerCase() === clean.toLowerCase())) {
+			const msg = `Member "${clean}" already exists.`;
+			setMemberNotice({
+				type: "error",
+				text: msg
+			});
 			setStatusNotice({
 				type: "error",
-				text: `Member "${clean}" already exists.`
+				text: msg
 			});
 			return;
 		}
@@ -69876,40 +70134,123 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 			name: clean,
 			defaultHeadcount: 1 + Math.max(0, underHeads)
 		};
-		onUpdateTrip((prev) => ({
-			...prev,
-			members: [...prev.members, added]
-		}));
-		setNewMemberName("");
-		setUnderHeads(0);
 		setStatusNotice(null);
+		setMemberNotice(null);
+		setPendingMemberUpdate({
+			type: "add",
+			member: added
+		});
 	};
-	const handleMemberHeadDelta = (id, delta) => {
-		onUpdateTrip((prev) => ({
-			...prev,
-			members: prev.members.map((m) => m.id === id ? {
-				...m,
-				defaultHeadcount: Math.max(1, Math.min(30, m.defaultHeadcount + delta))
-			} : m)
-		}));
+	const handleMemberHeadDelta = (member, delta) => {
+		const nextHeadcount = Math.max(1, Math.min(30, member.defaultHeadcount + delta));
+		if (nextHeadcount === member.defaultHeadcount) return;
+		setStatusNotice(null);
+		setMemberNotice(null);
+		setPendingMemberUpdate({
+			type: "headcount",
+			member,
+			nextHeadcount
+		});
 	};
-	const handleSaveMemberName = (id) => {
+	const handleSaveMemberName = (member) => {
 		const clean = editingMemberName.trim();
 		if (!clean) return;
-		onUpdateTrip((prev) => ({
-			...prev,
-			members: prev.members.map((m) => m.id === id ? {
-				...m,
-				name: clean
-			} : m)
-		}));
-		setEditingMemberId(null);
+		if (clean === member.name) {
+			setEditingMemberId(null);
+			return;
+		}
+		if (trip.members.some((m) => m.id !== member.id && m.name.toLowerCase() === clean.toLowerCase())) {
+			const msg = `Member "${clean}" already exists.`;
+			setMemberNotice({
+				type: "error",
+				text: msg
+			});
+			setStatusNotice({
+				type: "error",
+				text: msg
+			});
+			return;
+		}
+		setStatusNotice(null);
+		setMemberNotice(null);
+		setPendingMemberUpdate({
+			type: "rename",
+			member,
+			nextName: clean
+		});
+	};
+	const confirmMemberUpdate = () => {
+		if (!pendingMemberUpdate) return;
+		const action = pendingMemberUpdate;
+		setPendingMemberUpdate(null);
+		if (action.type === "add") {
+			if (trip.members.length >= 20) return;
+			onUpdateTrip((prev) => ({
+				...prev,
+				members: [...prev.members, action.member]
+			}));
+			setNewMemberName("");
+			setUnderHeads(0);
+			const msg = `Added "${action.member.name}" (${action.member.defaultHeadcount} ${action.member.defaultHeadcount === 1 ? "head" : "heads"}) and recalculated trip splits.`;
+			setMemberNotice({
+				type: "success",
+				text: msg
+			});
+			setStatusNotice({
+				type: "success",
+				text: msg
+			});
+			return;
+		}
+		if (action.type === "rename") {
+			onUpdateTrip((prev) => ({
+				...prev,
+				members: prev.members.map((m) => m.id === action.member.id ? {
+					...m,
+					name: action.nextName
+				} : m)
+			}));
+			setEditingMemberId(null);
+			const msg = `Updated member name from "${action.member.name}" to "${action.nextName}".`;
+			setMemberNotice({
+				type: "success",
+				text: msg
+			});
+			setStatusNotice({
+				type: "success",
+				text: msg
+			});
+			return;
+		}
+		if (action.type === "headcount") {
+			onUpdateTrip((prev) => ({
+				...prev,
+				members: prev.members.map((m) => m.id === action.member.id ? {
+					...m,
+					defaultHeadcount: action.nextHeadcount
+				} : m)
+			}));
+			const msg = `Updated "${action.member.name}" headcount from ${action.member.defaultHeadcount} to ${action.nextHeadcount} and recalculated all balances.`;
+			setMemberNotice({
+				type: "success",
+				text: msg
+			});
+			setStatusNotice({
+				type: "success",
+				text: msg
+			});
+		}
 	};
 	const requestDeleteMember = (member) => {
 		if (trip.members.length <= 1) {
+			const msg = "At least one active member is required.";
+			setMemberNotice({
+				type: "error",
+				text: msg
+			});
 			setStatusNotice({
 				type: "error",
-				text: "At least one active member is required."
+				text: msg
 			});
 			return;
 		}
@@ -69939,9 +70280,14 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 				settledTransfers: prev.settledTransfers.filter((s) => s.fromId !== id && s.toId !== id)
 			};
 		});
+		const msg = `Deleted "${deletedName}" and recalculated all balances.`;
+		setMemberNotice({
+			type: "success",
+			text: msg
+		});
 		setStatusNotice({
 			type: "success",
-			text: `Deleted "${deletedName}" and recalculated all balances.`
+			text: msg
 		});
 	};
 	const handleAddCategory = () => {
@@ -70003,21 +70349,21 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 				children: [statusNotice.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusNotice.text })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4",
+				className: "bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start justify-between gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-semibold text-slate-900",
+							className: "font-display text-lg font-bold text-slate-950",
 							children: "5-Tab Excel Workbook Sync"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-500 mt-0.5",
+							className: "text-xs text-slate-500 mt-0.5 leading-relaxed",
 							children: "Offline on-device generation & import with live Excel formulas across Settings, Pool Contributions, Common Expense Log, Expense & Summary, and Settlement & Live Report."
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onOpenHelp,
-							className: "min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help Guide" })]
+							className: "min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0 whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Field Guide" })]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -70034,28 +70380,28 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 								type: "button",
 								disabled: busyExcel,
 								onClick: () => handleDownloadOrShare("download"),
-								className: "min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Download Excel (.xlsx)" })]
+								className: "min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Download Excel (.xlsx)" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								disabled: busyExcel,
 								onClick: () => handleDownloadOrShare("share"),
-								className: "min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Share Excel (.xlsx)" })]
+								className: "min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Share Excel (.xlsx)" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								disabled: busyExcel,
 								onClick: () => fileInputRef.current?.click(),
-								className: "min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Import Excel (.xls / .xlsx)" })]
+								className: "min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4 text-teal-700 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Import Excel (.xls / .xlsx)" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: onBackToAllTrips,
-								className: "min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "All Saved Trips / New Trip" })]
+								className: "min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-4 h-4 text-teal-700 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "All Saved Trips / New Trip" })]
 							}),
 							!confirmReset ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -70108,9 +70454,9 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4",
+				className: "bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-base font-semibold text-slate-900",
+					className: "font-display text-lg font-bold text-slate-950",
 					children: "Trip Details"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-1 md:grid-cols-2 gap-4",
@@ -70127,7 +70473,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 							...prev,
 							tripName: e.target.value
 						})),
-						className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900"
+						className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "block text-xs font-semibold text-slate-700 mb-1.5",
 						children: "Currency Symbol"
@@ -70148,12 +70494,12 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4",
+					className: "bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-base font-semibold text-slate-900",
+								className: "font-display text-lg font-bold text-slate-950",
 								children: "Leads & People Under Lead"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-xs text-slate-500",
@@ -70170,6 +70516,10 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 									20
 								]
 							})]
+						}),
+						memberNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `flex items-start gap-2 p-3 rounded-xl border text-xs font-medium ${memberNotice.type === "success" ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-800"}`,
+							children: [memberNotice.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: memberNotice.text })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3",
@@ -70238,7 +70588,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 													value: underHeads,
 													onChange: (e) => setUnderHeads(Math.max(0, Math.min(29, Number(e.target.value) || 0))),
 													"aria-label": "Custom people under lead",
-													className: "w-10 text-center text-sm font-bold font-mono text-slate-900 bg-transparent focus:outline-none tabular-nums"
+													className: "w-10 text-center text-sm font-bold font-display text-slate-900 bg-transparent focus:outline-none tabular-nums"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
@@ -70271,12 +70621,12 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 							children: trip.members.map((m, idx) => {
 								const under = Math.max(0, m.defaultHeadcount - 1);
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-									className: "px-3 py-2.5 bg-white flex items-center justify-between gap-2",
+									className: "px-3.5 py-2.5 bg-white flex items-center justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-2.5 min-w-0 flex-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0",
-											children: idx + 1
+											className: "font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5",
+											children: String(idx + 1).padStart(2, "0")
 										}), editingMemberId === m.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center gap-1.5 flex-1 min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -70285,14 +70635,14 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 												value: editingMemberName,
 												onChange: (e) => setEditingMemberName(e.target.value),
 												onKeyDown: (e) => {
-													if (e.key === "Enter") handleSaveMemberName(m.id);
+													if (e.key === "Enter") handleSaveMemberName(m);
 													if (e.key === "Escape") setEditingMemberId(null);
 												},
 												autoFocus: true,
 												className: "flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 text-sm"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
-												onClick: () => handleSaveMemberName(m.id),
+												onClick: () => handleSaveMemberName(m),
 												className: "min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold",
 												children: "Save"
 											})]
@@ -70304,7 +70654,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 											},
 											className: "text-left min-w-0 py-0.5",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "block text-sm font-medium text-slate-900 hover:text-teal-700 truncate",
+												className: "block text-sm font-medium text-slate-950 hover:text-teal-700 truncate",
 												children: m.name
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "block text-[11px] text-slate-500 tabular-nums",
@@ -70316,18 +70666,18 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
-												onClick: () => handleMemberHeadDelta(m.id, -1),
+												onClick: () => handleMemberHeadDelta(m, -1),
 												"aria-label": `Decrease headcount for ${m.name}`,
 												className: "min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "w-3.5 h-3.5" })
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "w-6 text-center text-xs font-bold font-mono tabular-nums text-slate-900",
+												className: "w-6 text-center text-xs font-bold font-display tabular-nums text-slate-950",
 												children: m.defaultHeadcount
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
-												onClick: () => handleMemberHeadDelta(m.id, 1),
+												onClick: () => handleMemberHeadDelta(m, 1),
 												"aria-label": `Increase headcount for ${m.name}`,
 												className: "min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" })
@@ -70346,12 +70696,12 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 						})
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4",
+					className: "bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-base font-semibold text-slate-900",
+								className: "font-display text-lg font-bold text-slate-950",
 								children: "Expense Categories"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-xs text-slate-500",
@@ -70395,12 +70745,12 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 							className: "divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden",
 							children: trip.categories.map((cat, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-								className: "px-3 py-2 bg-white flex items-center justify-between gap-2",
+								className: "px-3.5 py-2.5 bg-white flex items-center justify-between gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-2.5 min-w-0 flex-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0",
-										children: idx + 1
+										className: "font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5",
+										children: String(idx + 1).padStart(2, "0")
 									}), editingCatIndex === idx ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-1.5 flex-1 min-w-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -70426,7 +70776,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 											setEditingCatIndex(idx);
 											setEditingCatName(cat);
 										},
-										className: "text-left text-sm font-medium text-slate-900 hover:text-teal-700 truncate py-1",
+										className: "text-left text-sm font-medium text-slate-950 hover:text-teal-700 truncate py-1",
 										children: cat
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -70509,6 +70859,137 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 								]
 							})]
 						})
+					});
+				})()
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
+				open: Boolean(pendingMemberUpdate),
+				onClose: () => setPendingMemberUpdate(null),
+				title: pendingMemberUpdate?.type === "add" ? "Confirm Add Family Member" : pendingMemberUpdate?.type === "rename" ? "Confirm Update Member Name" : "Confirm Update Family Headcount",
+				subtitle: pendingMemberUpdate?.type === "add" ? `${pendingMemberUpdate.member.name} · ${pendingMemberUpdate.member.defaultHeadcount} ${pendingMemberUpdate.member.defaultHeadcount === 1 ? "head" : "heads"}` : pendingMemberUpdate ? pendingMemberUpdate.member.name : "",
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setPendingMemberUpdate(null),
+						className: "flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold",
+						children: "Cancel"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: confirmMemberUpdate,
+						disabled: pendingMemberUpdate?.type === "headcount" && pendingMemberUpdate.nextHeadcount === pendingMemberUpdate.member.defaultHeadcount,
+						className: "flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold",
+						children: pendingMemberUpdate?.type === "add" ? "Yes, Add Member" : "Yes, Update Member"
+					})]
+				}),
+				children: pendingMemberUpdate && (() => {
+					const fullGroupCount = trip.expenses.filter((e) => !e.isPartialSplit).length;
+					if (pendingMemberUpdate.type === "add") {
+						const { member } = pendingMemberUpdate;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-5 h-5 text-amber-700 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 text-xs text-amber-950 leading-relaxed",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "font-semibold text-sm",
+									children: [
+										"Add ",
+										member.name,
+										" (",
+										member.defaultHeadcount,
+										" ",
+										member.defaultHeadcount === 1 ? "head" : "heads",
+										") to this trip?"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: fullGroupCount > 0 ? `All ${fullGroupCount} existing Full Group bill(s) and live balances will automatically recalculate to include ${member.name}.` : "They will appear immediately in all expense payers, pool deposits, and split lists." })]
+							})]
+						});
+					}
+					if (pendingMemberUpdate.type === "rename") {
+						const { member, nextName } = pendingMemberUpdate;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-5 h-5 text-amber-700 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 text-xs text-amber-950 leading-relaxed",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "font-semibold text-sm",
+									children: [
+										"Rename “",
+										member.name,
+										"” to “",
+										nextName,
+										"”?"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This updates the lead's name across all existing expenses, pool deposits, reports, and settlement transfers." })]
+							})]
+						});
+					}
+					const { member, nextHeadcount } = pendingMemberUpdate;
+					const nextUnder = Math.max(0, nextHeadcount - 1);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-5 h-5 text-amber-700 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 text-xs text-amber-950 leading-relaxed",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "font-semibold text-sm",
+									children: [
+										"Update ",
+										member.name,
+										"'s headcount from",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: member.defaultHeadcount }),
+										" to",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: nextHeadcount }),
+										"?"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: fullGroupCount > 0 ? `Changing family headcount will automatically recalculate shares across ${fullGroupCount} Full Group bill(s) and update everyone's settlement balance.` : "Future Full Group bills will split using this updated headcount." })]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 flex items-center justify-between gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs font-semibold text-slate-800",
+									children: "New Headcount"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] text-slate-500 tabular-nums",
+									children: nextUnder === 0 ? "Solo lead · 1 head" : `1 lead + ${nextUnder} under = ${nextHeadcount} heads`
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center border border-slate-300 rounded-xl bg-white h-[44px] shrink-0",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setPendingMemberUpdate({
+											type: "headcount",
+											member,
+											nextHeadcount: Math.max(1, nextHeadcount - 1)
+										}),
+										"aria-label": "Decrease new headcount",
+										className: "min-w-[44px] h-full flex items-center justify-center text-slate-600 hover:text-slate-900",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "w-3.5 h-3.5" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-8 text-center text-sm font-bold font-display tabular-nums text-slate-900",
+										children: nextHeadcount
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setPendingMemberUpdate({
+											type: "headcount",
+											member,
+											nextHeadcount: Math.min(30, nextHeadcount + 1)
+										}),
+										"aria-label": "Increase new headcount",
+										className: "min-w-[44px] h-full flex items-center justify-center text-slate-600 hover:text-slate-900",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" })
+									})
+								]
+							})]
+						})]
 					});
 				})()
 			})
@@ -70747,7 +71228,7 @@ function App() {
 		}
 	};
 	if (!hydrated) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "min-h-dvh bg-[#F7F8FA] flex items-center justify-center",
+		className: "min-h-dvh bg-[#F5F7F8] flex items-center justify-center",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "text-sm font-medium text-slate-500",
 			children: "Loading local trip data..."
@@ -70766,26 +71247,26 @@ function App() {
 	})] });
 	const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-dvh bg-[#F7F8FA] text-slate-900 flex flex-col lg:flex-row",
+		className: "min-h-dvh bg-[#F5F7F8] text-slate-900 flex flex-col lg:flex-row",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-				className: "hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/90 z-30",
+				className: "hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/85 z-30",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-5 py-4 border-b border-slate-100 space-y-2",
+						className: "px-5 py-5 border-b border-slate-100 space-y-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs font-semibold text-teal-700",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-display text-sm font-bold text-teal-700 whitespace-nowrap",
 								children: "TripLedger"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: handleBackToWelcome,
-								className: "px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-[11px] font-semibold text-slate-700 flex items-center gap-1 transition-colors",
+								className: "px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-[11px] font-semibold text-slate-700 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "All Trips" })]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "text-lg font-bold text-slate-900 truncate",
+							className: "font-display text-lg font-bold text-slate-950 truncate",
 							children: trip.tripName
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs text-slate-500 mt-0.5 tabular-nums",
@@ -70807,35 +71288,35 @@ function App() {
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setActiveTab(item.id),
-								className: `w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors whitespace-nowrap ${active ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`,
+								className: `w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors whitespace-nowrap ${active ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-4 h-4 shrink-0 ${active ? "text-teal-700" : "text-slate-400"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label })]
 							}, item.id);
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 border-t border-slate-100 space-y-3",
+						className: "p-4 border-t border-slate-100 space-y-2.5",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-xl bg-slate-50 p-3 space-y-1",
+								className: "rounded-2xl bg-slate-900 text-white p-4 space-y-1",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "block text-[11px] font-medium text-slate-500",
+									className: "block text-[11px] font-medium text-slate-300",
 									children: "Total Trip Spend"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "block text-base font-bold font-mono tabular-nums text-slate-900",
+									className: "block text-xl font-bold font-display tabular-nums",
 									children: formatAmount(analytics.totalTripExpense, trip.currency)
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: handleQuickExport,
-								className: "w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Export 5-Tab Excel" })]
+								className: "w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Export 5-Tab Excel" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setHelpOpen(true),
-								className: "w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help Guide" })]
+								className: "w-full min-h-[40px] px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-950 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Field Guide" })]
 							})
 						]
 					})
@@ -70847,25 +71328,25 @@ function App() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
 						className: "sticky top-0 z-30 pt-safe bg-white/95 backdrop-blur-md border-b border-slate-200/80",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "h-[52px] lg:h-14 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2",
+							className: "h-[52px] lg:h-16 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0 flex-1 flex items-center gap-1.5",
+								className: "min-w-0 flex-1 flex items-center gap-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: handleBackToWelcome,
 										"aria-label": "Back to all saved trips",
 										title: "All Saved Trips",
-										className: "lg:hidden min-h-[40px] min-w-[36px] -ml-1 flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 shrink-0",
+										className: "lg:hidden min-h-[44px] min-w-[40px] -ml-1.5 flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 shrink-0",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" })
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-sm lg:text-base font-bold text-slate-900 truncate",
+										className: "font-display text-sm lg:text-lg font-bold text-slate-950 truncate",
 										children: trip.tripName
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden sm:inline text-xs text-slate-400",
-										children: "·"
+										className: "hidden sm:inline text-xs text-slate-300",
+										children: "/"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "hidden sm:inline text-xs font-medium text-slate-500 whitespace-nowrap",
@@ -70891,7 +71372,7 @@ function App() {
 												setActiveTab("myview");
 											}
 										},
-										className: "min-h-[38px] max-w-[116px] sm:max-w-[165px] px-2 py-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 truncate focus:outline-none focus:ring-2 focus:ring-teal-600/20",
+										className: "min-h-[40px] max-w-[120px] sm:max-w-[170px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 											value: "__creator__",
 											children: "Creator View"
@@ -70913,10 +71394,10 @@ function App() {
 										onClick: handleQuickExport,
 										"aria-label": "Download Excel report",
 										title: "Download 5-tab Excel (.xlsx)",
-										className: "min-h-[40px] min-w-[40px] lg:px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/70 flex items-center justify-center gap-1.5 transition-colors",
+										className: "min-h-[40px] min-w-[40px] lg:px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 flex items-center justify-center gap-1.5 transition-colors",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "hidden md:inline text-xs font-semibold whitespace-nowrap",
-											children: ".xlsx"
+											children: "Export .xlsx"
 										})]
 									})
 								]
@@ -70924,11 +71405,11 @@ function App() {
 						})
 					}),
 					exportNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "fixed top-16 right-4 z-50 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg",
+						className: "fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg",
 						children: exportNotice
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-						className: "flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-8 py-4 sm:py-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] lg:pb-10",
+						className: "flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-5 lg:px-8 py-5 sm:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-12",
 						children: [
 							activeTab === "overview" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CreatorOverviewTab, {
 								trip,
@@ -70983,7 +71464,7 @@ function App() {
 					setActiveTab("expenses");
 					setOpenAddExpenseRequest(true);
 				},
-				className: "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-7 z-30 min-h-[52px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-900/20 flex items-center gap-2 text-sm font-semibold transition-all",
+				className: "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-7 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Expense" })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HelpModal, {

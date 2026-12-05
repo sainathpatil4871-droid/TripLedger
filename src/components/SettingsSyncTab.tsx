@@ -12,6 +12,7 @@ import {
   Share2,
   Trash2,
   UserPlus,
+  Users,
 } from 'lucide-react';
 import {
   CURRENCY_OPTIONS,
@@ -51,8 +52,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingDeleteMember, setPendingDeleteMember] =
     useState<MemberSlot | null>(null);
+  const [pendingMemberUpdate, setPendingMemberUpdate] = useState<
+    | { type: 'add'; member: MemberSlot }
+    | { type: 'rename'; member: MemberSlot; nextName: string }
+    | { type: 'headcount'; member: MemberSlot; nextHeadcount: number }
+    | null
+  >(null);
 
   const [statusNotice, setStatusNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [memberNotice, setMemberNotice] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
@@ -119,17 +130,15 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     const clean = newMemberName.trim();
     if (!clean) return;
     if (trip.members.length >= MAX_SLOTS) {
-      setStatusNotice({
-        type: 'error',
-        text: `Maximum ${MAX_SLOTS} member slots allowed.`,
-      });
+      const msg = `Maximum ${MAX_SLOTS} member slots allowed.`;
+      setMemberNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
       return;
     }
     if (trip.members.some((m) => m.name.toLowerCase() === clean.toLowerCase())) {
-      setStatusNotice({
-        type: 'error',
-        text: `Member "${clean}" already exists.`,
-      });
+      const msg = `Member "${clean}" already exists.`;
+      setMemberNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
       return;
     }
 
@@ -138,45 +147,107 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       name: clean,
       defaultHeadcount: 1 + Math.max(0, underHeads),
     };
-    onUpdateTrip((prev) => ({
-      ...prev,
-      members: [...prev.members, added],
-    }));
-    setNewMemberName('');
-    setUnderHeads(0);
     setStatusNotice(null);
+    setMemberNotice(null);
+    setPendingMemberUpdate({ type: 'add', member: added });
   };
 
-  const handleMemberHeadDelta = (id: string, delta: number) => {
-    onUpdateTrip((prev) => ({
-      ...prev,
-      members: prev.members.map((m) =>
-        m.id === id
-          ? {
-              ...m,
-              defaultHeadcount: Math.max(1, Math.min(30, m.defaultHeadcount + delta)),
-            }
-          : m,
-      ),
-    }));
+  const handleMemberHeadDelta = (member: MemberSlot, delta: number) => {
+    const nextHeadcount = Math.max(
+      1,
+      Math.min(30, member.defaultHeadcount + delta),
+    );
+    if (nextHeadcount === member.defaultHeadcount) return;
+    setStatusNotice(null);
+    setMemberNotice(null);
+    setPendingMemberUpdate({
+      type: 'headcount',
+      member,
+      nextHeadcount,
+    });
   };
 
-  const handleSaveMemberName = (id: string) => {
+  const handleSaveMemberName = (member: MemberSlot) => {
     const clean = editingMemberName.trim();
     if (!clean) return;
-    onUpdateTrip((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => (m.id === id ? { ...m, name: clean } : m)),
-    }));
-    setEditingMemberId(null);
+    if (clean === member.name) {
+      setEditingMemberId(null);
+      return;
+    }
+    if (
+      trip.members.some(
+        (m) => m.id !== member.id && m.name.toLowerCase() === clean.toLowerCase(),
+      )
+    ) {
+      const msg = `Member "${clean}" already exists.`;
+      setMemberNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
+      return;
+    }
+    setStatusNotice(null);
+    setMemberNotice(null);
+    setPendingMemberUpdate({
+      type: 'rename',
+      member,
+      nextName: clean,
+    });
+  };
+
+  const confirmMemberUpdate = () => {
+    if (!pendingMemberUpdate) return;
+    const action = pendingMemberUpdate;
+    setPendingMemberUpdate(null);
+
+    if (action.type === 'add') {
+      if (trip.members.length >= MAX_SLOTS) return;
+      onUpdateTrip((prev) => ({
+        ...prev,
+        members: [...prev.members, action.member],
+      }));
+      setNewMemberName('');
+      setUnderHeads(0);
+      const msg = `Added "${action.member.name}" (${action.member.defaultHeadcount} ${
+        action.member.defaultHeadcount === 1 ? 'head' : 'heads'
+      }) and recalculated trip splits.`;
+      setMemberNotice({ type: 'success', text: msg });
+      setStatusNotice({ type: 'success', text: msg });
+      return;
+    }
+
+    if (action.type === 'rename') {
+      onUpdateTrip((prev) => ({
+        ...prev,
+        members: prev.members.map((m) =>
+          m.id === action.member.id ? { ...m, name: action.nextName } : m,
+        ),
+      }));
+      setEditingMemberId(null);
+      const msg = `Updated member name from "${action.member.name}" to "${action.nextName}".`;
+      setMemberNotice({ type: 'success', text: msg });
+      setStatusNotice({ type: 'success', text: msg });
+      return;
+    }
+
+    if (action.type === 'headcount') {
+      onUpdateTrip((prev) => ({
+        ...prev,
+        members: prev.members.map((m) =>
+          m.id === action.member.id
+            ? { ...m, defaultHeadcount: action.nextHeadcount }
+            : m,
+        ),
+      }));
+      const msg = `Updated "${action.member.name}" headcount from ${action.member.defaultHeadcount} to ${action.nextHeadcount} and recalculated all balances.`;
+      setMemberNotice({ type: 'success', text: msg });
+      setStatusNotice({ type: 'success', text: msg });
+    }
   };
 
   const requestDeleteMember = (member: MemberSlot) => {
     if (trip.members.length <= 1) {
-      setStatusNotice({
-        type: 'error',
-        text: 'At least one active member is required.',
-      });
+      const msg = 'At least one active member is required.';
+      setMemberNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
       return;
     }
     setPendingDeleteMember(member);
@@ -212,10 +283,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       };
     });
 
-    setStatusNotice({
-      type: 'success',
-      text: `Deleted "${deletedName}" and recalculated all balances.`,
-    });
+    const msg = `Deleted "${deletedName}" and recalculated all balances.`;
+    setMemberNotice({ type: 'success', text: msg });
+    setStatusNotice({ type: 'success', text: msg });
   };
 
   const handleAddCategory = () => {
@@ -291,23 +361,23 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       )}
 
       {/* Direct Excel Sync Card */}
-      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="font-display text-lg font-bold text-slate-950">
               5-Tab Excel Workbook Sync
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
               Offline on-device generation &amp; import with live Excel formulas across Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenHelp}
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0 whitespace-nowrap"
           >
             <HelpCircle className="w-4 h-4 text-teal-700" />
-            <span>Help Guide</span>
+            <span>Field Guide</span>
           </button>
         </div>
 
@@ -324,9 +394,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             type="button"
             disabled={busyExcel}
             onClick={() => handleDownloadOrShare('download')}
-            className="min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span>Download Excel (.xlsx)</span>
           </button>
 
@@ -334,9 +404,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             type="button"
             disabled={busyExcel}
             onClick={() => handleDownloadOrShare('share')}
-            className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <Share2 className="w-4 h-4" />
+            <Share2 className="w-4 h-4 shrink-0" />
             <span>Share Excel (.xlsx)</span>
           </button>
 
@@ -344,18 +414,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             type="button"
             disabled={busyExcel}
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <FileSpreadsheet className="w-4 h-4 text-teal-700" />
+            <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0" />
             <span>Import Excel (.xls / .xlsx)</span>
           </button>
 
           <button
             type="button"
             onClick={onBackToAllTrips}
-            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <FolderOpen className="w-4 h-4 text-teal-700" />
+            <FolderOpen className="w-4 h-4 text-teal-700 shrink-0" />
             <span>All Saved Trips / New Trip</span>
           </button>
 
@@ -391,36 +461,38 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           )}
         </div>
 
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <span className="text-xs text-slate-500">
-              Want a ready-to-import 5-lead Konkan Trip workbook?
-            </span>
-            <button
-              type="button"
-              disabled={busyExcel}
-              onClick={async () => {
-                setBusyExcel(true);
-                try {
-                  await exportTripExcel(createKonkanSampleTrip(), 'download');
-                  setStatusNotice({
-                    type: 'success',
-                    text: 'Downloaded Konkan_Trip_Expense_Report.xlsx (5 leads, 15 heads).',
-                  });
-                } finally {
-                  setBusyExcel(false);
-                }
-              }}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download Konkan Sample (.xlsx)</span>
-            </button>
-          </div>
+        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <span className="text-xs text-slate-500">
+            Want a ready-to-import 5-lead Konkan Trip workbook?
+          </span>
+          <button
+            type="button"
+            disabled={busyExcel}
+            onClick={async () => {
+              setBusyExcel(true);
+              try {
+                await exportTripExcel(createKonkanSampleTrip(), 'download');
+                setStatusNotice({
+                  type: 'success',
+                  text: 'Downloaded Konkan_Trip_Expense_Report.xlsx (5 leads, 15 heads).',
+                });
+              } finally {
+                setBusyExcel(false);
+              }
+            }}
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download Konkan Sample (.xlsx)</span>
+          </button>
+        </div>
       </section>
 
       {/* Trip Name & Currency */}
-      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">Trip Details</h2>
+      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+        <h2 className="font-display text-lg font-bold text-slate-950">
+          Trip Details
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
@@ -437,7 +509,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               onChange={(e) =>
                 onUpdateTrip((prev) => ({ ...prev, tripName: e.target.value }))
               }
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
             />
           </div>
 
@@ -470,10 +542,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       {/* Members & Categories Split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Member / Family CRUD */}
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="font-display text-lg font-bold text-slate-950">
                 Leads &amp; People Under Lead
               </h2>
               <p className="text-xs text-slate-500">
@@ -484,6 +556,23 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               {trip.members.length}/{MAX_SLOTS}
             </span>
           </div>
+
+          {memberNotice && (
+            <div
+              className={`flex items-start gap-2 p-3 rounded-xl border text-xs font-medium ${
+                memberNotice.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-rose-50 border-rose-200 text-rose-800'
+              }`}
+            >
+              {memberNotice.type === 'success' ? (
+                <Check className="w-4 h-4 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              )}
+              <span>{memberNotice.text}</span>
+            </div>
+          )}
 
           {/* Simplified Add Lead + Under-Head Box */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
@@ -557,7 +646,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       )
                     }
                     aria-label="Custom people under lead"
-                    className="w-10 text-center text-sm font-bold font-mono text-slate-900 bg-transparent focus:outline-none tabular-nums"
+                    className="w-10 text-center text-sm font-bold font-display text-slate-900 bg-transparent focus:outline-none tabular-nums"
                   />
                   <button
                     type="button"
@@ -592,11 +681,11 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               return (
                 <li
                   key={m.id}
-                  className="px-3 py-2.5 bg-white flex items-center justify-between gap-2"
+                  className="px-3.5 py-2.5 bg-white flex items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0">
-                      {idx + 1}
+                    <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5">
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
                     {editingMemberId === m.id ? (
                       <div className="flex items-center gap-1.5 flex-1 min-w-0">
@@ -606,7 +695,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                           value={editingMemberName}
                           onChange={(e) => setEditingMemberName(e.target.value)}
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveMemberName(m.id);
+                            if (e.key === 'Enter') handleSaveMemberName(m);
                             if (e.key === 'Escape') setEditingMemberId(null);
                           }}
                           autoFocus
@@ -614,7 +703,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                         />
                         <button
                           type="button"
-                          onClick={() => handleSaveMemberName(m.id)}
+                          onClick={() => handleSaveMemberName(m)}
                           className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
                         >
                           Save
@@ -629,7 +718,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                         }}
                         className="text-left min-w-0 py-0.5"
                       >
-                        <span className="block text-sm font-medium text-slate-900 hover:text-teal-700 truncate">
+                        <span className="block text-sm font-medium text-slate-950 hover:text-teal-700 truncate">
                           {m.name}
                         </span>
                         <span className="block text-[11px] text-slate-500 tabular-nums">
@@ -644,18 +733,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => handleMemberHeadDelta(m.id, -1)}
+                      onClick={() => handleMemberHeadDelta(m, -1)}
                       aria-label={`Decrease headcount for ${m.name}`}
                       className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-6 text-center text-xs font-bold font-mono tabular-nums text-slate-900">
+                    <span className="w-6 text-center text-xs font-bold font-display tabular-nums text-slate-950">
                       {m.defaultHeadcount}
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleMemberHeadDelta(m.id, 1)}
+                      onClick={() => handleMemberHeadDelta(m, 1)}
                       aria-label={`Increase headcount for ${m.name}`}
                       className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
                     >
@@ -677,10 +766,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         </section>
 
         {/* Category Manager */}
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="font-display text-lg font-bold text-slate-950">
                 Expense Categories
               </h2>
               <p className="text-xs text-slate-500">
@@ -722,11 +811,11 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             {trip.categories.map((cat, idx) => (
               <li
                 key={`${cat}-${idx}`}
-                className="px-3 py-2 bg-white flex items-center justify-between gap-2"
+                className="px-3.5 py-2.5 bg-white flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0">
-                    {idx + 1}
+                  <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5">
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
                   {editingCatIndex === idx ? (
                     <div className="flex items-center gap-1.5 flex-1 min-w-0">
@@ -757,7 +846,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                         setEditingCatIndex(idx);
                         setEditingCatName(cat);
                       }}
-                      className="text-left text-sm font-medium text-slate-900 hover:text-teal-700 truncate py-1"
+                      className="text-left text-sm font-medium text-slate-950 hover:text-teal-700 truncate py-1"
                     >
                       {cat}
                     </button>
@@ -837,6 +926,164 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       Removes <strong>{settledCount}</strong> settlement transfer(s) involving them and drops their headcount from all bills.
                     </li>
                   </ul>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </BottomSheet>
+
+      {/* Confirmation Sheet for Updating / Adding a Family Member */}
+      <BottomSheet
+        open={Boolean(pendingMemberUpdate)}
+        onClose={() => setPendingMemberUpdate(null)}
+        title={
+          pendingMemberUpdate?.type === 'add'
+            ? 'Confirm Add Family Member'
+            : pendingMemberUpdate?.type === 'rename'
+              ? 'Confirm Update Member Name'
+              : 'Confirm Update Family Headcount'
+        }
+        subtitle={
+          pendingMemberUpdate?.type === 'add'
+            ? `${pendingMemberUpdate.member.name} · ${pendingMemberUpdate.member.defaultHeadcount} ${
+                pendingMemberUpdate.member.defaultHeadcount === 1 ? 'head' : 'heads'
+              }`
+            : pendingMemberUpdate
+              ? pendingMemberUpdate.member.name
+              : ''
+        }
+        footer={
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPendingMemberUpdate(null)}
+              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmMemberUpdate}
+              disabled={
+                pendingMemberUpdate?.type === 'headcount' &&
+                pendingMemberUpdate.nextHeadcount ===
+                  pendingMemberUpdate.member.defaultHeadcount
+              }
+              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold"
+            >
+              {pendingMemberUpdate?.type === 'add'
+                ? 'Yes, Add Member'
+                : 'Yes, Update Member'}
+            </button>
+          </div>
+        }
+      >
+        {pendingMemberUpdate && (() => {
+          const fullGroupCount = trip.expenses.filter(
+            (e) => !e.isPartialSplit,
+          ).length;
+
+          if (pendingMemberUpdate.type === 'add') {
+            const { member } = pendingMemberUpdate;
+            return (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
+                  <p className="font-semibold text-sm">
+                    Add {member.name} ({member.defaultHeadcount}{' '}
+                    {member.defaultHeadcount === 1 ? 'head' : 'heads'}) to this trip?
+                  </p>
+                  <p>
+                    {fullGroupCount > 0
+                      ? `All ${fullGroupCount} existing Full Group bill(s) and live balances will automatically recalculate to include ${member.name}.`
+                      : 'They will appear immediately in all expense payers, pool deposits, and split lists.'}
+                  </p>
+                </div>
+              </div>
+            );
+          }
+
+          if (pendingMemberUpdate.type === 'rename') {
+            const { member, nextName } = pendingMemberUpdate;
+            return (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
+                  <p className="font-semibold text-sm">
+                    Rename &ldquo;{member.name}&rdquo; to &ldquo;{nextName}&rdquo;?
+                  </p>
+                  <p>
+                    This updates the lead&apos;s name across all existing expenses, pool deposits, reports, and settlement transfers.
+                  </p>
+                </div>
+              </div>
+            );
+          }
+
+          const { member, nextHeadcount } = pendingMemberUpdate;
+          const nextUnder = Math.max(0, nextHeadcount - 1);
+          return (
+            <div className="space-y-3">
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
+                  <p className="font-semibold text-sm">
+                    Update {member.name}&apos;s headcount from{' '}
+                    <strong>{member.defaultHeadcount}</strong> to{' '}
+                    <strong>{nextHeadcount}</strong>?
+                  </p>
+                  <p>
+                    {fullGroupCount > 0
+                      ? `Changing family headcount will automatically recalculate shares across ${fullGroupCount} Full Group bill(s) and update everyone's settlement balance.`
+                      : 'Future Full Group bills will split using this updated headcount.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-800">
+                    New Headcount
+                  </p>
+                  <p className="text-[11px] text-slate-500 tabular-nums">
+                    {nextUnder === 0
+                      ? 'Solo lead · 1 head'
+                      : `1 lead + ${nextUnder} under = ${nextHeadcount} heads`}
+                  </p>
+                </div>
+                <div className="flex items-center border border-slate-300 rounded-xl bg-white h-[44px] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPendingMemberUpdate({
+                        type: 'headcount',
+                        member,
+                        nextHeadcount: Math.max(1, nextHeadcount - 1),
+                      })
+                    }
+                    aria-label="Decrease new headcount"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 hover:text-slate-900"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="w-8 text-center text-sm font-bold font-display tabular-nums text-slate-900">
+                    {nextHeadcount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPendingMemberUpdate({
+                        type: 'headcount',
+                        member,
+                        nextHeadcount: Math.min(30, nextHeadcount + 1),
+                      })
+                    }
+                    aria-label="Increase new headcount"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 hover:text-slate-900"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             </div>

@@ -92,50 +92,73 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
     setSheetOpen(false);
   };
 
+  const utilizationPct =
+    analytics.totalPoolCollected > 0
+      ? Math.min(100, Math.max(0, (analytics.paidFromPool / analytics.totalPoolCollected) * 100))
+      : 0;
+
   return (
     <div className="space-y-5">
       {/* Pool Cash Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-slate-500">Pool Collected</p>
-          <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 truncate">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5">
+          <p className="text-xs font-medium text-slate-300">Pool Collected</p>
+          <p className="text-lg sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate">
             {formatAmount(analytics.totalPoolCollected, trip.currency)}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-slate-500">Spent from Pool</p>
-          <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 truncate">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+          <p className="text-xs font-medium text-slate-500">Spent from Pool</p>
+          <p className="text-lg sm:text-2xl font-bold font-display tabular-nums text-slate-950 mt-1.5 truncate">
             {formatAmount(analytics.paidFromPool, trip.currency)}
           </p>
         </div>
-        <div className="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 flex sm:block items-center justify-between">
-          <p className="text-[11px] font-medium text-slate-500">Pool Cash Left</p>
-          <p
-            className={`text-base sm:text-xl font-bold font-mono tabular-nums sm:mt-1 truncate ${
-              round2(analytics.remainingPoolCash) < 0
-                ? 'text-rose-700'
-                : 'text-teal-700'
-            }`}
-          >
-            {formatAmount(analytics.remainingPoolCash, trip.currency)}
-          </p>
+        <div className="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex sm:block items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500">Pool Cash Left</p>
+            <p
+              className={`text-lg sm:text-2xl font-bold font-display tabular-nums sm:mt-1.5 truncate ${
+                round2(analytics.remainingPoolCash) < 0
+                  ? 'text-rose-700'
+                  : 'text-teal-700'
+              }`}
+            >
+              {formatAmount(analytics.remainingPoolCash, trip.currency)}
+            </p>
+          </div>
+          {analytics.totalPoolCollected > 0 && (
+            <div className="w-28 sm:w-full sm:mt-2.5 space-y-1 shrink-0">
+              <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${
+                    round2(analytics.remainingPoolCash) < 0 ? 'bg-rose-600' : 'bg-teal-600'
+                  }`}
+                  style={{ width: `${utilizationPct}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-400 tabular-nums text-right sm:text-left">
+                {utilizationPct.toFixed(0)}% used
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Header + Desktop Add Button */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="font-display text-lg font-bold text-slate-950">
             Common Pool Deposits
           </h2>
-          <p className="text-xs text-slate-500">
-            {trip.poolDeposits.length} {trip.poolDeposits.length === 1 ? 'entry' : 'entries'} recorded
+          <p className="text-xs text-slate-500 tabular-nums">
+            {trip.poolDeposits.length}{' '}
+            {trip.poolDeposits.length === 1 ? 'entry' : 'entries'} recorded
           </p>
         </div>
         <button
           type="button"
           onClick={openAddDeposit}
-          className="hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors"
+          className="hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>Add Deposit</span>
@@ -147,7 +170,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
         {sortedDeposits.length === 0 ? (
           <div className="p-10 text-center space-y-2.5">
             <Wallet className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="font-display text-base font-bold text-slate-900">
               No common pool deposits yet
             </p>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -168,10 +191,10 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               key={dep.id}
               type="button"
               onClick={() => openEditDeposit(dep)}
-              className="w-full text-left p-4 hover:bg-slate-50 active:bg-slate-100/70 transition-colors flex items-center justify-between gap-3"
+              className="w-full text-left p-4 sm:px-5 hover:bg-slate-50 active:bg-slate-100/70 transition-colors flex items-center justify-between gap-3"
             >
               <div className="min-w-0 space-y-1">
-                <p className="text-sm font-semibold text-slate-900 truncate">
+                <p className="text-sm font-semibold text-slate-950 truncate">
                   {memberNameById[dep.memberId] ?? 'Unknown Member'}
                 </p>
                 <p className="text-xs text-slate-500">
@@ -179,7 +202,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                   {dep.notes ? ` · ${dep.notes}` : ''}
                 </p>
               </div>
-              <span className="text-base font-bold font-mono tabular-nums text-teal-700 shrink-0">
+              <span className="text-base font-bold font-display tabular-nums text-teal-700 shrink-0">
                 +{formatAmount(dep.amount, trip.currency)}
               </span>
             </button>
@@ -191,7 +214,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
       <button
         type="button"
         onClick={openAddDeposit}
-        className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[52px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-900/20 flex items-center gap-2 text-sm font-semibold transition-all"
+        className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap"
       >
         <Plus className="w-5 h-5" />
         <span>Add Deposit</span>
@@ -299,7 +322,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-mono font-semibold text-slate-900 tabular-nums"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums"
               />
             </div>
             <div>

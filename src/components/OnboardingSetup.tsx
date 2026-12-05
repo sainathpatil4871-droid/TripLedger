@@ -3,7 +3,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Calendar,
+  Compass,
   Download,
   FileSpreadsheet,
   FolderOpen,
@@ -11,11 +11,11 @@ import {
   Minus,
   Plus,
   PlusCircle,
-  Receipt,
   Trash2,
   UserPlus,
-  Users,
 } from 'lucide-react';
+import heroCoastalImg from '../assets/images/hero_coastal_highway_1796477428152.jpg';
+import konkanSampleImg from '../assets/images/konkan_sample_coast_1796477428978.jpg';
 import {
   CURRENCY_OPTIONS,
   DEFAULT_CATEGORIES,
@@ -39,6 +39,24 @@ interface OnboardingSetupProps {
 
 type SetupView = 'welcome' | 'basics' | 'members';
 
+const WORKFLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Family Leads & Headcounts',
+    body: 'Add each family lead plus everyone travelling under them. Solo riders count as 1 head; a family of 4 counts as 1 lead + 3 under.',
+  },
+  {
+    num: '02',
+    title: 'Pool Advances & Partial Splits',
+    body: 'Track upfront pool cash alongside direct out-of-pocket bills. Lock partial rides or room splits strictly between 0 and each family’s headcount.',
+  },
+  {
+    num: '03',
+    title: 'Minimum Transfers & 5-Tab Excel',
+    body: 'Settle balances with the fewest Who-Pays-Whom payments and export a formula-ready 5-tab Excel workbook or PDF report anytime.',
+  },
+];
+
 export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   savedTrips,
   onOpenTrip,
@@ -57,6 +75,8 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [importing, setImporting] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [sampleImgFailed, setSampleImgFailed] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -193,7 +213,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const totalHeads = members.reduce((sum, m) => sum + m.defaultHeadcount, 0);
 
   return (
-    <div className="min-h-dvh bg-[#F7F8FA] text-slate-900 flex flex-col">
+    <div className="min-h-dvh bg-[#F5F7F8] text-slate-900 flex flex-col">
       {/* Shared Hidden File Input for Excel Import */}
       <input
         ref={fileInputRef}
@@ -203,115 +223,267 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
         className="hidden"
       />
 
-      {/* Top Brand / Navigation Header */}
-      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 pt-safe sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      {/* Sticky Top Bar (3-Zone Contract on Welcome, Clean Back Bar on Wizard) */}
+      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 pt-safe sticky top-0 z-30">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-8">
           {view === 'welcome' ? (
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm">
-                TL
-              </div>
-              <span className="text-lg font-bold tracking-tight text-slate-900">
+            <>
+              {/* Zone 1: Single clean text wordmark */}
+              <a
+                href="#top"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="font-display text-xl font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0"
+              >
                 TripLedger
-              </span>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setErrorMsg('');
-                setView(view === 'members' ? 'basics' : 'welcome');
-              }}
-              className="min-h-[44px] -ml-2 px-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{view === 'members' ? 'Trip Details' : 'Welcome'}</span>
-            </button>
-          )}
+              </a>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {view !== 'welcome' && (
-              <span className="text-xs font-semibold text-slate-500 tabular-nums px-2">
-                {view === 'basics' ? 'Step 1 of 2' : 'Step 2 of 2'}
+              {/* Zone 2: Clean single-line navigation links */}
+              <nav
+                aria-label="Landing sections"
+                className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+              >
+                {savedTrips.length > 0 && (
+                  <a
+                    href="#saved-trips"
+                    className="hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Saved Trips
+                  </a>
+                )}
+                <a
+                  href="#how-it-works"
+                  className="hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                >
+                  How It Works
+                </a>
+                <a
+                  href="#sample-trip"
+                  className="hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Sample Trip
+                </a>
+                <button
+                  type="button"
+                  onClick={onOpenHelp}
+                  className="hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Field Guide
+                </button>
+              </nav>
+
+              {/* Zone 3: Single Primary CTA (mobile also shows Help) */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={onOpenHelp}
+                  aria-label="Open help guide"
+                  className="md:hidden min-h-[44px] min-w-[44px] rounded-xl text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
+                >
+                  <HelpCircle className="w-5 h-5 text-teal-700" />
+                </button>
+                <button
+                  type="button"
+                  onClick={startNewTripWizard}
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  New Trip
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg('');
+                  setView(view === 'members' ? 'basics' : 'welcome');
+                }}
+                className="min-h-[44px] -ml-2 px-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>{view === 'members' ? 'Trip Details' : 'Welcome'}</span>
+              </button>
+
+              <span className="text-xs font-semibold text-slate-500 tabular-nums whitespace-nowrap">
+                {view === 'basics' ? 'Step 01 of 02' : 'Step 02 of 02'}
               </span>
-            )}
-            <button
-              type="button"
-              onClick={onOpenHelp}
-              className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <HelpCircle className="w-4 h-4 text-teal-700" />
-              <span>Help</span>
-            </button>
-          </div>
+
+              <button
+                type="button"
+                onClick={onOpenHelp}
+                className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              >
+                <HelpCircle className="w-4 h-4 text-teal-700" />
+                <span>Help</span>
+              </button>
+            </>
+          )}
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))]">
+      <main
+        id="top"
+        className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 pb-[calc(3rem+env(safe-area-inset-bottom,0px))]"
+      >
         {errorMsg && view === 'welcome' && (
-          <div className="mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+          <div className="mb-6 flex items-start gap-2.5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* VIEW 1: CLEAN WELCOME LANDING PAGE */}
+        {/* VIEW 1: EDITORIAL WELCOME & LANDING PAGE */}
         {view === 'welcome' && (
-          <div className="space-y-6 sm:space-y-8">
-            {/* Hero Welcome Card */}
-            <section className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-xs">
-              <div className="max-w-2xl space-y-4">
-                <span className="inline-block text-xs font-semibold tracking-wide text-teal-700">
-                  Offline-First Group &amp; Family Expense Ledger
-                </span>
-                <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-tight">
-                  Split trip bills fairly by family headcount
-                </h1>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Track common pool contributions, full-group or partial rider bills, and live settlements—saved locally on your device with 5-tab Excel workbook export and import.
-                </p>
+          <div className="space-y-10 sm:space-y-14">
+            {/* Hero Split Section */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+              {/* Left Narrative & Primary Actions */}
+              <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-8">
+                <div className="space-y-4">
+                  <p className="text-xs font-semibold tracking-wide text-teal-700">
+                    Offline Group &amp; Family Expense Ledger
+                  </p>
+                  <h1 className="font-display text-[clamp(2rem,4vw,3.35rem)] font-bold tracking-tight text-slate-950 text-balance leading-[1.08]">
+                    Split group travel bills fairly by family headcount
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                    Track common pool advances, full-group or partial rider bills, and live Who-Pays-Whom settlements—saved privately on your device with 5-tab formula Excel and PDF reports.
+                  </p>
 
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={startNewTripWizard}
-                    className="min-h-[50px] px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm"
-                  >
-                    <PlusCircle className="w-4 h-4" />
-                    <span>Create a New Trip</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={startNewTripWizard}
+                      className="min-h-[50px] px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm whitespace-nowrap"
+                    >
+                      <PlusCircle className="w-4 h-4 shrink-0" />
+                      <span>Create a New Trip</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={importing}
-                    className="min-h-[50px] px-5 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <FileSpreadsheet className="w-4 h-4 text-teal-700" />
-                    <span>
-                      {importing ? 'Reading Workbook...' : 'Import Existing Excel (.xlsx)'}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={importing}
+                      className="min-h-[50px] px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0" />
+                      <span>
+                        {importing ? 'Reading Workbook...' : 'Import Excel (.xlsx)'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Unboxed Quantitative Proof Strip */}
+                <div className="pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="font-display text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">
+                      Up to 20
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Family leads &amp; riders
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">
+                      5-Tab
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Live Excel &amp; PDF export
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">
+                      100%
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Offline on-device vault
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Scenic Editorial Media Card */}
+              <div className="lg:col-span-5 relative rounded-3xl overflow-hidden border border-slate-200/85 min-h-[280px] sm:min-h-[340px] lg:min-h-full bg-slate-900">
+                {!heroImgFailed ? (
+                  <img
+                    src={heroCoastalImg}
+                    alt="Sunlit coastal highway overlooking turquoise sea during a family road trip"
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgFailed(true)}
+                    className="w-full h-full object-cover lg:absolute lg:inset-0"
+                  />
+                ) : (
+                  <div className="w-full h-full lg:absolute lg:inset-0 bg-gradient-to-br from-teal-900 via-slate-900 to-slate-950 flex items-center justify-center">
+                    <Compass className="w-14 h-14 text-teal-400/50" />
+                  </div>
+                )}
+
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
+
+                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7 text-white space-y-3">
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-teal-300">
+                      Sample Ledger Preview
+                    </p>
+                    <h2 className="font-display text-xl font-bold tracking-tight">
+                      Konkan Coastal Road Trip
+                    </h2>
+                    <p className="text-xs text-slate-300 tabular-nums">
+                      5 family leads · 15 travellers · 14 shared &amp; partial bills
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-white/15 grid grid-cols-3 gap-3 text-xs">
+                    <div>
+                      <span className="block text-[11px] text-slate-300">
+                        Pool Fund
+                      </span>
+                      <span className="font-display font-semibold tabular-nums">
+                        ₹45,000
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] text-slate-300">
+                        Direct Paid
+                      </span>
+                      <span className="font-display font-semibold tabular-nums">
+                        ₹23,800
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="block text-[11px] text-slate-300">
+                        Settlement
+                      </span>
+                      <span className="font-semibold text-emerald-300">
+                        Auto-Balanced
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
 
             {/* Saved Trips Vault (Persisted Until Deleted) */}
             {savedTrips.length > 0 && (
-              <section className="space-y-3">
-                <div className="flex items-center justify-between px-1">
+              <section id="saved-trips" className="space-y-4 scroll-mt-20">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Your Saved Trips ({savedTrips.length})
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950">
+                      Your Saved Trips
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Saved locally on this device until you delete them
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                      Stored locally on this device · {savedTrips.length}{' '}
+                      {savedTrips.length === 1 ? 'trip' : 'trips'} available
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {savedTrips.map((saved) => {
                     const stats = computeTripAnalytics(saved);
                     const updatedDate = saved.updatedAt
@@ -326,27 +498,30 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     return (
                       <div
                         key={saved.id}
-                        className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-slate-300 transition-colors"
+                        className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-5 hover:border-slate-300 transition-colors"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h3 className="text-base font-bold text-slate-900 truncate">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0 space-y-1.5">
+                            <h3 className="font-display text-lg font-bold text-slate-950 truncate">
                               {saved.tripName}
                             </h3>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1 tabular-nums">
-                              <span className="flex items-center gap-1">
-                                <Users className="w-3.5 h-3.5 text-slate-400" />
-                                {stats.activeLeadsCount} leads · {stats.defaultTotalTravellers} heads
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
+                              <span>
+                                {stats.activeLeadsCount}{' '}
+                                {stats.activeLeadsCount === 1 ? 'lead' : 'leads'}
                               </span>
-                              <span className="flex items-center gap-1">
-                                <Receipt className="w-3.5 h-3.5 text-slate-400" />
-                                {saved.expenses.length} bills
+                              <span aria-hidden="true">·</span>
+                              <span>{stats.defaultTotalTravellers} heads</span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {saved.expenses.length}{' '}
+                                {saved.expenses.length === 1 ? 'bill' : 'bills'}
                               </span>
                               {updatedDate && (
-                                <span className="flex items-center gap-1">
-                                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                                  {updatedDate}
-                                </span>
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{updatedDate}</span>
+                                </>
                               )}
                             </div>
                           </div>
@@ -355,19 +530,19 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                             <span className="block text-[11px] font-medium text-slate-400">
                               Total Spend
                             </span>
-                            <span className="text-base font-bold font-mono tabular-nums text-slate-900">
+                            <span className="text-lg font-bold font-display tabular-nums text-slate-950">
                               {formatAmount(stats.totalTripExpense, saved.currency)}
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                        <div className="flex items-center gap-2 pt-3.5 border-t border-slate-100">
                           {confirming ? (
                             <>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="flex-1 min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                                className="flex-1 min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
                               >
                                 Cancel
                               </button>
@@ -377,7 +552,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                                   setConfirmDeleteId(null);
                                   onDeleteSavedTrip(saved.id);
                                 }}
-                                className="flex-1 min-h-[44px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
                               >
                                 Confirm Delete
                               </button>
@@ -387,16 +562,16 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenTrip(saved.id)}
-                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                               >
-                                <FolderOpen className="w-4 h-4" />
+                                <FolderOpen className="w-4 h-4 shrink-0" />
                                 <span>Open Trip</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(saved.id)}
                                 aria-label={`Delete ${saved.tripName}`}
-                                className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-700 flex items-center justify-center transition-colors"
+                                className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-700 flex items-center justify-center transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -410,70 +585,117 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </section>
             )}
 
-            {/* Quick Workflow Overview + Sample Data Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4">
+            {/* Editorial Workflow + Interactive Sample Trip Showcase */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* Numbered Editorial Mechanism */}
+              <div
+                id="how-it-works"
+                className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 flex flex-col justify-between gap-6 scroll-mt-20"
+              >
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
-                    How TripLedger Works
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Three simple steps from trip start to final settlement
+                  <p className="text-xs font-semibold text-teal-700">
+                    Workflow Architecture
                   </p>
+                  <h2 className="font-display text-2xl font-bold text-slate-950 mt-1 text-balance">
+                    Built for multi-family trips from day one to final settlement
+                  </h2>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 space-y-1">
-                    <span className="text-xs font-bold text-teal-700">1. Leads &amp; Heads</span>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Add each family lead plus the people travelling under them.
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 space-y-1">
-                    <span className="text-xs font-bold text-teal-700">2. Pool &amp; Bills</span>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Log pool cash and split full-group or partial rider bills.
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 space-y-1">
-                    <span className="text-xs font-bold text-teal-700">3. Settle &amp; Excel</span>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      View combined reports and export a 5-tab formula workbook.
-                    </p>
-                  </div>
+
+                <div className="divide-y divide-slate-100">
+                  {WORKFLOW_STEPS.map((step) => (
+                    <div
+                      key={step.num}
+                      className="py-4 first:pt-1 last:pb-1 flex items-start gap-4"
+                    >
+                      <span className="font-mono text-sm font-bold text-teal-700 tabular-nums pt-0.5 shrink-0">
+                        {step.num}.
+                      </span>
+                      <div className="space-y-1 min-w-0">
+                        <h3 className="text-sm sm:text-base font-semibold text-slate-950">
+                          {step.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {step.body}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
-                    Try with Sample Data
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Load or download a sample Konkan Trip (5 leads · 15 heads) to explore reports and Excel import without touching your saved trips.
-                  </p>
+              {/* Konkan Sample Trip Visual Showcase */}
+              <div
+                id="sample-trip"
+                className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/85 overflow-hidden flex flex-col justify-between scroll-mt-20"
+              >
+                <div className="relative aspect-[16/9] bg-slate-900 overflow-hidden shrink-0">
+                  {!sampleImgFailed ? (
+                    <img
+                      src={konkanSampleImg}
+                      alt="Konkan coastal road fringed with coconut palms beside a sandy bay"
+                      referrerPolicy="no-referrer"
+                      onError={() => setSampleImgFailed(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-teal-800 to-slate-900 flex items-center justify-center">
+                      <Compass className="w-10 h-10 text-teal-300/60" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                    <p className="text-[11px] font-medium text-teal-300">
+                      Ready-to-Explore Dataset
+                    </p>
+                    <h2 className="font-display text-lg font-bold">
+                      Konkan Sample Trip
+                    </h2>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onImportTrip(createKonkanSampleTrip())}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <span>Load Konkan Sample</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const sample = createKonkanSampleTrip();
-                      exportTripExcel(sample, 'download');
-                    }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Sample .xlsx</span>
-                  </button>
+
+                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div className="space-y-2">
+                    <p className="text-xs text-slate-500 tabular-nums">
+                      5 family leads · 15 total heads · 8 categories
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      Load our pre-built Konkan Road Trip ledger to test partial splits, pool deductions, PDF reports, and 5-tab Excel formulas without affecting your own saved trips.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onImportTrip(createKonkanSampleTrip())}
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                    >
+                      <span>Load Konkan Sample</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sample = createKonkanSampleTrip();
+                        exportTripExcel(sample, 'download');
+                      }}
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                      <span>Sample .xlsx</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
+
+            {/* Quiet Footer */}
+            <footer className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+              <span className="font-display font-semibold text-slate-700">
+                TripLedger
+              </span>
+              <span>
+                Offline on-device storage · Zero account setup · 5-Tab Excel &amp; PDF reports
+              </span>
+            </footer>
           </div>
         )}
 
@@ -482,14 +704,16 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
           <form
             onSubmit={handleContinueToMembers}
             autoComplete="off"
-            className="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 space-y-6"
+            className="max-w-xl mx-auto bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6"
           >
             <div>
-              <p className="text-xs font-semibold text-teal-700">Step 1 of 2</p>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+              <p className="text-xs font-semibold text-teal-700 tabular-nums">
+                Step 01 of 02 · Trip Basics
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 mt-1 text-balance">
                 Name your new trip
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
                 Give your trip a clear name and select the currency symbol for all bills and reports.
               </p>
             </div>
@@ -501,7 +725,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </div>
             )}
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
                 <label
                   htmlFor="setup-trip-name"
@@ -517,7 +741,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   value={tripName}
                   onChange={(e) => setTripName(e.target.value)}
                   placeholder="e.g., Goa Road Trip, Family Vacation"
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
                 />
               </div>
 
@@ -536,7 +760,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                           setCurrency(sym);
                           setCustomCurrency('');
                         }}
-                        className={`min-h-[44px] min-w-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors ${
+                        className={`min-h-[44px] min-w-[48px] px-3 rounded-xl text-sm font-semibold border transition-colors ${
                           active
                             ? 'bg-teal-700 text-white border-teal-700'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -554,16 +778,16 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     onChange={(e) => setCustomCurrency(e.target.value)}
                     placeholder="Other"
                     aria-label="Custom currency symbol"
-                    className="w-20 min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+                    className="w-20 min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
                   />
                 </div>
               </div>
 
-              <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
-                <p className="text-xs font-semibold text-slate-700">
+              <div className="pt-4 border-t border-slate-100 space-y-1">
+                <p className="text-xs font-semibold text-slate-800">
                   8 Standard Expense Categories Included
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                <p className="text-xs text-slate-500 leading-relaxed">
                   {DEFAULT_CATEGORIES.join(' · ')}
                 </p>
               </div>
@@ -584,13 +808,15 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
           <form
             onSubmit={handleStartTrip}
             autoComplete="off"
-            className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 space-y-5"
+            className="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6"
           >
             {/* Trip Summary Bar */}
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500">New Trip</p>
-                <p className="text-sm font-bold text-slate-900 truncate">
+                <p className="text-xs font-medium text-teal-700 tabular-nums">
+                  Step 02 of 02 · New Trip
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 truncate mt-0.5">
                   {tripName.trim()} ({activeCurrency})
                 </p>
               </div>
@@ -600,22 +826,22 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   setErrorMsg('');
                   setView('basics');
                 }}
-                className="min-h-[36px] px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 shrink-0"
+                className="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-semibold text-slate-800 shrink-0 transition-colors"
               >
                 Edit Name
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                  Add Lead &amp; People Under Lead
+                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-950">
+                  Add Leads &amp; Headcounts
                 </h1>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
                   Add each family lead and how many people are joining under them.
                 </p>
               </div>
-              <span className="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg tabular-nums shrink-0">
+              <span className="text-xs font-semibold text-teal-800 tabular-nums shrink-0 pt-1">
                 {members.length}/{MAX_SLOTS} · {totalHeads} heads
               </span>
             </div>
@@ -628,11 +854,11 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
             )}
 
             {/* Lead + Under-Head Entry Box */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
               <div>
                 <label
                   htmlFor="setup-lead-name"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
                   1. Lead Name
                 </label>
@@ -649,12 +875,12 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     }
                   }}
                   placeholder="e.g., Suresh (Family Lead)"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+                  className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
                 />
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-slate-700">
                     2. People Under This Lead
                   </span>
@@ -665,7 +891,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   </span>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="grid grid-cols-5 gap-1.5">
                     {[0, 1, 2, 3, 4].map((preset) => (
                       <button
@@ -684,7 +910,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-xs font-medium text-slate-500">
                       Custom people under lead
                     </span>
                     <div className="flex items-center border border-slate-300 rounded-xl bg-white h-[44px]">
@@ -709,7 +935,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                           )
                         }
                         aria-label="Custom number of people under lead"
-                        className="w-11 text-center text-sm font-bold font-mono text-slate-900 bg-transparent focus:outline-none tabular-nums"
+                        className="w-11 text-center text-sm font-bold font-display text-slate-900 bg-transparent focus:outline-none tabular-nums"
                       />
                       <button
                         type="button"
@@ -728,7 +954,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 type="button"
                 onClick={handleAddMember}
                 disabled={members.length >= MAX_SLOTS}
-                className="w-full min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[46px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>
@@ -740,32 +966,32 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
             {/* Added Leads List */}
             {members.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-6 px-4 text-center">
-                <p className="text-xs font-medium text-slate-600">
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 py-7 px-4 text-center">
+                <p className="text-xs font-semibold text-slate-700">
                   No leads added yet
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Enter a lead name, choose how many people are under them, and tap Add Lead.
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              <ul className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
                 {members.map((m, idx) => {
                   const under = Math.max(0, m.defaultHeadcount - 1);
                   return (
                     <li
                       key={m.id}
-                      className="flex items-center justify-between px-3.5 py-2.5 bg-white gap-2"
+                      className="flex items-center justify-between px-4 py-3 bg-white gap-2"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0">
-                          {idx + 1}
+                        <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5">
+                          {String(idx + 1).padStart(2, '0')}
                         </span>
                         <div className="min-w-0">
-                          <span className="block text-sm font-medium text-slate-900 truncate">
+                          <span className="block text-sm font-semibold text-slate-900 truncate">
                             {m.name}
                           </span>
-                          <span className="block text-[11px] text-slate-500 tabular-nums">
+                          <span className="block text-xs text-slate-500 tabular-nums">
                             {under === 0
                               ? 'Solo lead · 1 head'
                               : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
@@ -782,7 +1008,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-xs font-bold font-mono text-slate-900 tabular-nums min-w-[24px] text-center">
+                        <span className="text-xs font-bold font-display text-slate-900 tabular-nums min-w-[24px] text-center">
                           {m.defaultHeadcount}
                         </span>
                         <button
@@ -810,7 +1036,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
             <button
               type="submit"
-              className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all"
+              className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all"
             >
               <span>Create Trip &amp; Start Tracking</span>
               <ArrowRight className="w-4 h-4" />

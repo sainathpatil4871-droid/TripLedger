@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowDownLeft,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   Clock,
   Receipt,
@@ -113,17 +115,31 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
     setSettlingTransfer(null);
   };
 
-  const statusColors =
+  const statusTextColor =
     memberSummary.liveStatusType === 'receive'
-      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      ? 'text-emerald-300'
       : memberSummary.liveStatusType === 'due'
-        ? 'bg-rose-50 text-rose-800 border-rose-200'
-        : 'bg-slate-100 text-slate-700 border-slate-200';
+        ? 'text-rose-300'
+        : 'text-slate-300';
+
+  const StatusIcon =
+    memberSummary.liveStatusType === 'receive'
+      ? ArrowDownLeft
+      : memberSummary.liveStatusType === 'due'
+        ? ArrowUpRight
+        : CheckCircle2;
+
+  const statusLabel =
+    memberSummary.liveStatusType === 'receive'
+      ? 'To Receive'
+      : memberSummary.liveStatusType === 'due'
+        ? 'Due to Pay'
+        : 'Settled';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Top Member Selector Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 pb-1">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-3.5 px-3.5 lg:mx-0 lg:px-0 pb-1">
         {trip.members.map((m) => {
           const active = m.id === memberId;
           return (
@@ -144,41 +160,32 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
       </div>
 
       {/* Personal Balance Card + Transfers Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-5">
-          {/* Personal Balance Card */}
-          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+          {/* Dark-Slate Personal Balance Card */}
+          <section className="bg-slate-900 text-white rounded-3xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-slate-500">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-300 tabular-nums">
                   Family Ledger · {memberSummary.member.defaultHeadcount}{' '}
                   {memberSummary.member.defaultHeadcount === 1 ? 'head' : 'heads'}
                 </p>
-                <h2 className="text-xl font-bold text-slate-900 mt-0.5">
+                <h2 className="font-display text-2xl font-bold mt-0.5 truncate">
                   {memberName}
                 </h2>
               </div>
               <span
-                className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap shrink-0 tabular-nums ${statusColors}`}
+                className={`inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0 ${statusTextColor}`}
               >
-                {memberSummary.liveStatusType === 'receive'
-                  ? 'TO RECEIVE'
-                  : memberSummary.liveStatusType === 'due'
-                    ? 'DUE TO PAY'
-                    : 'SETTLED'}
+                <StatusIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>{statusLabel}</span>
               </span>
             </div>
 
-            <div className="pt-3 border-t border-slate-100">
-              <p className="text-xs text-slate-500">Remaining Net Balance</p>
+            <div className="pt-4 border-t border-white/10">
+              <p className="text-xs text-slate-300">Remaining Net Balance</p>
               <p
-                className={`text-3xl font-bold font-mono tabular-nums mt-1 ${
-                  memberSummary.liveStatusType === 'receive'
-                    ? 'text-emerald-700'
-                    : memberSummary.liveStatusType === 'due'
-                      ? 'text-rose-700'
-                      : 'text-slate-700'
-                }`}
+                className={`text-3xl sm:text-4xl font-bold font-display tabular-nums mt-1 ${statusTextColor}`}
               >
                 {formatAmount(
                   memberSummary.remainingBalance,
@@ -187,7 +194,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                 )}
               </p>
               {round2(memberSummary.settledViaTransfers) !== 0 && (
-                <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                <p className="text-xs text-slate-300 mt-1.5 tabular-nums">
                   Initial balance{' '}
                   {formatAmount(
                     memberSummary.initialNetBalance,
@@ -204,28 +211,28 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
+            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs">
               <div>
-                <span className="block text-[11px] text-slate-400">
+                <span className="block text-[11px] text-slate-300">
                   Pool Deposit
                 </span>
-                <span className="font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block">
+                <span className="font-semibold font-display tabular-nums mt-0.5 block">
                   {formatAmount(memberSummary.poolContribution, trip.currency)}
                 </span>
               </div>
               <div>
-                <span className="block text-[11px] text-slate-400">
+                <span className="block text-[11px] text-slate-300">
                   Direct Paid
                 </span>
-                <span className="font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block">
+                <span className="font-semibold font-display tabular-nums mt-0.5 block">
                   {formatAmount(memberSummary.directExpensePaid, trip.currency)}
                 </span>
               </div>
-              <div>
-                <span className="block text-[11px] text-slate-400">
+              <div className="text-right">
+                <span className="block text-[11px] text-slate-300">
                   My Share
                 </span>
-                <span className="font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block">
+                <span className="font-semibold font-display tabular-nums mt-0.5 block">
                   {formatAmount(memberSummary.actualFamilyShare, trip.currency)}
                 </span>
               </div>
@@ -233,13 +240,13 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
           </section>
 
           {/* Personal Settlement Transfers */}
-          <section className="space-y-2.5">
-            <h3 className="text-sm font-semibold text-slate-900">
+          <section className="space-y-3">
+            <h3 className="font-display text-base font-bold text-slate-950">
               My Settlement Transfers
             </h3>
             <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
               {myTransfers.length === 0 ? (
-                <div className="p-5 text-center">
+                <div className="p-6 text-center">
                   <CheckCircle2 className="w-6 h-6 text-teal-600 mx-auto mb-1.5" />
                   <p className="text-xs font-medium text-slate-600">
                     No incoming or outgoing transfers for {memberName}.
@@ -255,7 +262,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 flex-wrap">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 flex-wrap">
                           <span>{isPayer ? 'Pay to' : 'Receive from'}</span>
                           <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span className="truncate">
@@ -276,7 +283,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span
-                          className={`text-sm font-bold font-mono tabular-nums ${
+                          className={`text-sm font-bold font-display tabular-nums ${
                             isPending
                               ? isPayer
                                 ? 'text-rose-700'
@@ -290,7 +297,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                           <button
                             type="button"
                             onClick={() => openSettle(t)}
-                            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
+                            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors whitespace-nowrap"
                           >
                             Settle
                           </button>
@@ -305,16 +312,16 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
         </div>
 
         {/* Itemized Bills Column */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 space-y-3.5">
           {/* Segmented Control */}
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/75 rounded-xl w-full sm:w-fit">
             <button
               type="button"
               onClick={() => setSubTab('participated')}
               className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                 subTab === 'participated'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-950 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Bills Participated ({participatedBills.length})
@@ -324,8 +331,8 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               onClick={() => setSubTab('paid')}
               className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                 subTab === 'paid'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-950 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Paid by Me ({directPaidBills.length + myPoolDeposits.length})
@@ -354,7 +361,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-semibold text-slate-900 truncate">
+                        <p className="text-sm font-semibold text-slate-950 truncate">
                           {ec.expense.description}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -362,17 +369,17 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                           {paidByLabel}
                         </p>
                         <p className="text-xs font-medium text-teal-800 tabular-nums">
-                          {myHeads} of {ec.totalHeads} heads{' '}
+                          {myHeads} of {ec.totalHeads} heads ·{' '}
                           {ec.expense.isPartialSplit
-                            ? '(Partial split)'
-                            : '(Full group)'}
+                            ? 'Partial split'
+                            : 'Full group'}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="block text-sm font-bold font-mono tabular-nums text-slate-900">
+                        <span className="block text-sm font-bold font-display tabular-nums text-slate-950">
                           {formatAmount(myShare, trip.currency)}
                         </span>
-                        <span className="block text-[11px] text-slate-400 font-mono tabular-nums">
+                        <span className="block text-[11px] text-slate-400 tabular-nums">
                           of {formatAmount(ec.expense.amount, trip.currency)}
                         </span>
                       </div>
@@ -385,11 +392,11 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
             <div className="space-y-4">
               {/* Direct Expenses Paid */}
               <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
-                <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700">
+                <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-800">
                     Direct Expenses Paid ({directPaidBills.length})
                   </span>
-                  <span className="text-xs font-mono font-semibold text-slate-900 tabular-nums">
+                  <span className="text-xs font-display font-semibold text-slate-950 tabular-nums">
                     {formatAmount(memberSummary.directExpensePaid, trip.currency)}
                   </span>
                 </div>
@@ -404,7 +411,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 truncate">
+                        <p className="text-sm font-semibold text-slate-950 truncate">
                           {exp.description}
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">
@@ -412,7 +419,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                           {exp.notes ? ` · ${exp.notes}` : ''}
                         </p>
                       </div>
-                      <span className="text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                      <span className="text-sm font-bold font-display tabular-nums text-slate-950 shrink-0">
                         {formatAmount(exp.amount, trip.currency)}
                       </span>
                     </div>
@@ -422,11 +429,11 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
 
               {/* Pool Deposits Paid */}
               <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
-                <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700">
+                <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-800">
                     Pool Deposits ({myPoolDeposits.length})
                   </span>
-                  <span className="text-xs font-mono font-semibold text-slate-900 tabular-nums">
+                  <span className="text-xs font-display font-semibold text-slate-950 tabular-nums">
                     {formatAmount(memberSummary.poolContribution, trip.currency)}
                   </span>
                 </div>
@@ -444,7 +451,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-slate-950">
                           Common Pool Deposit
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">
@@ -452,8 +459,8 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                           {dep.notes ? ` · ${dep.notes}` : ''}
                         </p>
                       </div>
-                      <span className="text-sm font-bold font-mono tabular-nums text-teal-700 shrink-0">
-                        {formatAmount(dep.amount, trip.currency)}
+                      <span className="text-sm font-bold font-display tabular-nums text-teal-700 shrink-0">
+                        +{formatAmount(dep.amount, trip.currency)}
                       </span>
                     </div>
                   ))

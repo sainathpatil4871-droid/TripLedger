@@ -1,12 +1,12 @@
 import React from 'react';
 import {
+  CheckCircle2,
   FileSpreadsheet,
   Receipt,
   SlidersHorizontal,
   User,
   Users,
   Wallet,
-  CheckCircle2,
 } from 'lucide-react';
 import { BottomSheet } from './BottomSheet';
 
@@ -17,34 +17,40 @@ interface HelpModalProps {
 
 const HELP_SECTIONS = [
   {
+    num: '01',
     icon: Users,
-    title: '1. Adding a Family Lead & People Under Them',
+    title: 'Adding a Family Lead & People Under Them',
     body: 'Each entry represents one Lead (1 person) plus anyone travelling under them (spouse, kids, or guests). Set "People under lead" to 0 for a solo traveller (1 total head), or 2 if the lead is bringing 2 family members (1 lead + 2 under = 3 total heads).',
   },
   {
+    num: '02',
     icon: Wallet,
-    title: '2. Recording Common Pool Deposits',
+    title: 'Recording Common Pool Deposits',
     body: 'If members hand over advance cash or UPI to the trip organizer, record it in the Pool tab. Any bill paid from "Common Pool" automatically deducts from the remaining pool cash.',
   },
   {
+    num: '03',
     icon: Receipt,
-    title: '3. Logging & Splitting Expenses',
-    body: 'Tap + Add Expense to log any bill. Choose "Common Pool" or the specific member who paid out of pocket. Keep "Split by Default Family Count" for shared bills, or switch to "Custom Partial Riders" when only some family members participated (set 0 for families who skipped).',
+    title: 'Logging & Splitting Expenses',
+    body: 'Tap + Add Expense to log any bill. Choose "Common Pool" or the specific member who paid out of pocket. Keep "Split by Default Family Count" for shared bills, or switch to "Custom Partial Riders" when only some family members participated.',
   },
   {
+    num: '04',
     icon: CheckCircle2,
-    title: '4. Overview, Combined Report & Settlements',
-    body: 'The Overview tab shows live net balances for every family and calculates the minimum Who-Pays-Whom transfers. Switch to "Combined Report of All" at the top of Overview to view the full trip ledger in one place or copy a text summary. Tap any pending transfer to mark it Paid / Settled.',
+    title: 'Overview, Combined Report & Settlements',
+    body: 'The Overview tab shows live net balances for every family and calculates the minimum Who-Pays-Whom transfers. Switch to "Combined Report of All" to inspect the full trip ledger, copy a text summary, or export a PDF.',
   },
   {
+    num: '05',
     icon: User,
-    title: '5. My View (Personal Member Breakdown)',
-    body: 'In the My View tab (or the top-right switcher), any member can select their name to see their personal pool deposits, direct payments, incoming/outgoing transfers, and exact share on every bill.',
+    title: 'My View (Personal Member Breakdown)',
+    body: 'In the My View tab (or the top-right switcher), select any member name to inspect their personal pool deposits, direct payments, transfers, and exact share on every bill.',
   },
   {
+    num: '06',
     icon: FileSpreadsheet,
-    title: '6. Offline Storage & 5-Tab Excel Sync',
-    body: 'All trip data stays locally on your device—no internet or login is needed. In Settings & Excel (or the top-right .xlsx button), you can download or share a formula-ready 5-tab Excel workbook or import an existing .xls/.xlsx file anytime.',
+    title: 'Offline Storage & 5-Tab Excel Sync',
+    body: 'All trip data stays locally on your device—no internet or login is needed. In Settings & Excel (or the top-right .xlsx button), download or share a formula-ready 5-tab Excel workbook or import an existing .xls/.xlsx file.',
   },
 ];
 
@@ -53,8 +59,8 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="How to Use TripLedger"
-      subtitle="Quick guide for trip organizers and members"
+      title="How TripLedger Works"
+      subtitle="Field guide for group organizers and family leads"
       footer={
         <button
           type="button"
@@ -65,19 +71,22 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
         </button>
       }
     >
-      <div className="space-y-3.5">
+      <div className="divide-y divide-slate-100">
         {HELP_SECTIONS.map((sec) => {
           const Icon = sec.icon;
           return (
             <div
-              key={sec.title}
-              className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 flex items-start gap-3"
+              key={sec.num}
+              className="py-3.5 first:pt-1 flex items-start gap-3.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/70 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-slate-900">
+                  <span className="font-mono text-xs text-teal-700 mr-1.5">
+                    {sec.num}.
+                  </span>
                   {sec.title}
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -88,7 +97,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
           );
         })}
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+        <div className="py-3.5 last:pb-1 flex items-start gap-3.5">
           <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
             <SlidersHorizontal className="w-4 h-4" />
           </div>
