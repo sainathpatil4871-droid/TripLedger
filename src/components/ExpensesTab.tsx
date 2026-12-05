@@ -7,7 +7,13 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { TripAnalytics, TripExpense, TripState } from '../types/trip';
+import {
+  DEFAULT_CATEGORIES,
+  MAX_SLOTS,
+  TripAnalytics,
+  TripExpense,
+  TripState,
+} from '../types/trip';
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
 import { BottomSheet } from './BottomSheet';
@@ -17,6 +23,7 @@ interface ExpensesTabProps {
   analytics: TripAnalytics;
   onSaveExpense: (expense: TripExpense) => void;
   onDeleteExpense: (id: string) => void;
+  onAddCategory?: (category: string) => void;
   openAddRequest: boolean;
   onConsumeAddRequest: () => void;
 }
@@ -26,6 +33,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   analytics,
   onSaveExpense,
   onDeleteExpense,
+  onAddCategory,
   openAddRequest,
   onConsumeAddRequest,
 }) => {
@@ -35,7 +43,9 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [date, setDate] = useState(todayISO());
-  const [category, setCategory] = useState(trip.categories[0] ?? 'Misc');
+  const [category, setCategory] = useState(trip.categories[0] ?? 'Miscellaneous');
+  const [addingCustomCat, setAddingCustomCat] = useState(false);
+  const [customCatInput, setCustomCatInput] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState('Common Pool');
@@ -45,10 +55,21 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [formError, setFormError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const missingGeneralCategories = useMemo(
+    () =>
+      DEFAULT_CATEGORIES.filter(
+        (dc) =>
+          !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase()),
+      ),
+    [trip.categories],
+  );
+
   const openNewExpense = React.useCallback(() => {
     setEditingId(null);
     setDate(todayISO());
-    setCategory(trip.categories[0] ?? 'Misc');
+    setCategory(trip.categories[0] ?? DEFAULT_CATEGORIES[0] ?? 'Miscellaneous');
+    setAddingCustomCat(false);
+    setCustomCatInput('');
     setDescription('');
     setAmount('');
     setPaidBy('Common Pool');
@@ -73,6 +94,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     setEditingId(exp.id);
     setDate(exp.date);
     setCategory(exp.category);
+    setAddingCustomCat(false);
+    setCustomCatInput('');
     setDescription(exp.description);
     setAmount(String(exp.amount));
     setPaidBy(exp.paidBy);
@@ -152,10 +175,18 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       }
     }
 
+    const chosenCategory = addingCustomCat
+      ? customCatInput.trim() || category || trip.categories[0] || 'Miscellaneous'
+      : category || trip.categories[0] || 'Miscellaneous';
+
+    if (addingCustomCat && customCatInput.trim() && onAddCategory) {
+      onAddCategory(customCatInput.trim());
+    }
+
     onSaveExpense({
       id: editingId ?? createId('exp'),
       date: date || todayISO(),
-      category: category || trip.categories[0] || 'Misc',
+      category: chosenCategory,
       description: cleanDesc,
       amount: amt,
       paidBy,
@@ -423,24 +454,91 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label
-                htmlFor="exp-cat"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
-              >
-                Category
-              </label>
-              <select
-                id="exp-cat"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
-              >
-                {trip.categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="exp-cat"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Category
+                </label>
+                {trip.categories.length < MAX_SLOTS && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingCustomCat((prev) => !prev);
+                      setCustomCatInput('');
+                    }}
+                    className="text-[11px] font-semibold text-teal-700 hover:underline whitespace-nowrap"
+                  >
+                    {addingCustomCat ? 'Choose Existing' : '+ New Category'}
+                  </button>
+                )}
+              </div>
+
+              {addingCustomCat ? (
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id="exp-cat"
+                    type="text"
+                    autoComplete="off"
+                    autoFocus
+                    value={customCatInput}
+                    onChange={(e) => setCustomCatInput(e.target.value)}
+                    placeholder="e.g., Parking, Laundry"
+                    className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-teal-600 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                  />
+                  {onAddCategory && (
+                    <button
+                      type="button"
+                      disabled={!customCatInput.trim()}
+                      onClick={() => {
+                        const clean = customCatInput.trim();
+                        if (!clean) return;
+                        onAddCategory(clean);
+                        setCategory(clean);
+                        setAddingCustomCat(false);
+                        setCustomCatInput('');
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-semibold shrink-0"
+                    >
+                      Add
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <select
+                  id="exp-cat"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+                >
+                  {missingGeneralCategories.length > 0 &&
+                  trip.categories.length < MAX_SLOTS ? (
+                    <>
+                      <optgroup label="Trip Categories">
+                        {trip.categories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="General Categories">
+                        {missingGeneralCategories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </>
+                  ) : (
+                    trip.categories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))
+                  )}
+                </select>
+              )}
             </div>
 
             <div>

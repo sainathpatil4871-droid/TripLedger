@@ -1098,6 +1098,10 @@
     max-height: 92dvh;
   }
 
+  .min-h-\[34px\] {
+    min-height: 34px;
+  }
+
   .min-h-\[36px\] {
     min-height: 36px;
   }
@@ -1576,6 +1580,10 @@
 
   .border-slate-900 {
     border-color: var(--color-slate-900);
+  }
+
+  .border-teal-200 {
+    border-color: var(--color-teal-200);
   }
 
   .border-teal-200\/80 {

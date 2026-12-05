@@ -993,7 +993,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
       const amount = getCellNumber(ws3, r, 4);
       if (!description && (amount === null || amount === 0)) continue;
 
-      const category = getCellString(ws3, r, 2) || categories[0] || 'Misc';
+      const category = getCellString(ws3, r, 2) || categories[0] || 'Miscellaneous';
       if (category && !categories.includes(category) && categories.length < MAX_SLOTS) {
         categories.push(category);
       }

@@ -21,6 +21,7 @@ import { OnboardingSetup } from './components/OnboardingSetup';
 import { PoolDepositsTab } from './components/PoolDepositsTab';
 import { SettingsSyncTab } from './components/SettingsSyncTab';
 import {
+  MAX_SLOTS,
   PoolDeposit,
   SettledTransfer,
   TabId,
@@ -256,11 +257,35 @@ export default function App() {
   const handleSaveExpense = (expense: TripExpense) => {
     updateTrip((prev) => {
       const exists = prev.expenses.some((e) => e.id === expense.id);
+      const cleanCat = expense.category.trim();
+      const hasCat = prev.categories.some(
+        (c) => c.toLowerCase() === cleanCat.toLowerCase(),
+      );
+      const nextCategories =
+        cleanCat && !hasCat && prev.categories.length < MAX_SLOTS
+          ? [...prev.categories, cleanCat]
+          : prev.categories;
       return {
         ...prev,
+        categories: nextCategories,
         expenses: exists
           ? prev.expenses.map((e) => (e.id === expense.id ? expense : e))
           : [expense, ...prev.expenses],
+      };
+    });
+  };
+
+  const handleAddCategory = (categoryName: string) => {
+    const clean = categoryName.trim();
+    if (!clean) return;
+    updateTrip((prev) => {
+      if (prev.categories.length >= MAX_SLOTS) return prev;
+      if (prev.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+        return prev;
+      }
+      return {
+        ...prev,
+        categories: [...prev.categories, clean],
       };
     });
   };
@@ -549,6 +574,7 @@ export default function App() {
               analytics={analytics}
               onSaveExpense={handleSaveExpense}
               onDeleteExpense={handleDeleteExpense}
+              onAddCategory={handleAddCategory}
               openAddRequest={openAddExpenseRequest}
               onConsumeAddRequest={() => setOpenAddExpenseRequest(false)}
             />

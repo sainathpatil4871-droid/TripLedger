@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   CURRENCY_OPTIONS,
+  DEFAULT_CATEGORIES,
   MAX_SLOTS,
   MemberSlot,
   TripState,
@@ -331,7 +332,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     if (trip.categories.length <= 1) return;
     const removed = trip.categories[index];
     const fallback =
-      trip.categories.find((_, i) => i !== index) ?? 'Misc';
+      trip.categories.find((_, i) => i !== index) ?? 'Miscellaneous';
     onUpdateTrip((prev) => ({
       ...prev,
       categories: prev.categories.filter((_, i) => i !== index),
@@ -339,6 +340,31 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         exp.category === removed ? { ...exp, category: fallback } : exp,
       ),
     }));
+  };
+
+  const missingGeneralCategories = DEFAULT_CATEGORIES.filter(
+    (dc) => !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase()),
+  );
+
+  const handleAddGeneralDefaults = () => {
+    if (missingGeneralCategories.length === 0) return;
+    const available = Math.max(0, MAX_SLOTS - trip.categories.length);
+    if (available === 0) {
+      setStatusNotice({
+        type: 'error',
+        text: `Maximum ${MAX_SLOTS} categories reached.`,
+      });
+      return;
+    }
+    const toAdd = missingGeneralCategories.slice(0, available);
+    onUpdateTrip((prev) => ({
+      ...prev,
+      categories: [...prev.categories, ...toAdd],
+    }));
+    setStatusNotice({
+      type: 'success',
+      text: `Added ${toAdd.length} general ${toAdd.length === 1 ? 'category' : 'categories'}.`,
+    });
   };
 
   return (
@@ -767,7 +793,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
 
         {/* Category Manager */}
         <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-950">
                 Expense Categories
@@ -776,9 +802,21 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 Tap any category to rename · Up to {MAX_SLOTS} slots
               </p>
             </div>
-            <span className="text-xs font-medium text-slate-500 tabular-nums">
-              {trip.categories.length}/{MAX_SLOTS}
-            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              {missingGeneralCategories.length > 0 &&
+                trip.categories.length < MAX_SLOTS && (
+                  <button
+                    type="button"
+                    onClick={handleAddGeneralDefaults}
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-[11px] font-semibold text-teal-800 whitespace-nowrap transition-colors"
+                  >
+                    + Add General
+                  </button>
+                )}
+              <span className="text-xs font-medium text-slate-500 tabular-nums">
+                {trip.categories.length}/{MAX_SLOTS}
+              </span>
+            </div>
           </div>
 
           <div className="flex gap-2">
@@ -793,7 +831,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                   handleAddCategory();
                 }
               }}
-              placeholder="New category name"
+              placeholder="e.g., Parking, Laundry, Tips"
               className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
             />
             <button

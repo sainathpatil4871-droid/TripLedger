@@ -3,14 +3,16 @@ export const MAX_POOL_ROWS = 60;
 export const MAX_EXPENSE_ROWS = 100;
 
 export const DEFAULT_CATEGORIES: string[] = [
-  'Breakfast & Snacks',
-  'Lunch',
-  'Dinner',
-  'Lunch & Dinner',
-  'Accommodation / Room',
-  'Fish',
-  'Making Charges',
-  'Misc',
+  'Accommodation / Stay',
+  'Food & Dining',
+  'Snacks & Drinks',
+  'Transport & Travel',
+  'Fuel & Tolls',
+  'Sightseeing & Activities',
+  'Tickets & Entry Fees',
+  'Shopping & Groceries',
+  'Medical & Pharmacy',
+  'Miscellaneous',
 ];
 
 export const PAYMENT_MODES: string[] = [

@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-BtJzCAME.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-D3zPlnxM.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12789,14 +12789,16 @@ var X$1 = createLucideIcon("x", [["path", {
 }]]);
 // src/types/trip.ts
 var DEFAULT_CATEGORIES = [
-	"Breakfast & Snacks",
-	"Lunch",
-	"Dinner",
-	"Lunch & Dinner",
-	"Accommodation / Room",
-	"Fish",
-	"Making Charges",
-	"Misc"
+	"Accommodation / Stay",
+	"Food & Dining",
+	"Snacks & Drinks",
+	"Transport & Travel",
+	"Fuel & Tolls",
+	"Sightseeing & Activities",
+	"Tickets & Entry Fees",
+	"Shopping & Groceries",
+	"Medical & Pharmacy",
+	"Miscellaneous"
 ];
 var PAYMENT_MODES = [
 	"UPI / GPay / PhonePe",
@@ -39547,10 +39549,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-BfIgyXrv.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CNaB874G.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-DBNjb9aA.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BOezTY2T.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -40125,7 +40127,7 @@ async function importTripFromExcel(file) {
 			const description = getCellString(ws3, r, 3);
 			const amount = getCellNumber(ws3, r, 4);
 			if (!description && (amount === null || amount === 0)) continue;
-			const category = getCellString(ws3, r, 2) || categories[0] || "Misc";
+			const category = getCellString(ws3, r, 2) || categories[0] || "Miscellaneous";
 			if (category && !categories.includes(category) && categories.length < 20) categories.push(category);
 			const paidByRaw = getCellString(ws3, r, 5);
 			let paidBy = "Common Pool";
@@ -59531,7 +59533,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DyPL03ar.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CFvCSQb5.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60698,7 +60700,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-4oZMPurZ.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BVLY0Uts.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -67612,13 +67614,15 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 	});
 };
 // src/components/ExpensesTab.tsx
-var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddRequest, onConsumeAddRequest }) => {
+var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCategory, openAddRequest, onConsumeAddRequest }) => {
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const [categoryFilter, setCategoryFilter] = (0, import_react.useState)("ALL");
 	const [sheetOpen, setSheetOpen] = (0, import_react.useState)(false);
 	const [editingId, setEditingId] = (0, import_react.useState)(null);
 	const [date, setDate] = (0, import_react.useState)(todayISO());
-	const [category, setCategory] = (0, import_react.useState)(trip.categories[0] ?? "Misc");
+	const [category, setCategory] = (0, import_react.useState)(trip.categories[0] ?? "Miscellaneous");
+	const [addingCustomCat, setAddingCustomCat] = (0, import_react.useState)(false);
+	const [customCatInput, setCustomCatInput] = (0, import_react.useState)("");
 	const [description, setDescription] = (0, import_react.useState)("");
 	const [amount, setAmount] = (0, import_react.useState)("");
 	const [paidBy, setPaidBy] = (0, import_react.useState)("Common Pool");
@@ -67627,10 +67631,13 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 	const [partialHeads, setPartialHeads] = (0, import_react.useState)({});
 	const [formError, setFormError] = (0, import_react.useState)("");
 	const [confirmDelete, setConfirmDelete] = (0, import_react.useState)(false);
+	const missingGeneralCategories = (0, import_react.useMemo)(() => DEFAULT_CATEGORIES.filter((dc) => !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase())), [trip.categories]);
 	const openNewExpense = import_react.useCallback(() => {
 		setEditingId(null);
 		setDate(todayISO());
-		setCategory(trip.categories[0] ?? "Misc");
+		setCategory(trip.categories[0] ?? DEFAULT_CATEGORIES[0] ?? "Miscellaneous");
+		setAddingCustomCat(false);
+		setCustomCatInput("");
 		setDescription("");
 		setAmount("");
 		setPaidBy("Common Pool");
@@ -67657,6 +67664,8 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 		setEditingId(exp.id);
 		setDate(exp.date);
 		setCategory(exp.category);
+		setAddingCustomCat(false);
+		setCustomCatInput("");
 		setDescription(exp.description);
 		setAmount(String(exp.amount));
 		setPaidBy(exp.paidBy);
@@ -67723,10 +67732,12 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 			const raw = partialHeads[m.id] ?? 0;
 			partialMap[m.id] = Math.max(0, Math.min(m.defaultHeadcount, raw));
 		}
+		const chosenCategory = addingCustomCat ? customCatInput.trim() || category || trip.categories[0] || "Miscellaneous" : category || trip.categories[0] || "Miscellaneous";
+		if (addingCustomCat && customCatInput.trim() && onAddCategory) onAddCategory(customCatInput.trim());
 		onSaveExpense({
 			id: editingId ?? createId("exp"),
 			date: date || todayISO(),
-			category: category || trip.categories[0] || "Misc",
+			category: chosenCategory,
 			description: cleanDesc,
 			amount: amt,
 			paidBy,
@@ -67949,16 +67960,64 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, openAddReq
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								htmlFor: "exp-cat",
-								className: "block text-xs font-semibold text-slate-700 mb-1.5",
-								children: "Category"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between mb-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "exp-cat",
+									className: "block text-xs font-semibold text-slate-700",
+									children: "Category"
+								}), trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										setAddingCustomCat((prev) => !prev);
+										setCustomCatInput("");
+									},
+									className: "text-[11px] font-semibold text-teal-700 hover:underline whitespace-nowrap",
+									children: addingCustomCat ? "Choose Existing" : "+ New Category"
+								})]
+							}), addingCustomCat ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "exp-cat",
+									type: "text",
+									autoComplete: "off",
+									autoFocus: true,
+									value: customCatInput,
+									onChange: (e) => setCustomCatInput(e.target.value),
+									placeholder: "e.g., Parking, Laundry",
+									className: "flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-teal-600 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+								}), onAddCategory && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: !customCatInput.trim(),
+									onClick: () => {
+										const clean = customCatInput.trim();
+										if (!clean) return;
+										onAddCategory(clean);
+										setCategory(clean);
+										setAddingCustomCat(false);
+										setCustomCatInput("");
+									},
+									className: "min-h-[44px] px-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-semibold shrink-0",
+									children: "Add"
+								})]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 								id: "exp-cat",
 								value: category,
 								onChange: (e) => setCategory(e.target.value),
 								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900",
-								children: trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								children: missingGeneralCategories.length > 0 && trip.categories.length < 20 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
+									label: "Trip Categories",
+									children: trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: cat,
+										children: cat
+									}, cat))
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
+									label: "General Categories",
+									children: missingGeneralCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: cat,
+										children: cat
+									}, cat))
+								})] }) : trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value: cat,
 									children: cat
 								}, cat))
@@ -68738,7 +68797,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-22",
-				category: "Accommodation / Room",
+				category: "Accommodation / Stay",
 				description: "Tarkarli Beach Resort (2 Nights)",
 				amount: 22500,
 				paidBy: "Common Pool",
@@ -68749,7 +68808,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-22",
-				category: "Breakfast & Snacks",
+				category: "Snacks & Drinks",
 				description: "Malvani Poha, Ghavane & Tea",
 				amount: 1800,
 				paidBy: m1,
@@ -68760,7 +68819,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-22",
-				category: "Lunch",
+				category: "Food & Dining",
 				description: "Malvani Surmai Thali",
 				amount: 6600,
 				paidBy: "Common Pool",
@@ -68777,7 +68836,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-22",
-				category: "Fish",
+				category: "Shopping & Groceries",
 				description: "Fresh Pomfret & Prawns (Market)",
 				amount: 4400,
 				paidBy: m5,
@@ -68794,7 +68853,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-22",
-				category: "Making Charges",
+				category: "Food & Dining",
 				description: "Homestay Kitchen Fish Fry Charges",
 				amount: 1100,
 				paidBy: "Common Pool",
@@ -68811,7 +68870,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-23",
-				category: "Dinner",
+				category: "Food & Dining",
 				description: "Veg & Kokum Curry Dinner",
 				amount: 4500,
 				paidBy: "Common Pool",
@@ -68822,7 +68881,7 @@ function createKonkanSampleTrip() {
 			{
 				id: createId("exp"),
 				date: "2026-11-23",
-				category: "Misc",
+				category: "Sightseeing & Activities",
 				description: "Scuba & Sindhudurg Ferry Tickets",
 				amount: 6e3,
 				paidBy: m2,
@@ -69382,9 +69441,14 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 										className: "p-6 flex-1 flex flex-col justify-between gap-5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 												className: "text-xs text-slate-500 tabular-nums",
-												children: "5 family leads · 15 total heads · 8 categories"
+												children: [
+													"5 family leads · 15 total heads · ",
+													DEFAULT_CATEGORIES.length,
+													" ",
+													"categories"
+												]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "text-xs sm:text-sm text-slate-600 leading-relaxed",
 												children: "Load our pre-built Konkan Road Trip ledger to test partial splits, pool deductions, PDF reports, and 5-tab Excel formulas without affecting your own saved trips."
@@ -69486,9 +69550,9 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "pt-4 border-t border-slate-100 space-y-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 											className: "text-xs font-semibold text-slate-800",
-											children: "8 Standard Expense Categories Included"
+											children: [DEFAULT_CATEGORIES.length, " General Expense Categories Included"]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-slate-500 leading-relaxed",
 											children: DEFAULT_CATEGORIES.join(" · ")
@@ -70331,7 +70395,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 	const handleDeleteCategory = (index) => {
 		if (trip.categories.length <= 1) return;
 		const removed = trip.categories[index];
-		const fallback = trip.categories.find((_, i) => i !== index) ?? "Misc";
+		const fallback = trip.categories.find((_, i) => i !== index) ?? "Miscellaneous";
 		onUpdateTrip((prev) => ({
 			...prev,
 			categories: prev.categories.filter((_, i) => i !== index),
@@ -70340,6 +70404,27 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 				category: fallback
 			} : exp)
 		}));
+	};
+	const missingGeneralCategories = DEFAULT_CATEGORIES.filter((dc) => !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase()));
+	const handleAddGeneralDefaults = () => {
+		if (missingGeneralCategories.length === 0) return;
+		const available = Math.max(0, 20 - trip.categories.length);
+		if (available === 0) {
+			setStatusNotice({
+				type: "error",
+				text: `Maximum 20 categories reached.`
+			});
+			return;
+		}
+		const toAdd = missingGeneralCategories.slice(0, available);
+		onUpdateTrip((prev) => ({
+			...prev,
+			categories: [...prev.categories, ...toAdd]
+		}));
+		setStatusNotice({
+			type: "success",
+			text: `Added ${toAdd.length} general ${toAdd.length === 1 ? "category" : "categories"}.`
+		});
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-6",
@@ -70699,7 +70784,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 					className: "bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
+							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 								className: "font-display text-lg font-bold text-slate-950",
 								children: "Expense Categories"
@@ -70710,13 +70795,21 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 									20,
 									" slots"
 								]
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-medium text-slate-500 tabular-nums",
-								children: [
-									trip.categories.length,
-									"/",
-									20
-								]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2 shrink-0",
+								children: [missingGeneralCategories.length > 0 && trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: handleAddGeneralDefaults,
+									className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-[11px] font-semibold text-teal-800 whitespace-nowrap transition-colors",
+									children: "+ Add General"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-xs font-medium text-slate-500 tabular-nums",
+									children: [
+										trip.categories.length,
+										"/",
+										20
+									]
+								})]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -70732,7 +70825,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 										handleAddCategory();
 									}
 								},
-								placeholder: "New category name",
+								placeholder: "e.g., Parking, Laundry, Tips",
 								className: "flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -71177,9 +71270,25 @@ function App() {
 	const handleSaveExpense = (expense) => {
 		updateTrip((prev) => {
 			const exists = prev.expenses.some((e) => e.id === expense.id);
+			const cleanCat = expense.category.trim();
+			const hasCat = prev.categories.some((c) => c.toLowerCase() === cleanCat.toLowerCase());
+			const nextCategories = cleanCat && !hasCat && prev.categories.length < 20 ? [...prev.categories, cleanCat] : prev.categories;
 			return {
 				...prev,
+				categories: nextCategories,
 				expenses: exists ? prev.expenses.map((e) => e.id === expense.id ? expense : e) : [expense, ...prev.expenses]
+			};
+		});
+	};
+	const handleAddCategory = (categoryName) => {
+		const clean = categoryName.trim();
+		if (!clean) return;
+		updateTrip((prev) => {
+			if (prev.categories.length >= 20) return prev;
+			if (prev.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) return prev;
+			return {
+				...prev,
+				categories: [...prev.categories, clean]
 			};
 		});
 	};
@@ -71437,6 +71546,7 @@ function App() {
 								analytics,
 								onSaveExpense: handleSaveExpense,
 								onDeleteExpense: handleDeleteExpense,
+								onAddCategory: handleAddCategory,
 								openAddRequest: openAddExpenseRequest,
 								onConsumeAddRequest: () => setOpenAddExpenseRequest(false)
 							}),

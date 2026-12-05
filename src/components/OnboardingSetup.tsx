@@ -656,7 +656,8 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                   <div className="space-y-2">
                     <p className="text-xs text-slate-500 tabular-nums">
-                      5 family leads · 15 total heads · 8 categories
+                      5 family leads · 15 total heads · {DEFAULT_CATEGORIES.length}{' '}
+                      categories
                     </p>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       Load our pre-built Konkan Road Trip ledger to test partial splits, pool deductions, PDF reports, and 5-tab Excel formulas without affecting your own saved trips.
@@ -785,7 +786,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
               <div className="pt-4 border-t border-slate-100 space-y-1">
                 <p className="text-xs font-semibold text-slate-800">
-                  8 Standard Expense Categories Included
+                  {DEFAULT_CATEGORIES.length} General Expense Categories Included
                 </p>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   {DEFAULT_CATEGORIES.join(' · ')}

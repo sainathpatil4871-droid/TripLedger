@@ -66,7 +66,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-22',
-        category: 'Accommodation / Room',
+        category: 'Accommodation / Stay',
         description: 'Tarkarli Beach Resort (2 Nights)',
         amount: 22500,
         paidBy: 'Common Pool',
@@ -77,7 +77,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-22',
-        category: 'Breakfast & Snacks',
+        category: 'Snacks & Drinks',
         description: 'Malvani Poha, Ghavane & Tea',
         amount: 1800,
         paidBy: m1,
@@ -88,7 +88,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-22',
-        category: 'Lunch',
+        category: 'Food & Dining',
         description: 'Malvani Surmai Thali',
         amount: 6600,
         paidBy: 'Common Pool',
@@ -105,7 +105,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-22',
-        category: 'Fish',
+        category: 'Shopping & Groceries',
         description: 'Fresh Pomfret & Prawns (Market)',
         amount: 4400,
         paidBy: m5,
@@ -122,7 +122,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-22',
-        category: 'Making Charges',
+        category: 'Food & Dining',
         description: 'Homestay Kitchen Fish Fry Charges',
         amount: 1100,
         paidBy: 'Common Pool',
@@ -139,7 +139,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-23',
-        category: 'Dinner',
+        category: 'Food & Dining',
         description: 'Veg & Kokum Curry Dinner',
         amount: 4500,
         paidBy: 'Common Pool',
@@ -150,7 +150,7 @@ export function createKonkanSampleTrip(): TripState {
       {
         id: createId('exp'),
         date: '2026-11-23',
-        category: 'Misc',
+        category: 'Sightseeing & Activities',
         description: 'Scuba & Sindhudurg Ferry Tickets',
         amount: 6000,
         paidBy: m2,
