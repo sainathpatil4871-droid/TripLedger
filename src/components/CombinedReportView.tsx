@@ -1,0 +1,814 @@
+import React, { useMemo, useState } from 'react';
+import { Check, Copy, Download, FileText } from 'lucide-react';
+import { TripAnalytics, TripState } from '../types/trip';
+import { formatAmount, round2 } from '../utils/calculations';
+import { exportTripExcel } from '../utils/excelWorkbook';
+import { exportTripPdf } from '../utils/pdfReport';
+
+interface CombinedReportViewProps {
+  trip: TripState;
+  analytics: TripAnalytics;
+}
+
+export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
+  trip,
+  analytics,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const memberNameById = useMemo(() => {
+    const map: Record<string, string> = { 'Common Pool': 'Common Pool' };
+    for (const m of trip.members) map[m.id] = m.name;
+    return map;
+  }, [trip.members]);
+
+  const totals = useMemo(() => {
+    return analytics.memberSummaries.reduce(
+      (acc, m) => ({
+        heads: acc.heads + m.member.defaultHeadcount,
+        pool: acc.pool + m.poolContribution,
+        direct: acc.direct + m.directExpensePaid,
+        paid: acc.paid + m.totalPaid,
+        share: acc.share + m.actualFamilyShare,
+        initial: acc.initial + m.initialNetBalance,
+        settled: acc.settled + m.settledViaTransfers,
+        remaining: acc.remaining + m.remainingBalance,
+      }),
+      {
+        heads: 0,
+        pool: 0,
+        direct: 0,
+        paid: 0,
+        share: 0,
+        initial: 0,
+        settled: 0,
+        remaining: 0,
+      },
+    );
+  }, [analytics.memberSummaries]);
+
+  const sortedExpenses = useMemo(
+    () =>
+      analytics.expensesComputed
+        .slice()
+        .sort((a, b) => b.expense.date.localeCompare(a.expense.date)),
+    [analytics.expensesComputed],
+  );
+
+  const sortedDeposits = useMemo(
+    () => trip.poolDeposits.slice().sort((a, b) => b.date.localeCompare(a.date)),
+    [trip.poolDeposits],
+  );
+
+  const handleCopySummary = async () => {
+    const activeCats = analytics.categorySummaries
+      .filter((c) => c.totalSpent > 0)
+      .slice()
+      .sort((a, b) => b.totalSpent - a.totalSpent);
+
+    const lines: string[] = [
+      `${trip.tripName} — Final Trip Report`,
+      `Total Expense: ${formatAmount(analytics.totalTripExpense, trip.currency)} | Travellers: ${analytics.defaultTotalTravellers} | Avg/Person: ${formatAmount(analytics.avgPerPersonCost, trip.currency)}`,
+      `Pool Collected: ${formatAmount(analytics.totalPoolCollected, trip.currency)} | Spent from Pool: ${formatAmount(analytics.paidFromPool, trip.currency)} | Pool Left: ${formatAmount(analytics.remainingPoolCash, trip.currency)}`,
+      `Settled So Far: ${formatAmount(analytics.totalSettledSoFar, trip.currency)} | Remaining Unsettled: ${formatAmount(analytics.remainingUnsettledTransfers, trip.currency)}`,
+      '',
+      'Member Balances:',
+      ...analytics.memberSummaries.map(
+        (ms) =>
+          `- ${ms.member.name} (${ms.member.defaultHeadcount} heads): Paid ${formatAmount(ms.totalPaid, trip.currency)}, Share ${formatAmount(ms.actualFamilyShare, trip.currency)}, Remaining ${formatAmount(ms.remainingBalance, trip.currency, true)} [${ms.liveStatusLabel}]`,
+      ),
+    ];
+
+    if (activeCats.length > 0) {
+      lines.push('', 'Category Breakdown:');
+      for (const cs of activeCats) {
+        lines.push(
+          `- ${cs.category}: ${formatAmount(cs.totalSpent, trip.currency)} (${(cs.percentOfTotal * 100).toFixed(1)}%)`,
+        );
+      }
+    }
+
+    if (analytics.pendingTransfers.length > 0) {
+      lines.push('', 'Pending Transfers:');
+      for (const t of analytics.pendingTransfers) {
+        lines.push(
+          `- ${t.fromName} -> ${t.toName}: ${formatAmount(t.amount, trip.currency)}`,
+        );
+      }
+    }
+
+    if (analytics.settledTransferItems.length > 0) {
+      lines.push('', 'Settled Transfers:');
+      for (const t of analytics.settledTransferItems) {
+        lines.push(
+          `- ${t.fromName} -> ${t.toName}: ${formatAmount(t.amount, trip.currency)} (Paid ${t.settledRecord?.datePaid ?? ''})`,
+        );
+      }
+    }
+
+    if (sortedExpenses.length > 0) {
+      lines.push('', `Expenses (${sortedExpenses.length}):`);
+      for (const { expense, totalHeads } of sortedExpenses) {
+        lines.push(
+          `- ${expense.date} | ${expense.description} (${expense.category}) | Paid by ${memberNameById[expense.paidBy] ?? 'Common Pool'} | ${totalHeads}h | ${formatAmount(expense.amount, trip.currency)}`,
+        );
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard fallback ignored if blocked
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
+    try {
+      await exportTripPdf(trip, analytics, 'download');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await exportTripExcel(trip, 'download');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Combined Report Header & Actions */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            Combined Report of All
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Complete consolidated ledger for {trip.tripName} · {analytics.activeLeadsCount}{' '}
+            leads · {analytics.defaultTotalTravellers} total travellers
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            {copied ? (
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <Copy className="w-4 h-4 text-slate-600 shrink-0" />
+            )}
+            <span>{copied ? 'Copied' : 'Copy Summary'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={downloadingPdf}
+            onClick={handleDownloadPdf}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <FileText className="w-4 h-4 shrink-0" />
+            <span>{downloadingPdf ? 'Generating...' : 'Final Report PDF'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={handleDownload}
+            className="col-span-2 sm:col-span-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            <span>{downloading ? 'Exporting...' : 'Excel (.xlsx)'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Section 1: Consolidated KPIs */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+          <span className="block text-[11px] font-medium text-slate-500">
+            Total Trip Spend
+          </span>
+          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+            {formatAmount(analytics.totalTripExpense, trip.currency)}
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+          <span className="block text-[11px] font-medium text-slate-500">
+            Avg / Person
+          </span>
+          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+            {formatAmount(analytics.avgPerPersonCost, trip.currency)}
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+          <span className="block text-[11px] font-medium text-slate-500">
+            Pool Collected
+          </span>
+          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+            {formatAmount(analytics.totalPoolCollected, trip.currency)}
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+          <span className="block text-[11px] font-medium text-slate-500">
+            Pool Cash Left
+          </span>
+          <span
+            className={`block text-base font-bold font-mono tabular-nums mt-1 ${
+              round2(analytics.remainingPoolCash) < 0
+                ? 'text-rose-700'
+                : 'text-teal-700'
+            }`}
+          >
+            {formatAmount(analytics.remainingPoolCash, trip.currency)}
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+          <span className="block text-[11px] font-medium text-slate-500">
+            Settled So Far
+          </span>
+          <span className="block text-base font-bold font-mono tabular-nums text-emerald-700 mt-1">
+            {formatAmount(analytics.totalSettledSoFar, trip.currency)}
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5">
+          <span className="block text-[11px] font-medium text-slate-500">
+            Unsettled Left
+          </span>
+          <span className="block text-base font-bold font-mono tabular-nums text-slate-900 mt-1">
+            {formatAmount(analytics.remainingUnsettledTransfers, trip.currency)}
+          </span>
+        </div>
+      </section>
+
+      {/* Section 2: Member-Wise Combined Ledger */}
+      <section className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">
+            All Members — Paid, Share &amp; Live Balance
+          </h3>
+          <span className="text-xs text-slate-500 tabular-nums">
+            {analytics.memberSummaries.length} leads
+          </span>
+        </div>
+
+        {/* Mobile Native Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {analytics.memberSummaries.map((ms) => {
+            const statusClass =
+              ms.liveStatusType === 'receive'
+                ? 'text-emerald-700'
+                : ms.liveStatusType === 'due'
+                  ? 'text-rose-700'
+                  : 'text-slate-600';
+
+            return (
+              <div key={ms.member.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 truncate">
+                      {ms.slotIndex}. {ms.member.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 tabular-nums">
+                      {ms.member.defaultHeadcount} heads · Pool{' '}
+                      {formatAmount(ms.poolContribution, trip.currency)} · Direct{' '}
+                      {formatAmount(ms.directExpensePaid, trip.currency)}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-xs font-bold font-mono tabular-nums shrink-0 ${statusClass}`}
+                  >
+                    {formatAmount(ms.remainingBalance, trip.currency, true)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-[11px] bg-slate-50/80 rounded-xl p-2.5">
+                  <div>
+                    <span className="block text-slate-400">Total Paid</span>
+                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      {formatAmount(ms.totalPaid, trip.currency)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-400">Actual Share</span>
+                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      {formatAmount(ms.actualFamilyShare, trip.currency)}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="block text-slate-400">Status</span>
+                    <span className={`font-semibold tabular-nums ${statusClass}`}>
+                      {ms.liveStatusType === 'receive'
+                        ? 'TO RECEIVE'
+                        : ms.liveStatusType === 'due'
+                          ? 'DUE'
+                          : 'SETTLED'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Full Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">Sr.</th>
+                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">
+                  Family Lead
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Heads
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Pool Paid
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Direct Paid
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Total Paid
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Actual Share
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Settled
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Remaining
+                </th>
+                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">
+                  Status
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {analytics.memberSummaries.map((ms) => {
+                const statusClass =
+                  ms.liveStatusType === 'receive'
+                    ? 'text-emerald-700'
+                    : ms.liveStatusType === 'due'
+                      ? 'text-rose-700'
+                      : 'text-slate-600';
+
+                return (
+                  <tr key={ms.member.id} className="hover:bg-slate-50/70">
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-slate-500">
+                      {ms.slotIndex}
+                    </td>
+                    <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                      {ms.member.name}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                      {ms.member.defaultHeadcount}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                      {formatAmount(ms.poolContribution, trip.currency)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                      {formatAmount(ms.directExpensePaid, trip.currency)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      {formatAmount(ms.totalPaid, trip.currency)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800">
+                      {formatAmount(ms.actualFamilyShare, trip.currency)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                      {formatAmount(ms.settledViaTransfers, trip.currency, true)}
+                    </td>
+                    <td
+                      className={`py-2.5 px-3 text-right font-mono font-bold tabular-nums ${statusClass}`}
+                    >
+                      {formatAmount(ms.remainingBalance, trip.currency, true)}
+                    </td>
+                    <td
+                      className={`py-2.5 px-3 font-semibold whitespace-nowrap tabular-nums ${statusClass}`}
+                    >
+                      {ms.liveStatusLabel}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr className="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
+                <td className="py-2.5 px-3" colSpan={2}>
+                  TOTAL
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {totals.heads}
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {formatAmount(totals.pool, trip.currency)}
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {formatAmount(totals.direct, trip.currency)}
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {formatAmount(totals.paid, trip.currency)}
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {formatAmount(totals.share, trip.currency)}
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {formatAmount(totals.settled, trip.currency, true)}
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                  {formatAmount(totals.remaining, trip.currency, true)}
+                </td>
+                <td className="py-2.5 px-3" />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      {/* Section 3 & 4: Category Breakdown + Settlement Plan */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <section className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200/80">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Category Breakdown
+            </h3>
+          </div>
+
+          {/* Mobile Cards (< md) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {analytics.categorySummaries.every((c) => c.totalSpent === 0) ? (
+              <p className="py-6 px-4 text-center text-xs text-slate-500">
+                No expenses recorded yet.
+              </p>
+            ) : (
+              analytics.categorySummaries
+                .filter((c) => c.totalSpent > 0)
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .map((cs) => (
+                  <div
+                    key={cs.category}
+                    className="px-4 py-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-slate-900 truncate">
+                        {cs.category}
+                      </p>
+                      <p className="text-[11px] text-slate-500 font-mono tabular-nums">
+                        {formatAmount(cs.avgPerPerson, trip.currency)}/person ·{' '}
+                        {(cs.percentOfTotal * 100).toFixed(1)}%
+                      </p>
+                    </div>
+                    <span className="text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                      {formatAmount(cs.totalSpent, trip.currency)}
+                    </span>
+                  </div>
+                ))
+            )}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th className="py-2.5 px-3 font-semibold">Category</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">
+                    Total Spent
+                  </th>
+                  <th className="py-2.5 px-3 font-semibold text-right">
+                    Avg / Person
+                  </th>
+                  <th className="py-2.5 px-3 font-semibold text-right">%</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {analytics.categorySummaries
+                  .filter((c) => c.totalSpent > 0)
+                  .sort((a, b) => b.totalSpent - a.totalSpent)
+                  .map((cs) => (
+                    <tr key={cs.category}>
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {cs.category}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                        {formatAmount(cs.totalSpent, trip.currency)}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                        {formatAmount(cs.avgPerPerson, trip.currency)}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                        {(cs.percentOfTotal * 100).toFixed(1)}%
+                      </td>
+                    </tr>
+                  ))}
+                {analytics.categorySummaries.every((c) => c.totalSpent === 0) && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-6 px-3 text-center text-slate-500"
+                    >
+                      No expenses recorded yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200/80">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Who-Pays-Whom Transfer Plan
+            </h3>
+          </div>
+
+          {/* Mobile Cards (< md) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {analytics.allTransfers.length === 0 ? (
+              <p className="py-6 px-4 text-center text-xs text-slate-500">
+                All balances are settled.
+              </p>
+            ) : (
+              analytics.allTransfers.map((t) => (
+                <div
+                  key={t.key}
+                  className="px-4 py-3 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {t.fromName} &rarr; {t.toName}
+                    </p>
+                    <p
+                      className={`text-[11px] font-semibold mt-0.5 ${
+                        t.status === 'Paid / Settled'
+                          ? 'text-emerald-700'
+                          : 'text-amber-700'
+                      }`}
+                    >
+                      {t.status}
+                      {t.settledRecord?.datePaid
+                        ? ` (${t.settledRecord.datePaid})`
+                        : ''}
+                    </p>
+                  </div>
+                  <span className="text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                    {formatAmount(t.amount, trip.currency)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th className="py-2.5 px-3 font-semibold">From</th>
+                  <th className="py-2.5 px-3 font-semibold">To</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">
+                    Amount
+                  </th>
+                  <th className="py-2.5 px-3 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {analytics.allTransfers.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-6 px-3 text-center text-slate-500"
+                    >
+                      All balances are settled.
+                    </td>
+                  </tr>
+                ) : (
+                  analytics.allTransfers.map((t) => (
+                    <tr key={t.key}>
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {t.fromName}
+                      </td>
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {t.toName}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                        {formatAmount(t.amount, trip.currency)}
+                      </td>
+                      <td
+                        className={`py-2.5 px-3 font-semibold whitespace-nowrap ${
+                          t.status === 'Paid / Settled'
+                            ? 'text-emerald-700'
+                            : 'text-amber-700'
+                        }`}
+                      >
+                        {t.status}
+                        {t.settledRecord?.datePaid
+                          ? ` (${t.settledRecord.datePaid})`
+                          : ''}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {/* Section 5: Combined Expenses & Pool Deposits Log */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">
+              All Expenses ({sortedExpenses.length})
+            </h3>
+            <span className="text-xs font-mono font-semibold text-slate-700 tabular-nums">
+              {formatAmount(analytics.totalTripExpense, trip.currency)}
+            </span>
+          </div>
+
+          {/* Mobile Cards (< md) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {sortedExpenses.length === 0 ? (
+              <p className="py-6 px-4 text-center text-xs text-slate-500">
+                No expenses logged yet.
+              </p>
+            ) : (
+              sortedExpenses.map(({ expense, totalHeads }) => (
+                <div
+                  key={expense.id}
+                  className="px-4 py-3 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {expense.description}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {expense.date} · {expense.category} ·{' '}
+                      {memberNameById[expense.paidBy] ?? 'Common Pool'}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="block text-sm font-bold font-mono tabular-nums text-slate-900">
+                      {formatAmount(expense.amount, trip.currency)}
+                    </span>
+                    <span className="block text-[11px] text-slate-400 tabular-nums">
+                      {totalHeads} heads
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th className="py-2.5 px-3 font-semibold">Date</th>
+                  <th className="py-2.5 px-3 font-semibold">Description</th>
+                  <th className="py-2.5 px-3 font-semibold">Category</th>
+                  <th className="py-2.5 px-3 font-semibold">Paid By</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Heads</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {sortedExpenses.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="py-6 px-3 text-center text-slate-500"
+                    >
+                      No expenses logged yet.
+                    </td>
+                  </tr>
+                ) : (
+                  sortedExpenses.map(({ expense, totalHeads }) => (
+                    <tr key={expense.id}>
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                        {expense.date}
+                      </td>
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {expense.description}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                        {expense.category}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                        {memberNameById[expense.paidBy] ?? 'Common Pool'}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
+                        {totalHeads}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                        {formatAmount(expense.amount, trip.currency)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">
+              All Pool Deposits ({sortedDeposits.length})
+            </h3>
+            <span className="text-xs font-mono font-semibold text-teal-700 tabular-nums">
+              {formatAmount(analytics.totalPoolCollected, trip.currency)}
+            </span>
+          </div>
+
+          {/* Mobile Cards (< md) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {sortedDeposits.length === 0 ? (
+              <p className="py-6 px-4 text-center text-xs text-slate-500">
+                No pool deposits logged yet.
+              </p>
+            ) : (
+              sortedDeposits.map((dep) => (
+                <div
+                  key={dep.id}
+                  className="px-4 py-3 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {memberNameById[dep.memberId] ?? 'Unknown'}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {dep.date} · {dep.paymentMode}
+                    </p>
+                  </div>
+                  <span className="text-sm font-bold font-mono tabular-nums text-teal-700 shrink-0">
+                    +{formatAmount(dep.amount, trip.currency)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th className="py-2.5 px-3 font-semibold">Date</th>
+                  <th className="py-2.5 px-3 font-semibold">Member</th>
+                  <th className="py-2.5 px-3 font-semibold">Mode</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {sortedDeposits.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-6 px-3 text-center text-slate-500"
+                    >
+                      No pool deposits logged yet.
+                    </td>
+                  </tr>
+                ) : (
+                  sortedDeposits.map((dep) => (
+                    <tr key={dep.id}>
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                        {dep.date}
+                      </td>
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {memberNameById[dep.memberId] ?? 'Unknown'}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                        {dep.paymentMode}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-teal-700">
+                        {formatAmount(dep.amount, trip.currency)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};

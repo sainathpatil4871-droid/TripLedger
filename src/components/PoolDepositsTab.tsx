@@ -1,0 +1,366 @@
+import React, { useMemo, useState } from 'react';
+import { Plus, Trash2, Wallet } from 'lucide-react';
+import {
+  PAYMENT_MODES,
+  PoolDeposit,
+  TripAnalytics,
+  TripState,
+} from '../types/trip';
+import { formatAmount, round2, todayISO } from '../utils/calculations';
+import { createId } from '../utils/storage';
+import { BottomSheet } from './BottomSheet';
+
+interface PoolDepositsTabProps {
+  trip: TripState;
+  analytics: TripAnalytics;
+  onSaveDeposit: (deposit: PoolDeposit) => void;
+  onDeleteDeposit: (id: string) => void;
+}
+
+export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
+  trip,
+  analytics,
+  onSaveDeposit,
+  onDeleteDeposit,
+}) => {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [memberId, setMemberId] = useState(trip.members[0]?.id ?? '');
+  const [amount, setAmount] = useState('');
+  const [paymentMode, setPaymentMode] = useState(PAYMENT_MODES[0]);
+  const [date, setDate] = useState(todayISO());
+  const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const memberNameById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const m of trip.members) map[m.id] = m.name;
+    return map;
+  }, [trip.members]);
+
+  const sortedDeposits = useMemo(() => {
+    return trip.poolDeposits
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }, [trip.poolDeposits]);
+
+  const openAddDeposit = () => {
+    setEditingId(null);
+    setMemberId(trip.members[0]?.id ?? '');
+    setAmount('');
+    setPaymentMode(PAYMENT_MODES[0]);
+    setDate(todayISO());
+    setNotes('');
+    setFormError('');
+    setConfirmDelete(false);
+    setSheetOpen(true);
+  };
+
+  const openEditDeposit = (dep: PoolDeposit) => {
+    setEditingId(dep.id);
+    setMemberId(dep.memberId);
+    setAmount(String(dep.amount));
+    setPaymentMode(dep.paymentMode || PAYMENT_MODES[0]);
+    setDate(dep.date);
+    setNotes(dep.notes);
+    setFormError('');
+    setConfirmDelete(false);
+    setSheetOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!memberId) {
+      setFormError('Select a member for this pool deposit.');
+      return;
+    }
+    const amt = round2(Number(amount));
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setFormError('Enter a valid deposit amount greater than 0.');
+      return;
+    }
+
+    onSaveDeposit({
+      id: editingId ?? createId('dep'),
+      memberId,
+      amount: amt,
+      paymentMode,
+      date: date || todayISO(),
+      notes: notes.trim(),
+    });
+    setSheetOpen(false);
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Pool Cash Summary Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500">Pool Collected</p>
+          <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 truncate">
+            {formatAmount(analytics.totalPoolCollected, trip.currency)}
+          </p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500">Spent from Pool</p>
+          <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 truncate">
+            {formatAmount(analytics.paidFromPool, trip.currency)}
+          </p>
+        </div>
+        <div className="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 flex sm:block items-center justify-between">
+          <p className="text-[11px] font-medium text-slate-500">Pool Cash Left</p>
+          <p
+            className={`text-base sm:text-xl font-bold font-mono tabular-nums sm:mt-1 truncate ${
+              round2(analytics.remainingPoolCash) < 0
+                ? 'text-rose-700'
+                : 'text-teal-700'
+            }`}
+          >
+            {formatAmount(analytics.remainingPoolCash, trip.currency)}
+          </p>
+        </div>
+      </div>
+
+      {/* Header + Desktop Add Button */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">
+            Common Pool Deposits
+          </h2>
+          <p className="text-xs text-slate-500">
+            {trip.poolDeposits.length} {trip.poolDeposits.length === 1 ? 'entry' : 'entries'} recorded
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openAddDeposit}
+          className="hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Deposit</span>
+        </button>
+      </div>
+
+      {/* Deposits List */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+        {sortedDeposits.length === 0 ? (
+          <div className="p-10 text-center space-y-2.5">
+            <Wallet className="w-8 h-8 text-slate-300 mx-auto" />
+            <p className="text-sm font-semibold text-slate-800">
+              No common pool deposits yet
+            </p>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              Log upfront cash or UPI pool contributions collected from members before or during the trip.
+            </p>
+            <button
+              type="button"
+              onClick={openAddDeposit}
+              className="mt-2 inline-flex min-h-[44px] px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-1.5 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add First Deposit</span>
+            </button>
+          </div>
+        ) : (
+          sortedDeposits.map((dep) => (
+            <button
+              key={dep.id}
+              type="button"
+              onClick={() => openEditDeposit(dep)}
+              className="w-full text-left p-4 hover:bg-slate-50 active:bg-slate-100/70 transition-colors flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0 space-y-1">
+                <p className="text-sm font-semibold text-slate-900 truncate">
+                  {memberNameById[dep.memberId] ?? 'Unknown Member'}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {dep.date} · {dep.paymentMode}
+                  {dep.notes ? ` · ${dep.notes}` : ''}
+                </p>
+              </div>
+              <span className="text-base font-bold font-mono tabular-nums text-teal-700 shrink-0">
+                +{formatAmount(dep.amount, trip.currency)}
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* Mobile Floating Action Button */}
+      <button
+        type="button"
+        onClick={openAddDeposit}
+        className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[52px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-900/20 flex items-center gap-2 text-sm font-semibold transition-all"
+      >
+        <Plus className="w-5 h-5" />
+        <span>Add Deposit</span>
+      </button>
+
+      {/* Add / Edit Deposit Sheet */}
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={editingId ? 'Edit Pool Deposit' : 'Add Pool Deposit'}
+        subtitle="Record money contributed to the shared Common Pool"
+        footer={
+          <div className="flex items-center gap-2.5">
+            {editingId && !confirmDelete && (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                aria-label="Delete deposit"
+                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+            {editingId && confirmDelete ? (
+              <div className="flex items-center gap-2 w-full">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteDeposit(editingId);
+                    setSheetOpen(false);
+                  }}
+                  className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                >
+                  Confirm Delete
+                </button>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                form="deposit-sheet-form"
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold"
+              >
+                {editingId ? 'Save Deposit' : 'Add Pool Deposit'}
+              </button>
+            )}
+          </div>
+        }
+      >
+        <form
+          id="deposit-sheet-form"
+          onSubmit={handleSubmit}
+          autoComplete="off"
+          className="space-y-4"
+        >
+          {formError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+              {formError}
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="dep-member"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Member Name
+            </label>
+            <select
+              id="dep-member"
+              value={memberId}
+              onChange={(e) => setMemberId(e.target.value)}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+            >
+              {trip.members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="dep-amount"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Amount ({trip.currency})
+              </label>
+              <input
+                id="dep-amount"
+                type="number"
+                inputMode="decimal"
+                autoComplete="off"
+                step="0.01"
+                min="0.01"
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0.00"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-mono font-semibold text-slate-900 tabular-nums"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="dep-date"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Date
+              </label>
+              <input
+                id="dep-date"
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div>
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Payment Mode
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {PAYMENT_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setPaymentMode(mode)}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                    paymentMode === mode
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="dep-notes"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Notes / Remarks
+            </label>
+            <input
+              id="dep-notes"
+              type="text"
+              autoComplete="off"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="e.g., Initial pool advance"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+            />
+          </div>
+        </form>
+      </BottomSheet>
+    </div>
+  );
+};

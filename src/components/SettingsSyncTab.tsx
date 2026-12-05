@@ -1,0 +1,753 @@
+import React, { useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Check,
+  Download,
+  FileSpreadsheet,
+  Minus,
+  Plus,
+  Share2,
+  Trash2,
+  UserPlus,
+  FolderOpen,
+  HelpCircle,
+} from 'lucide-react';
+import {
+  CURRENCY_OPTIONS,
+  MAX_SLOTS,
+  MemberSlot,
+  TripState,
+} from '../types/trip';
+import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
+import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
+import { createId } from '../utils/storage';
+
+interface SettingsSyncTabProps {
+  trip: TripState;
+  onUpdateTrip: (updater: (prev: TripState) => TripState) => void;
+  onReplaceTrip: (next: TripState) => void;
+  onBackToAllTrips: () => void;
+  onDeleteTrip: () => void;
+  onOpenHelp: () => void;
+}
+
+export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
+  trip,
+  onUpdateTrip,
+  onReplaceTrip,
+  onBackToAllTrips,
+  onDeleteTrip,
+  onOpenHelp,
+}) => {
+  const [newMemberName, setNewMemberName] = useState('');
+  const [underHeads, setUnderHeads] = useState(0);
+  const [newCategory, setNewCategory] = useState('');
+  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
+  const [editingMemberName, setEditingMemberName] = useState('');
+  const [editingCatIndex, setEditingCatIndex] = useState<number | null>(null);
+  const [editingCatName, setEditingCatName] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [busyExcel, setBusyExcel] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDownloadOrShare = async (mode: 'download' | 'share') => {
+    setBusyExcel(true);
+    setStatusNotice(null);
+    try {
+      const outcome = await exportTripExcel(trip, mode);
+      setStatusNotice({
+        type: 'success',
+        text:
+          outcome === 'shared'
+            ? '5-tab Excel workbook shared.'
+            : '5-tab Excel workbook downloaded (.xlsx).',
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        setStatusNotice(null);
+      } else {
+        setStatusNotice({
+          type: 'error',
+          text:
+            err instanceof Error
+              ? err.message
+              : 'Could not generate Excel workbook.',
+        });
+      }
+    } finally {
+      setBusyExcel(false);
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusyExcel(true);
+    setStatusNotice(null);
+    try {
+      const imported = await importTripFromExcel(file);
+      onReplaceTrip(imported);
+      setStatusNotice({
+        type: 'success',
+        text: `Imported "${imported.tripName}" (${imported.members.length} leads, ${imported.expenses.length} expenses).`,
+      });
+    } catch (err) {
+      setStatusNotice({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Failed to parse Excel file.',
+      });
+    } finally {
+      setBusyExcel(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleAddMember = () => {
+    const clean = newMemberName.trim();
+    if (!clean) return;
+    if (trip.members.length >= MAX_SLOTS) {
+      setStatusNotice({
+        type: 'error',
+        text: `Maximum ${MAX_SLOTS} member slots allowed.`,
+      });
+      return;
+    }
+    if (trip.members.some((m) => m.name.toLowerCase() === clean.toLowerCase())) {
+      setStatusNotice({
+        type: 'error',
+        text: `Member "${clean}" already exists.`,
+      });
+      return;
+    }
+
+    const added: MemberSlot = {
+      id: createId('mem'),
+      name: clean,
+      defaultHeadcount: 1 + Math.max(0, underHeads),
+    };
+    onUpdateTrip((prev) => ({
+      ...prev,
+      members: [...prev.members, added],
+    }));
+    setNewMemberName('');
+    setUnderHeads(0);
+    setStatusNotice(null);
+  };
+
+  const handleMemberHeadDelta = (id: string, delta: number) => {
+    onUpdateTrip((prev) => ({
+      ...prev,
+      members: prev.members.map((m) =>
+        m.id === id
+          ? {
+              ...m,
+              defaultHeadcount: Math.max(1, Math.min(30, m.defaultHeadcount + delta)),
+            }
+          : m,
+      ),
+    }));
+  };
+
+  const handleSaveMemberName = (id: string) => {
+    const clean = editingMemberName.trim();
+    if (!clean) return;
+    onUpdateTrip((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => (m.id === id ? { ...m, name: clean } : m)),
+    }));
+    setEditingMemberId(null);
+  };
+
+  const handleDeleteMember = (id: string) => {
+    if (trip.members.length <= 1) {
+      setStatusNotice({
+        type: 'error',
+        text: 'At least one active member is required.',
+      });
+      return;
+    }
+    onUpdateTrip((prev) => ({
+      ...prev,
+      members: prev.members.filter((m) => m.id !== id),
+      poolDeposits: prev.poolDeposits.filter((d) => d.memberId !== id),
+      expenses: prev.expenses.map((exp) => ({
+        ...exp,
+        paidBy: exp.paidBy === id ? 'Common Pool' : exp.paidBy,
+      })),
+      settledTransfers: prev.settledTransfers.filter(
+        (s) => s.fromId !== id && s.toId !== id,
+      ),
+    }));
+  };
+
+  const handleAddCategory = () => {
+    const clean = newCategory.trim();
+    if (!clean) return;
+    if (trip.categories.length >= MAX_SLOTS) {
+      setStatusNotice({
+        type: 'error',
+        text: `Maximum ${MAX_SLOTS} categories allowed.`,
+      });
+      return;
+    }
+    if (trip.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      setStatusNotice({
+        type: 'error',
+        text: `Category "${clean}" already exists.`,
+      });
+      return;
+    }
+    onUpdateTrip((prev) => ({
+      ...prev,
+      categories: [...prev.categories, clean],
+    }));
+    setNewCategory('');
+    setStatusNotice(null);
+  };
+
+  const handleSaveCategoryName = (index: number) => {
+    const clean = editingCatName.trim();
+    const oldName = trip.categories[index];
+    if (!clean || !oldName) return;
+    onUpdateTrip((prev) => ({
+      ...prev,
+      categories: prev.categories.map((c, i) => (i === index ? clean : c)),
+      expenses: prev.expenses.map((exp) =>
+        exp.category === oldName ? { ...exp, category: clean } : exp,
+      ),
+    }));
+    setEditingCatIndex(null);
+  };
+
+  const handleDeleteCategory = (index: number) => {
+    if (trip.categories.length <= 1) return;
+    const removed = trip.categories[index];
+    const fallback =
+      trip.categories.find((_, i) => i !== index) ?? 'Misc';
+    onUpdateTrip((prev) => ({
+      ...prev,
+      categories: prev.categories.filter((_, i) => i !== index),
+      expenses: prev.expenses.map((exp) =>
+        exp.category === removed ? { ...exp, category: fallback } : exp,
+      ),
+    }));
+  };
+
+  return (
+    <div className="space-y-6">
+      {statusNotice && (
+        <div
+          className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium ${
+            statusNotice.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {statusNotice.type === 'success' ? (
+            <Check className="w-4 h-4 shrink-0 mt-0.5" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          )}
+          <span>{statusNotice.text}</span>
+        </div>
+      )}
+
+      {/* Direct Excel Sync Card */}
+      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              5-Tab Excel Workbook Sync
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Offline on-device generation &amp; import with live Excel formulas across Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenHelp}
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0"
+          >
+            <HelpCircle className="w-4 h-4 text-teal-700" />
+            <span>Help Guide</span>
+          </button>
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+          onChange={handleImportFile}
+          className="hidden"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            disabled={busyExcel}
+            onClick={() => handleDownloadOrShare('download')}
+            className="min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            <span>Download Excel (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={busyExcel}
+            onClick={() => handleDownloadOrShare('share')}
+            className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          >
+            <Share2 className="w-4 h-4" />
+            <span>Share Excel (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={busyExcel}
+            onClick={() => fileInputRef.current?.click()}
+            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-teal-700" />
+            <span>Import Excel (.xls / .xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackToAllTrips}
+            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          >
+            <FolderOpen className="w-4 h-4 text-teal-700" />
+            <span>All Saved Trips / New Trip</span>
+          </button>
+
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="sm:col-span-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-800 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Delete This Trip Permanently</span>
+            </button>
+          ) : (
+            <div className="sm:col-span-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="flex-1 min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+              >
+                Keep Trip
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmReset(false);
+                  onDeleteTrip();
+                }}
+                className="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+              >
+                Confirm Delete Trip
+              </button>
+            </div>
+          )}
+        </div>
+
+          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <span className="text-xs text-slate-500">
+              Want a ready-to-import 5-lead Konkan Trip workbook?
+            </span>
+            <button
+              type="button"
+              disabled={busyExcel}
+              onClick={async () => {
+                setBusyExcel(true);
+                try {
+                  await exportTripExcel(createKonkanSampleTrip(), 'download');
+                  setStatusNotice({
+                    type: 'success',
+                    text: 'Downloaded Konkan_Trip_Expense_Report.xlsx (5 leads, 15 heads).',
+                  });
+                } finally {
+                  setBusyExcel(false);
+                }
+              }}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download Konkan Sample (.xlsx)</span>
+            </button>
+          </div>
+      </section>
+
+      {/* Trip Name & Currency */}
+      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+        <h2 className="text-base font-semibold text-slate-900">Trip Details</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="settings-trip-name"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Trip Name
+            </label>
+            <input
+              id="settings-trip-name"
+              type="text"
+              autoComplete="off"
+              value={trip.tripName}
+              onChange={(e) =>
+                onUpdateTrip((prev) => ({ ...prev, tripName: e.target.value }))
+              }
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Currency Symbol
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CURRENCY_OPTIONS.map((sym) => (
+                <button
+                  key={sym}
+                  type="button"
+                  onClick={() =>
+                    onUpdateTrip((prev) => ({ ...prev, currency: sym }))
+                  }
+                  className={`min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-sm font-semibold border transition-colors ${
+                    trip.currency === sym
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {sym}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Members & Categories Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Member / Family CRUD */}
+        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Leads &amp; People Under Lead
+              </h2>
+              <p className="text-xs text-slate-500">
+                Up to {MAX_SLOTS} slots · Syncs all splits &amp; dropdowns
+              </p>
+            </div>
+            <span className="text-xs font-medium text-slate-500 tabular-nums">
+              {trip.members.length}/{MAX_SLOTS}
+            </span>
+          </div>
+
+          {/* Simplified Add Lead + Under-Head Box */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <input
+              type="text"
+              autoComplete="off"
+              value={newMemberName}
+              onChange={(e) => setNewMemberName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddMember();
+                }
+              }}
+              placeholder="Lead name (e.g., Suresh)"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+            />
+
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-700">
+                People under lead
+              </span>
+              <span className="text-xs font-semibold text-teal-800 tabular-nums">
+                {underHeads === 0
+                  ? '1 Lead only = 1 head'
+                  : `1 Lead + ${underHeads} under = ${1 + underHeads} heads`}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <div className="grid grid-cols-5 gap-1.5">
+                {[0, 1, 2, 3, 4].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setUnderHeads(preset)}
+                    className={`min-h-[44px] px-1 rounded-xl text-xs font-semibold border transition-colors ${
+                      underHeads === preset
+                        ? 'bg-teal-700 text-white border-teal-700'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {preset === 0 ? 'Solo' : `+${preset}`}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <span className="text-[11px] font-medium text-slate-500">
+                  Custom people under lead
+                </span>
+                <div className="flex items-center border border-slate-300 rounded-xl bg-white h-[44px]">
+                  <button
+                    type="button"
+                    onClick={() => setUnderHeads((h) => Math.max(0, h - 1))}
+                    aria-label="Decrease people under lead"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    min={0}
+                    max={29}
+                    value={underHeads}
+                    onChange={(e) =>
+                      setUnderHeads(
+                        Math.max(0, Math.min(29, Number(e.target.value) || 0)),
+                      )
+                    }
+                    aria-label="Custom people under lead"
+                    className="w-10 text-center text-sm font-bold font-mono text-slate-900 bg-transparent focus:outline-none tabular-nums"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setUnderHeads((h) => Math.min(29, h + 1))}
+                    aria-label="Increase people under lead"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddMember}
+              disabled={trip.members.length >= MAX_SLOTS}
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>
+                Add Lead ({1 + underHeads}{' '}
+                {1 + underHeads === 1 ? 'head' : 'heads'})
+              </span>
+            </button>
+          </div>
+
+          {/* Member Rows */}
+          <ul className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            {trip.members.map((m, idx) => {
+              const under = Math.max(0, m.defaultHeadcount - 1);
+              return (
+                <li
+                  key={m.id}
+                  className="px-3 py-2.5 bg-white flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0">
+                      {idx + 1}
+                    </span>
+                    {editingMemberId === m.id ? (
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <input
+                          type="text"
+                          autoComplete="off"
+                          value={editingMemberName}
+                          onChange={(e) => setEditingMemberName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveMemberName(m.id);
+                            if (e.key === 'Escape') setEditingMemberId(null);
+                          }}
+                          autoFocus
+                          className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveMemberName(m.id)}
+                          className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingMemberId(m.id);
+                          setEditingMemberName(m.name);
+                        }}
+                        className="text-left min-w-0 py-0.5"
+                      >
+                        <span className="block text-sm font-medium text-slate-900 hover:text-teal-700 truncate">
+                          {m.name}
+                        </span>
+                        <span className="block text-[11px] text-slate-500 tabular-nums">
+                          {under === 0
+                            ? 'Solo lead · 1 head'
+                            : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleMemberHeadDelta(m.id, -1)}
+                      aria-label={`Decrease headcount for ${m.name}`}
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-6 text-center text-xs font-bold font-mono tabular-nums text-slate-900">
+                      {m.defaultHeadcount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleMemberHeadDelta(m.id, 1)}
+                      aria-label={`Increase headcount for ${m.name}`}
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMember(m.id)}
+                      aria-label={`Remove ${m.name}`}
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* Category Manager */}
+        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Expense Categories
+              </h2>
+              <p className="text-xs text-slate-500">
+                Tap any category to rename · Up to {MAX_SLOTS} slots
+              </p>
+            </div>
+            <span className="text-xs font-medium text-slate-500 tabular-nums">
+              {trip.categories.length}/{MAX_SLOTS}
+            </span>
+          </div>
+
+          <div className="flex gap-2">
+            <input
+              type="text"
+              autoComplete="off"
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddCategory();
+                }
+              }}
+              placeholder="New category name"
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+            />
+            <button
+              type="button"
+              onClick={handleAddCategory}
+              disabled={trip.categories.length >= MAX_SLOTS}
+              className="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              Add
+            </button>
+          </div>
+
+          <ul className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            {trip.categories.map((cat, idx) => (
+              <li
+                key={`${cat}-${idx}`}
+                className="px-3 py-2 bg-white flex items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center tabular-nums shrink-0">
+                    {idx + 1}
+                  </span>
+                  {editingCatIndex === idx ? (
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        value={editingCatName}
+                        onChange={(e) => setEditingCatName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSaveCategoryName(idx);
+                          if (e.key === 'Escape') setEditingCatIndex(null);
+                        }}
+                        autoFocus
+                        className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveCategoryName(idx)}
+                        className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCatIndex(idx);
+                        setEditingCatName(cat);
+                      }}
+                      className="text-left text-sm font-medium text-slate-900 hover:text-teal-700 truncate py-1"
+                    >
+                      {cat}
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCategory(idx)}
+                  disabled={trip.categories.length <= 1}
+                  aria-label={`Delete category ${cat}`}
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+};

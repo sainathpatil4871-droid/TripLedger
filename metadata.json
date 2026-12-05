@@ -1,0 +1,6 @@
+{
+  "name": "TripLedger",
+  "description": "Offline-first group and family trip expense tracker with 5-tab Excel workbook export and import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

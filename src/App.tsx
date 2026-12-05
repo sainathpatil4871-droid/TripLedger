@@ -1,0 +1,630 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
+import {
+  ArrowLeft,
+  Download,
+  FolderOpen,
+  HelpCircle,
+  LayoutDashboard,
+  Plus,
+  Receipt,
+  SlidersHorizontal,
+  User,
+  Wallet,
+} from 'lucide-react';
+import { CreatorOverviewTab } from './components/CreatorOverviewTab';
+import { ExpensesTab } from './components/ExpensesTab';
+import { HelpModal } from './components/HelpModal';
+import { MyViewTab } from './components/MyViewTab';
+import { OnboardingSetup } from './components/OnboardingSetup';
+import { PoolDepositsTab } from './components/PoolDepositsTab';
+import { SettingsSyncTab } from './components/SettingsSyncTab';
+import {
+  PoolDeposit,
+  SettledTransfer,
+  TabId,
+  TripExpense,
+  TripState,
+} from './types/trip';
+import { computeTripAnalytics, formatAmount } from './utils/calculations';
+import { exportTripExcel } from './utils/excelWorkbook';
+import {
+  loadTripsVault,
+  saveTripsVault,
+  saveTripsVaultSync,
+  StoredTripsVault,
+} from './utils/storage';
+
+const NAV_ITEMS: Array<{
+  id: TabId;
+  label: string;
+  mobileLabel: string;
+  icon: typeof LayoutDashboard;
+}> = [
+  {
+    id: 'overview',
+    label: 'Creator Overview',
+    mobileLabel: 'Overview',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'myview',
+    label: 'My View',
+    mobileLabel: 'My View',
+    icon: User,
+  },
+  {
+    id: 'expenses',
+    label: 'Expenses',
+    mobileLabel: 'Expenses',
+    icon: Receipt,
+  },
+  {
+    id: 'pool',
+    label: 'Pool Deposits',
+    mobileLabel: 'Pool',
+    icon: Wallet,
+  },
+  {
+    id: 'settings',
+    label: 'Settings & Excel',
+    mobileLabel: 'Settings',
+    icon: SlidersHorizontal,
+  },
+];
+
+export default function App() {
+  const [hydrated, setHydrated] = useState(false);
+  const [vault, setVault] = useState<StoredTripsVault>({
+    trips: [],
+    activeTripId: null,
+  });
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
+  const [openAddExpenseRequest, setOpenAddExpenseRequest] = useState(false);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadTripsVault().then((loaded) => {
+      if (!active) return;
+      setVault(loaded);
+      const current = loaded.trips.find((t) => t.id === loaded.activeTripId);
+      if (current) {
+        setSelectedMemberId(current.members[0]?.id ?? '');
+      }
+      setHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    saveTripsVault(vault);
+  }, [hydrated, vault]);
+
+  const commitVault = (updater: (prev: StoredTripsVault) => StoredTripsVault) => {
+    setVault((prev) => {
+      const next = updater(prev);
+      saveTripsVaultSync(next);
+      return next;
+    });
+  };
+
+  const trip = useMemo(() => {
+    if (!vault.activeTripId) return null;
+    return vault.trips.find((t) => t.id === vault.activeTripId) ?? null;
+  }, [vault]);
+
+  const analytics = useMemo(() => {
+    if (!trip) return null;
+    return computeTripAnalytics(trip);
+  }, [trip]);
+
+  const backNavRef = useRef({
+    helpOpen: false,
+    hasActiveTrip: false,
+    activeTab: 'overview' as TabId,
+  });
+  backNavRef.current = {
+    helpOpen,
+    hasActiveTrip: Boolean(trip),
+    activeTab,
+  };
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let active = true;
+    const listenerPromise = CapacitorApp.addListener('backButton', () => {
+      const { helpOpen: isHelpOpen, hasActiveTrip, activeTab: currentTab } =
+        backNavRef.current;
+      if (isHelpOpen) {
+        setHelpOpen(false);
+        return;
+      }
+      if (hasActiveTrip && currentTab !== 'overview') {
+        setActiveTab('overview');
+        return;
+      }
+      if (hasActiveTrip) {
+        commitVault((prev) => ({
+          ...prev,
+          activeTripId: null,
+        }));
+        return;
+      }
+      CapacitorApp.exitApp();
+    });
+
+    return () => {
+      active = false;
+      listenerPromise.then((handle) => {
+        if (!active || handle) {
+          handle.remove();
+        }
+      });
+    };
+  }, []);
+
+  const effectiveSelectedMemberId = useMemo(() => {
+    if (!trip || trip.members.length === 0) return '';
+    if (trip.members.some((m) => m.id === selectedMemberId)) {
+      return selectedMemberId;
+    }
+    return trip.members[0].id;
+  }, [trip, selectedMemberId]);
+
+  const updateTrip = (updater: (prev: TripState) => TripState) => {
+    commitVault((prev) => {
+      if (!prev.activeTripId) return prev;
+      return {
+        ...prev,
+        trips: prev.trips.map((t) =>
+          t.id === prev.activeTripId
+            ? {
+                ...updater(t),
+                updatedAt: new Date().toISOString(),
+              }
+            : t,
+        ),
+      };
+    });
+  };
+
+  const handleCreateOrImportTrip = (nextTrip: TripState) => {
+    const stamped: TripState = {
+      ...nextTrip,
+      updatedAt: new Date().toISOString(),
+    };
+    commitVault((prev) => {
+      const exists = prev.trips.some((t) => t.id === stamped.id);
+      const updatedList = exists
+        ? prev.trips.map((t) => (t.id === stamped.id ? stamped : t))
+        : [stamped, ...prev.trips];
+      return {
+        trips: updatedList,
+        activeTripId: stamped.id,
+      };
+    });
+    setSelectedMemberId(stamped.members[0]?.id ?? '');
+    setActiveTab('overview');
+  };
+
+  const handleOpenSavedTrip = (tripId: string) => {
+    const target = vault.trips.find((t) => t.id === tripId);
+    if (!target) return;
+    commitVault((prev) => ({
+      ...prev,
+      activeTripId: tripId,
+    }));
+    setSelectedMemberId(target.members[0]?.id ?? '');
+    setActiveTab('overview');
+  };
+
+  const handleDeleteSavedTrip = (tripId: string) => {
+    commitVault((prev) => ({
+      trips: prev.trips.filter((t) => t.id !== tripId),
+      activeTripId: prev.activeTripId === tripId ? null : prev.activeTripId,
+    }));
+  };
+
+  const handleBackToWelcome = () => {
+    commitVault((prev) => ({
+      ...prev,
+      activeTripId: null,
+    }));
+  };
+
+  const handleDeleteActiveTrip = () => {
+    if (!trip) return;
+    const idToDelete = trip.id;
+    commitVault((prev) => ({
+      trips: prev.trips.filter((t) => t.id !== idToDelete),
+      activeTripId: null,
+    }));
+    setSelectedMemberId('');
+    setActiveTab('overview');
+  };
+
+  const handleSaveExpense = (expense: TripExpense) => {
+    updateTrip((prev) => {
+      const exists = prev.expenses.some((e) => e.id === expense.id);
+      return {
+        ...prev,
+        expenses: exists
+          ? prev.expenses.map((e) => (e.id === expense.id ? expense : e))
+          : [expense, ...prev.expenses],
+      };
+    });
+  };
+
+  const handleDeleteExpense = (id: string) => {
+    updateTrip((prev) => ({
+      ...prev,
+      expenses: prev.expenses.filter((e) => e.id !== id),
+    }));
+  };
+
+  const handleSaveDeposit = (deposit: PoolDeposit) => {
+    updateTrip((prev) => {
+      const exists = prev.poolDeposits.some((d) => d.id === deposit.id);
+      return {
+        ...prev,
+        poolDeposits: exists
+          ? prev.poolDeposits.map((d) => (d.id === deposit.id ? deposit : d))
+          : [deposit, ...prev.poolDeposits],
+      };
+    });
+  };
+
+  const handleDeleteDeposit = (id: string) => {
+    updateTrip((prev) => ({
+      ...prev,
+      poolDeposits: prev.poolDeposits.filter((d) => d.id !== id),
+    }));
+  };
+
+  const handleAddSettledTransfer = (record: SettledTransfer) => {
+    updateTrip((prev) => ({
+      ...prev,
+      settledTransfers: [...prev.settledTransfers, record],
+    }));
+  };
+
+  const handleRemoveSettledTransfer = (id: string) => {
+    updateTrip((prev) => ({
+      ...prev,
+      settledTransfers: prev.settledTransfers.filter((s) => s.id !== id),
+    }));
+  };
+
+  const handleQuickExport = async () => {
+    if (!trip) return;
+    try {
+      const res = await exportTripExcel(trip, 'download');
+      setExportNotice(
+        res === 'shared' ? 'Workbook shared' : 'Excel (.xlsx) downloaded',
+      );
+      setTimeout(() => setExportNotice(null), 2600);
+    } catch {
+      setExportNotice('Could not export Excel');
+      setTimeout(() => setExportNotice(null), 2600);
+    }
+  };
+
+  if (!hydrated) {
+    return (
+      <div className="min-h-dvh bg-[#F7F8FA] flex items-center justify-center">
+        <div className="text-sm font-medium text-slate-500">
+          Loading local trip data...
+        </div>
+      </div>
+    );
+  }
+
+  if (!trip || !analytics) {
+    return (
+      <>
+        <OnboardingSetup
+          savedTrips={vault.trips}
+          onOpenTrip={handleOpenSavedTrip}
+          onDeleteSavedTrip={handleDeleteSavedTrip}
+          onCreateTrip={handleCreateOrImportTrip}
+          onImportTrip={handleCreateOrImportTrip}
+          onOpenHelp={() => setHelpOpen(true)}
+        />
+        <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      </>
+    );
+  }
+
+  const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
+
+  return (
+    <div className="min-h-dvh bg-[#F7F8FA] text-slate-900 flex flex-col lg:flex-row">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/90 z-30">
+        <div className="px-5 py-4 border-b border-slate-100 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-teal-700">TripLedger</p>
+            <button
+              type="button"
+              onClick={handleBackToWelcome}
+              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-[11px] font-semibold text-slate-700 flex items-center gap-1 transition-colors"
+            >
+              <FolderOpen className="w-3 h-3" />
+              <span>All Trips</span>
+            </button>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-slate-900 truncate">
+              {trip.tripName}
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              {analytics.activeLeadsCount} leads · {analytics.defaultTotalTravellers}{' '}
+              travellers
+            </p>
+          </div>
+        </div>
+
+        <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-teal-50 text-teal-800'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    active ? 'text-teal-700' : 'text-slate-400'
+                  }`}
+                />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-slate-100 space-y-3">
+          <div className="rounded-xl bg-slate-50 p-3 space-y-1">
+            <span className="block text-[11px] font-medium text-slate-500">
+              Total Trip Spend
+            </span>
+            <span className="block text-base font-bold font-mono tabular-nums text-slate-900">
+              {formatAmount(analytics.totalTripExpense, trip.currency)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleQuickExport}
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export 5-Tab Excel</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <HelpCircle className="w-4 h-4 text-teal-700" />
+            <span>Help Guide</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-dvh">
+        {/* Compact Sticky Top App Bar (52px + safe top on mobile) */}
+        <header className="sticky top-0 z-30 pt-safe bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+          <div className="h-[52px] lg:h-14 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2">
+            <div className="min-w-0 flex-1 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleBackToWelcome}
+                aria-label="Back to all saved trips"
+                title="All Saved Trips"
+                className="lg:hidden min-h-[40px] min-w-[36px] -ml-1 flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <span className="text-sm lg:text-base font-bold text-slate-900 truncate">
+                {trip.tripName}
+              </span>
+              <span className="hidden sm:inline text-xs text-slate-400">·</span>
+              <span className="hidden sm:inline text-xs font-medium text-slate-500 whitespace-nowrap">
+                {activeNav.label}
+              </span>
+            </div>
+
+            {/* Role / Member Quick Switcher + Quick Export */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <label htmlFor="top-role-switch" className="sr-only">
+                Switch view or member
+              </label>
+              <select
+                id="top-role-switch"
+                value={activeTab === 'myview' ? effectiveSelectedMemberId : '__creator__'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '__creator__') {
+                    setActiveTab('overview');
+                  } else {
+                    setSelectedMemberId(val);
+                    setActiveTab('myview');
+                  }
+                }}
+                className="min-h-[38px] max-w-[116px] sm:max-w-[165px] px-2 py-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 truncate focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              >
+                <option value="__creator__">Creator View</option>
+                {trip.members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                aria-label="Open help guide"
+                title="How to use TripLedger"
+                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center transition-colors"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleQuickExport}
+                aria-label="Download Excel report"
+                title="Download 5-tab Excel (.xlsx)"
+                className="min-h-[40px] min-w-[40px] lg:px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/70 flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                <span className="hidden md:inline text-xs font-semibold whitespace-nowrap">
+                  .xlsx
+                </span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Export Feedback Toast */}
+        {exportNotice && (
+          <div className="fixed top-16 right-4 z-50 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg">
+            {exportNotice}
+          </div>
+        )}
+
+        {/* Scrollable Workspace Content */}
+        <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-8 py-4 sm:py-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+          {activeTab === 'overview' && (
+            <CreatorOverviewTab
+              trip={trip}
+              analytics={analytics}
+              onAddSettledTransfer={handleAddSettledTransfer}
+              onRemoveSettledTransfer={handleRemoveSettledTransfer}
+              onSelectMemberView={(memberId) => {
+                setSelectedMemberId(memberId);
+                setActiveTab('myview');
+              }}
+              onQuickAddExpense={() => {
+                setActiveTab('expenses');
+                setOpenAddExpenseRequest(true);
+              }}
+            />
+          )}
+
+          {activeTab === 'myview' && (
+            <MyViewTab
+              trip={trip}
+              analytics={analytics}
+              selectedMemberId={effectiveSelectedMemberId}
+              onSelectMemberId={setSelectedMemberId}
+              onAddSettledTransfer={handleAddSettledTransfer}
+            />
+          )}
+
+          {activeTab === 'expenses' && (
+            <ExpensesTab
+              trip={trip}
+              analytics={analytics}
+              onSaveExpense={handleSaveExpense}
+              onDeleteExpense={handleDeleteExpense}
+              openAddRequest={openAddExpenseRequest}
+              onConsumeAddRequest={() => setOpenAddExpenseRequest(false)}
+            />
+          )}
+
+          {activeTab === 'pool' && (
+            <PoolDepositsTab
+              trip={trip}
+              analytics={analytics}
+              onSaveDeposit={handleSaveDeposit}
+              onDeleteDeposit={handleDeleteDeposit}
+            />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsSyncTab
+              trip={trip}
+              onUpdateTrip={updateTrip}
+              onReplaceTrip={handleCreateOrImportTrip}
+              onBackToAllTrips={handleBackToWelcome}
+              onDeleteTrip={handleDeleteActiveTrip}
+              onOpenHelp={() => setHelpOpen(true)}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Global Floating Add Expense Button (shown across tabs except Pool which has Add Deposit) */}
+      {activeTab !== 'pool' && (
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('expenses');
+            setOpenAddExpenseRequest(true);
+          }}
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-7 z-30 min-h-[52px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-900/20 flex items-center gap-2 text-sm font-semibold transition-all"
+        >
+          <Plus className="w-5 h-5" />
+          <span>Add Expense</span>
+        </button>
+      )}
+
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      {/* Mobile Fixed 5-Tab Bottom Navigation Bar (60px height + safe bottom) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 pb-safe select-none"
+      >
+        <div className="grid grid-cols-5 h-[60px] items-center">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`relative h-full min-w-[44px] flex flex-col items-center justify-center transition-colors active:bg-slate-100/70 ${
+                  active ? 'text-teal-700' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-teal-700" />
+                )}
+                <Icon
+                  className="w-5 h-5"
+                  strokeWidth={active ? 2.4 : 1.9}
+                />
+                <span
+                  className={`text-[10px] mt-1 tracking-tight whitespace-nowrap ${
+                    active ? 'font-bold' : 'font-medium'
+                  }`}
+                >
+                  {item.mobileLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

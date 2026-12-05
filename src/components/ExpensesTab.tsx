@@ -1,0 +1,610 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Minus,
+  Plus,
+  Receipt,
+  Search,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { TripAnalytics, TripExpense, TripState } from '../types/trip';
+import { formatAmount, round2, todayISO } from '../utils/calculations';
+import { createId } from '../utils/storage';
+import { BottomSheet } from './BottomSheet';
+
+interface ExpensesTabProps {
+  trip: TripState;
+  analytics: TripAnalytics;
+  onSaveExpense: (expense: TripExpense) => void;
+  onDeleteExpense: (id: string) => void;
+  openAddRequest: boolean;
+  onConsumeAddRequest: () => void;
+}
+
+export const ExpensesTab: React.FC<ExpensesTabProps> = ({
+  trip,
+  analytics,
+  onSaveExpense,
+  onDeleteExpense,
+  openAddRequest,
+  onConsumeAddRequest,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [date, setDate] = useState(todayISO());
+  const [category, setCategory] = useState(trip.categories[0] ?? 'Misc');
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState('');
+  const [paidBy, setPaidBy] = useState('Common Pool');
+  const [notes, setNotes] = useState('');
+  const [isPartialSplit, setIsPartialSplit] = useState(false);
+  const [partialHeads, setPartialHeads] = useState<Record<string, number>>({});
+  const [formError, setFormError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const openNewExpense = React.useCallback(() => {
+    setEditingId(null);
+    setDate(todayISO());
+    setCategory(trip.categories[0] ?? 'Misc');
+    setDescription('');
+    setAmount('');
+    setPaidBy('Common Pool');
+    setNotes('');
+    setIsPartialSplit(false);
+    const defaults: Record<string, number> = {};
+    for (const m of trip.members) defaults[m.id] = m.defaultHeadcount;
+    setPartialHeads(defaults);
+    setFormError('');
+    setConfirmDelete(false);
+    setSheetOpen(true);
+  }, [trip.categories, trip.members]);
+
+  React.useEffect(() => {
+    if (openAddRequest) {
+      openNewExpense();
+      onConsumeAddRequest();
+    }
+  }, [openAddRequest, onConsumeAddRequest, openNewExpense]);
+
+  const openEditExpense = (exp: TripExpense) => {
+    setEditingId(exp.id);
+    setDate(exp.date);
+    setCategory(exp.category);
+    setDescription(exp.description);
+    setAmount(String(exp.amount));
+    setPaidBy(exp.paidBy);
+    setNotes(exp.notes);
+    setIsPartialSplit(exp.isPartialSplit);
+    const heads: Record<string, number> = {};
+    for (const m of trip.members) {
+      const custom = exp.partialHeads[m.id];
+      heads[m.id] =
+        exp.isPartialSplit && custom !== null && custom !== undefined
+          ? custom
+          : m.defaultHeadcount;
+    }
+    setPartialHeads(heads);
+    setFormError('');
+    setConfirmDelete(false);
+    setSheetOpen(true);
+  };
+
+  const memberNameById = useMemo(() => {
+    const map: Record<string, string> = { 'Common Pool': 'Common Pool' };
+    for (const m of trip.members) map[m.id] = m.name;
+    return map;
+  }, [trip.members]);
+
+  const filteredExpenses = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return analytics.expensesComputed
+      .filter(({ expense }) => {
+        if (categoryFilter !== 'ALL' && expense.category !== categoryFilter) {
+          return false;
+        }
+        if (!q) return true;
+        const paidByName = (memberNameById[expense.paidBy] ?? '').toLowerCase();
+        return (
+          expense.description.toLowerCase().includes(q) ||
+          expense.category.toLowerCase().includes(q) ||
+          expense.notes.toLowerCase().includes(q) ||
+          paidByName.includes(q)
+        );
+      })
+      .slice()
+      .sort((a, b) => b.expense.date.localeCompare(a.expense.date));
+  }, [analytics.expensesComputed, categoryFilter, memberNameById, searchQuery]);
+
+  const activeTotalHeads = useMemo(() => {
+    return trip.members.reduce((sum, m) => {
+      if (!isPartialSplit) return sum + m.defaultHeadcount;
+      return sum + (partialHeads[m.id] ?? m.defaultHeadcount);
+    }, 0);
+  }, [isPartialSplit, partialHeads, trip.members]);
+
+  const parsedNumericAmount = Number(amount) || 0;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanDesc = description.trim();
+    const amt = round2(Number(amount));
+    if (!cleanDesc) {
+      setFormError('Enter a short description for this expense.');
+      return;
+    }
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setFormError('Enter a valid expense amount greater than 0.');
+      return;
+    }
+    if (isPartialSplit && activeTotalHeads <= 0) {
+      setFormError('At least 1 participating head is required to split the bill.');
+      return;
+    }
+
+    const partialMap: Record<string, number | null> = {};
+    if (isPartialSplit) {
+      for (const m of trip.members) {
+        const raw = partialHeads[m.id] ?? 0;
+        partialMap[m.id] = Math.max(0, Math.min(m.defaultHeadcount, raw));
+      }
+    }
+
+    onSaveExpense({
+      id: editingId ?? createId('exp'),
+      date: date || todayISO(),
+      category: category || trip.categories[0] || 'Misc',
+      description: cleanDesc,
+      amount: amt,
+      paidBy,
+      notes: notes.trim(),
+      isPartialSplit,
+      partialHeads: partialMap,
+    });
+    setSheetOpen(false);
+  };
+
+  const handlePartialDelta = (memberId: string, maxHeads: number, delta: number) => {
+    setPartialHeads((prev) => {
+      const current = prev[memberId] ?? 0;
+      return {
+        ...prev,
+        [memberId]: Math.max(0, Math.min(maxHeads, current + delta)),
+      };
+    });
+  };
+
+  const handleSetAllPartial = (useDefault: boolean) => {
+    const next: Record<string, number> = {};
+    for (const m of trip.members) {
+      next[m.id] = useDefault ? m.defaultHeadcount : 0;
+    }
+    setPartialHeads(next);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Search & Header Action */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            autoComplete="off"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search bills, notes, or payer..."
+            className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={openNewExpense}
+          className="hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Expense</span>
+        </button>
+      </div>
+
+      {/* Category Filter Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 pb-1">
+        <button
+          type="button"
+          onClick={() => setCategoryFilter('ALL')}
+          className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
+            categoryFilter === 'ALL'
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          All ({trip.expenses.length})
+        </button>
+        {trip.categories.map((cat) => {
+          const count = trip.expenses.filter((e) => e.category === cat).length;
+          if (count === 0 && categoryFilter !== cat) return null;
+          const active = categoryFilter === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {cat} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Expense List */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+        {filteredExpenses.length === 0 ? (
+          <div className="p-10 text-center space-y-2.5">
+            <Receipt className="w-8 h-8 text-slate-300 mx-auto" />
+            <p className="text-sm font-semibold text-slate-800">
+              {trip.expenses.length === 0
+                ? 'No trip expenses logged yet'
+                : 'No expenses match your filter'}
+            </p>
+            <p className="text-xs text-slate-500">
+              {trip.expenses.length === 0
+                ? 'Tap + Add Expense to record your first group or partial bill.'
+                : 'Try clearing the search query or switching category.'}
+            </p>
+          </div>
+        ) : (
+          filteredExpenses.map(({ expense, totalHeads }) => {
+            const paidByName = memberNameById[expense.paidBy] ?? 'Common Pool';
+            return (
+              <button
+                key={expense.id}
+                type="button"
+                onClick={() => openEditExpense(expense)}
+                className="w-full text-left p-4 hover:bg-slate-50/90 active:bg-slate-100/70 transition-colors flex items-start justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-slate-900 truncate">
+                      {expense.description}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    {expense.date} · {expense.category} · Paid by {paidByName}
+                  </p>
+                  <p className="text-xs font-medium text-teal-800 tabular-nums">
+                    {expense.isPartialSplit
+                      ? `Partial Split · ${totalHeads} heads`
+                      : `Full Group · ${totalHeads} heads`}
+                    {expense.notes ? ` · ${expense.notes}` : ''}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="text-base font-bold font-mono tabular-nums text-slate-900">
+                    {formatAmount(expense.amount, trip.currency)}
+                  </span>
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
+
+      {/* Add / Edit Expense Bottom Sheet */}
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={editingId ? 'Edit Expense' : 'Add Trip Expense'}
+        subtitle={
+          isPartialSplit
+            ? `Custom partial split · ${activeTotalHeads} heads`
+            : `Full group split · ${activeTotalHeads} default heads`
+        }
+        footer={
+          <div className="flex items-center gap-2.5">
+            {editingId && !confirmDelete && (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                aria-label="Delete expense"
+                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+            {editingId && confirmDelete ? (
+              <div className="flex items-center gap-2 w-full">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteExpense(editingId);
+                    setSheetOpen(false);
+                  }}
+                  className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                >
+                  Confirm Delete
+                </button>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                form="expense-sheet-form"
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
+              >
+                {editingId ? 'Save Changes' : 'Save Expense'}
+              </button>
+            )}
+          </div>
+        }
+      >
+        <form
+          id="expense-sheet-form"
+          onSubmit={handleSubmit}
+          autoComplete="off"
+          className="space-y-4"
+        >
+          {formError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+              {formError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="exp-date"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Date
+              </label>
+              <input
+                id="exp-date"
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="exp-amount"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Amount ({trip.currency})
+              </label>
+              <input
+                id="exp-amount"
+                type="number"
+                inputMode="decimal"
+                autoComplete="off"
+                step="0.01"
+                min="0.01"
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0.00"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-mono font-semibold text-slate-900 tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="exp-desc"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Description
+            </label>
+            <input
+              id="exp-desc"
+              type="text"
+              autoComplete="off"
+              required
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="e.g., Highway Toll, Beach Shack Lunch"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="exp-cat"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Category
+              </label>
+              <select
+                id="exp-cat"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+              >
+                {trip.categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="exp-paidby"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Paid By
+              </label>
+              <select
+                id="exp-paidby"
+                value={paidBy}
+                onChange={(e) => setPaidBy(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+              >
+                <option value="Common Pool">Common Pool</option>
+                {trip.members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="exp-notes"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Notes / Bill Ref (Optional)
+            </label>
+            <input
+              id="exp-notes"
+              type="text"
+              autoComplete="off"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Receipt #, remarks..."
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+            />
+          </div>
+
+          {/* Split Mode Segmented Toggle */}
+          <div className="pt-2 border-t border-slate-200/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-teal-700" />
+                Split Method
+              </span>
+              <span className="text-xs font-medium text-slate-500 tabular-nums">
+                {activeTotalHeads} participating heads
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setIsPartialSplit(false)}
+                className={`min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  !isPartialSplit
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Split by Default Family Count
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPartialSplit(true)}
+                className={`min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  isPartialSplit
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Custom Partial Riders
+              </button>
+            </div>
+
+            {isPartialSplit && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-slate-500">
+                    Locked to each family&apos;s headcount (0 to max)
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleSetAllPartial(true)}
+                      className="text-[11px] font-semibold text-teal-700 hover:underline"
+                    >
+                      Defaults
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSetAllPartial(false)}
+                      className="text-[11px] font-semibold text-slate-500 hover:underline"
+                    >
+                      Zero All
+                    </button>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                  {trip.members.map((m) => {
+                    const count = Math.min(m.defaultHeadcount, partialHeads[m.id] ?? 0);
+                    const estShare =
+                      activeTotalHeads > 0 && parsedNumericAmount > 0
+                        ? parsedNumericAmount * (count / activeTotalHeads)
+                        : 0;
+                    return (
+                      <div
+                        key={m.id}
+                        className="px-3 py-2 bg-white flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 truncate">
+                            {m.name}
+                          </p>
+                          <p className="text-[11px] text-slate-400 font-mono tabular-nums">
+                            {count}/{m.defaultHeadcount} heads · Est:{' '}
+                            {formatAmount(estShare, trip.currency)}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={count <= 0}
+                            onClick={() =>
+                              handlePartialDelta(m.id, m.defaultHeadcount, -1)
+                            }
+                            aria-label={`Decrease riders for ${m.name}`}
+                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-9 text-center text-sm font-bold font-mono tabular-nums text-slate-900">
+                            {count}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={count >= m.defaultHeadcount}
+                            onClick={() =>
+                              handlePartialDelta(m.id, m.defaultHeadcount, 1)
+                            }
+                            aria-label={`Increase riders for ${m.name}`}
+                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </form>
+      </BottomSheet>
+    </div>
+  );
+};

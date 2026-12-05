@@ -1,0 +1,550 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Receipt,
+  Wallet,
+} from 'lucide-react';
+import {
+  PAYMENT_MODES,
+  PlannedTransfer,
+  SettledTransfer,
+  TripAnalytics,
+  TripState,
+} from '../types/trip';
+import { formatAmount, round2, todayISO } from '../utils/calculations';
+import { createId } from '../utils/storage';
+import { BottomSheet } from './BottomSheet';
+
+interface MyViewTabProps {
+  trip: TripState;
+  analytics: TripAnalytics;
+  selectedMemberId: string;
+  onSelectMemberId: (id: string) => void;
+  onAddSettledTransfer: (record: SettledTransfer) => void;
+}
+
+export const MyViewTab: React.FC<MyViewTabProps> = ({
+  trip,
+  analytics,
+  selectedMemberId,
+  onSelectMemberId,
+  onAddSettledTransfer,
+}) => {
+  const [subTab, setSubTab] = useState<'participated' | 'paid'>('participated');
+  const [settlingTransfer, setSettlingTransfer] = useState<PlannedTransfer | null>(
+    null,
+  );
+  const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
+  const [settleDate, setSettleDate] = useState(todayISO());
+  const [settleRemarks, setSettleRemarks] = useState('');
+
+  const memberSummary = useMemo(() => {
+    return (
+      analytics.memberSummaries.find((m) => m.member.id === selectedMemberId) ??
+      analytics.memberSummaries[0]
+    );
+  }, [analytics.memberSummaries, selectedMemberId]);
+
+  const memberId = memberSummary?.member.id ?? '';
+  const memberName = memberSummary?.member.name ?? '';
+
+  const myTransfers = useMemo(() => {
+    return analytics.allTransfers.filter(
+      (t) => t.fromId === memberId || t.toId === memberId,
+    );
+  }, [analytics.allTransfers, memberId]);
+
+  const participatedBills = useMemo(() => {
+    return analytics.expensesComputed
+      .filter((ec) => (ec.participatingHeadsByMember[memberId] ?? 0) > 0)
+      .slice()
+      .sort((a, b) => b.expense.date.localeCompare(a.expense.date));
+  }, [analytics.expensesComputed, memberId]);
+
+  const directPaidBills = useMemo(() => {
+    return trip.expenses
+      .filter((e) => e.paidBy === memberId)
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }, [trip.expenses, memberId]);
+
+  const myPoolDeposits = useMemo(() => {
+    return trip.poolDeposits
+      .filter((d) => d.memberId === memberId)
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }, [trip.poolDeposits, memberId]);
+
+  const memberNameById = useMemo(() => {
+    const map: Record<string, string> = { 'Common Pool': 'Common Pool' };
+    for (const m of trip.members) map[m.id] = m.name;
+    return map;
+  }, [trip.members]);
+
+  if (!memberSummary) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+        No members configured yet. Add members in Settings.
+      </div>
+    );
+  }
+
+  const openSettle = (t: PlannedTransfer) => {
+    setSettlingTransfer(t);
+    setSettleMode(PAYMENT_MODES[0]);
+    setSettleDate(todayISO());
+    setSettleRemarks('');
+  };
+
+  const confirmSettle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settlingTransfer) return;
+    onAddSettledTransfer({
+      id: createId('set'),
+      fromId: settlingTransfer.fromId,
+      toId: settlingTransfer.toId,
+      amount: round2(settlingTransfer.amount),
+      paymentMode: settleMode,
+      datePaid: settleDate || todayISO(),
+      remarks: settleRemarks.trim(),
+    });
+    setSettlingTransfer(null);
+  };
+
+  const statusColors =
+    memberSummary.liveStatusType === 'receive'
+      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      : memberSummary.liveStatusType === 'due'
+        ? 'bg-rose-50 text-rose-800 border-rose-200'
+        : 'bg-slate-100 text-slate-700 border-slate-200';
+
+  return (
+    <div className="space-y-5">
+      {/* Top Member Selector Bar */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 pb-1">
+        {trip.members.map((m) => {
+          const active = m.id === memberId;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onSelectMemberId(m.id)}
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
+                active
+                  ? 'bg-teal-700 text-white border-teal-700'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {m.name} ({m.defaultHeadcount})
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Personal Balance Card + Transfers Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-5 space-y-5">
+          {/* Personal Balance Card */}
+          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  Family Ledger · {memberSummary.member.defaultHeadcount}{' '}
+                  {memberSummary.member.defaultHeadcount === 1 ? 'head' : 'heads'}
+                </p>
+                <h2 className="text-xl font-bold text-slate-900 mt-0.5">
+                  {memberName}
+                </h2>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap shrink-0 tabular-nums ${statusColors}`}
+              >
+                {memberSummary.liveStatusType === 'receive'
+                  ? 'TO RECEIVE'
+                  : memberSummary.liveStatusType === 'due'
+                    ? 'DUE TO PAY'
+                    : 'SETTLED'}
+              </span>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100">
+              <p className="text-xs text-slate-500">Remaining Net Balance</p>
+              <p
+                className={`text-3xl font-bold font-mono tabular-nums mt-1 ${
+                  memberSummary.liveStatusType === 'receive'
+                    ? 'text-emerald-700'
+                    : memberSummary.liveStatusType === 'due'
+                      ? 'text-rose-700'
+                      : 'text-slate-700'
+                }`}
+              >
+                {formatAmount(
+                  memberSummary.remainingBalance,
+                  trip.currency,
+                  true,
+                )}
+              </p>
+              {round2(memberSummary.settledViaTransfers) !== 0 && (
+                <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                  Initial balance{' '}
+                  {formatAmount(
+                    memberSummary.initialNetBalance,
+                    trip.currency,
+                    true,
+                  )}{' '}
+                  · Settled via transfers{' '}
+                  {formatAmount(
+                    memberSummary.settledViaTransfers,
+                    trip.currency,
+                    true,
+                  )}
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
+              <div>
+                <span className="block text-[11px] text-slate-400">
+                  Pool Deposit
+                </span>
+                <span className="font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block">
+                  {formatAmount(memberSummary.poolContribution, trip.currency)}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[11px] text-slate-400">
+                  Direct Paid
+                </span>
+                <span className="font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block">
+                  {formatAmount(memberSummary.directExpensePaid, trip.currency)}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[11px] text-slate-400">
+                  My Share
+                </span>
+                <span className="font-semibold text-slate-900 font-mono tabular-nums mt-0.5 block">
+                  {formatAmount(memberSummary.actualFamilyShare, trip.currency)}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Personal Settlement Transfers */}
+          <section className="space-y-2.5">
+            <h3 className="text-sm font-semibold text-slate-900">
+              My Settlement Transfers
+            </h3>
+            <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              {myTransfers.length === 0 ? (
+                <div className="p-5 text-center">
+                  <CheckCircle2 className="w-6 h-6 text-teal-600 mx-auto mb-1.5" />
+                  <p className="text-xs font-medium text-slate-600">
+                    No incoming or outgoing transfers for {memberName}.
+                  </p>
+                </div>
+              ) : (
+                myTransfers.map((t) => {
+                  const isPayer = t.fromId === memberId;
+                  const isPending = t.status === 'Pending';
+                  return (
+                    <div
+                      key={t.key}
+                      className="p-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 flex-wrap">
+                          <span>{isPayer ? 'Pay to' : 'Receive from'}</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="truncate">
+                            {isPayer ? t.toName : t.fromName}
+                          </span>
+                        </div>
+                        {isPending ? (
+                          <div className="flex items-center gap-1 text-xs text-amber-700 font-medium">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>Pending</span>
+                          </div>
+                        ) : (
+                          <p className="text-xs text-emerald-700 font-medium">
+                            Paid / Settled · {t.settledRecord?.paymentMode} ·{' '}
+                            {t.settledRecord?.datePaid}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`text-sm font-bold font-mono tabular-nums ${
+                            isPending
+                              ? isPayer
+                                ? 'text-rose-700'
+                                : 'text-emerald-700'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          {formatAmount(t.amount, trip.currency)}
+                        </span>
+                        {isPending && (
+                          <button
+                            type="button"
+                            onClick={() => openSettle(t)}
+                            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
+                          >
+                            Settle
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* Itemized Bills Column */}
+        <div className="lg:col-span-7 space-y-3">
+          {/* Segmented Control */}
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit">
+            <button
+              type="button"
+              onClick={() => setSubTab('participated')}
+              className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                subTab === 'participated'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Bills Participated ({participatedBills.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('paid')}
+              className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                subTab === 'paid'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Paid by Me ({directPaidBills.length + myPoolDeposits.length})
+            </button>
+          </div>
+
+          {subTab === 'participated' ? (
+            <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              {participatedBills.length === 0 ? (
+                <div className="p-8 text-center">
+                  <Receipt className="w-7 h-7 text-slate-300 mx-auto mb-2" />
+                  <p className="text-sm font-medium text-slate-600">
+                    No shared bills yet for {memberName}
+                  </p>
+                </div>
+              ) : (
+                participatedBills.map((ec) => {
+                  const myHeads = ec.participatingHeadsByMember[memberId] ?? 0;
+                  const myShare = ec.sharesByMember[memberId] ?? 0;
+                  const paidByLabel =
+                    memberNameById[ec.expense.paidBy] ?? 'Common Pool';
+
+                  return (
+                    <div
+                      key={ec.expense.id}
+                      className="p-4 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-sm font-semibold text-slate-900 truncate">
+                          {ec.expense.description}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {ec.expense.date} · {ec.expense.category} · Paid by{' '}
+                          {paidByLabel}
+                        </p>
+                        <p className="text-xs font-medium text-teal-800 tabular-nums">
+                          {myHeads} of {ec.totalHeads} heads{' '}
+                          {ec.expense.isPartialSplit
+                            ? '(Partial split)'
+                            : '(Full group)'}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="block text-sm font-bold font-mono tabular-nums text-slate-900">
+                          {formatAmount(myShare, trip.currency)}
+                        </span>
+                        <span className="block text-[11px] text-slate-400 font-mono tabular-nums">
+                          of {formatAmount(ec.expense.amount, trip.currency)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Direct Expenses Paid */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+                <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Direct Expenses Paid ({directPaidBills.length})
+                  </span>
+                  <span className="text-xs font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatAmount(memberSummary.directExpensePaid, trip.currency)}
+                  </span>
+                </div>
+                {directPaidBills.length === 0 ? (
+                  <p className="p-5 text-xs text-slate-500 text-center">
+                    No direct out-of-pocket expenses paid by {memberName}.
+                  </p>
+                ) : (
+                  directPaidBills.map((exp) => (
+                    <div
+                      key={exp.id}
+                      className="p-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 truncate">
+                          {exp.description}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {exp.date} · {exp.category}
+                          {exp.notes ? ` · ${exp.notes}` : ''}
+                        </p>
+                      </div>
+                      <span className="text-sm font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                        {formatAmount(exp.amount, trip.currency)}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Pool Deposits Paid */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+                <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Pool Deposits ({myPoolDeposits.length})
+                  </span>
+                  <span className="text-xs font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatAmount(memberSummary.poolContribution, trip.currency)}
+                  </span>
+                </div>
+                {myPoolDeposits.length === 0 ? (
+                  <div className="p-5 text-center">
+                    <Wallet className="w-5 h-5 text-slate-300 mx-auto mb-1" />
+                    <p className="text-xs text-slate-500">
+                      No common pool deposits recorded for {memberName}.
+                    </p>
+                  </div>
+                ) : (
+                  myPoolDeposits.map((dep) => (
+                    <div
+                      key={dep.id}
+                      className="p-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900">
+                          Common Pool Deposit
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {dep.date} · {dep.paymentMode}
+                          {dep.notes ? ` · ${dep.notes}` : ''}
+                        </p>
+                      </div>
+                      <span className="text-sm font-bold font-mono tabular-nums text-teal-700 shrink-0">
+                        {formatAmount(dep.amount, trip.currency)}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Quick Settle Sheet */}
+      <BottomSheet
+        open={Boolean(settlingTransfer)}
+        onClose={() => setSettlingTransfer(null)}
+        title="Confirm Transfer Settlement"
+        subtitle={
+          settlingTransfer
+            ? `${settlingTransfer.fromName} → ${settlingTransfer.toName} (${formatAmount(settlingTransfer.amount, trip.currency)})`
+            : ''
+        }
+        footer={
+          <button
+            type="submit"
+            form="myview-settle-form"
+            className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
+          >
+            Confirm Paid / Settled
+          </button>
+        }
+      >
+        <form
+          id="myview-settle-form"
+          onSubmit={confirmSettle}
+          autoComplete="off"
+          className="space-y-4"
+        >
+          <div>
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Payment Mode
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {PAYMENT_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setSettleMode(mode)}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                    settleMode === mode
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label
+              htmlFor="myview-settle-date"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Date Paid
+            </label>
+            <input
+              id="myview-settle-date"
+              type="date"
+              value={settleDate}
+              onChange={(e) => setSettleDate(e.target.value)}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="myview-settle-ref"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Remarks / UPI Ref
+            </label>
+            <input
+              id="myview-settle-ref"
+              type="text"
+              autoComplete="off"
+              value={settleRemarks}
+              onChange={(e) => setSettleRemarks(e.target.value)}
+              placeholder="Optional transaction reference"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+        </form>
+      </BottomSheet>
+    </div>
+  );
+};
