@@ -86,6 +86,14 @@ export default function App() {
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
 
+  const commitVault = (updater: (prev: StoredTripsVault) => StoredTripsVault) => {
+    setVault((prev) => {
+      const next = updater(prev);
+      saveTripsVaultSync(next);
+      return next;
+    });
+  };
+
   useEffect(() => {
     let active = true;
     loadTripsVault().then((loaded) => {
@@ -106,14 +114,6 @@ export default function App() {
     if (!hydrated) return;
     saveTripsVault(vault);
   }, [hydrated, vault]);
-
-  const commitVault = (updater: (prev: StoredTripsVault) => StoredTripsVault) => {
-    setVault((prev) => {
-      const next = updater(prev);
-      saveTripsVaultSync(next);
-      return next;
-    });
-  };
 
   const trip = useMemo(() => {
     if (!vault.activeTripId) return null;
@@ -140,8 +140,11 @@ export default function App() {
     if (!Capacitor.isNativePlatform()) return;
     let active = true;
     const listenerPromise = CapacitorApp.addListener('backButton', () => {
-      const { helpOpen: isHelpOpen, hasActiveTrip, activeTab: currentTab } =
-        backNavRef.current;
+      const {
+        helpOpen: isHelpOpen,
+        hasActiveTrip,
+        activeTab: currentTab,
+      } = backNavRef.current;
       if (isHelpOpen) {
         setHelpOpen(false);
         return;
@@ -571,7 +574,7 @@ export default function App() {
         </main>
       </div>
 
-      {/* Global Floating Add Expense Button (shown across tabs except Pool which has Add Deposit) */}
+      {/* Global Floating Add Expense Button (hidden on Pool tab which has Add Deposit) */}
       {activeTab !== 'pool' && (
         <button
           type="button"
@@ -588,7 +591,7 @@ export default function App() {
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
-      {/* Mobile Fixed 5-Tab Bottom Navigation Bar (60px height + safe bottom) */}
+      {/* Mobile Fixed Bottom Navigation Bar (5 evenly spaced tabs) */}
       <nav
         aria-label="Mobile bottom navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 pb-safe select-none"

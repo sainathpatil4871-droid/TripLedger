@@ -1,16 +1,17 @@
 import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Check,
   Download,
   FileSpreadsheet,
+  FolderOpen,
+  HelpCircle,
   Minus,
   Plus,
   Share2,
   Trash2,
   UserPlus,
-  FolderOpen,
-  HelpCircle,
 } from 'lucide-react';
 import {
   CURRENCY_OPTIONS,
@@ -21,6 +22,7 @@ import {
 import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { createId } from '../utils/storage';
+import { BottomSheet } from './BottomSheet';
 
 interface SettingsSyncTabProps {
   trip: TripState;
@@ -47,6 +49,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const [editingCatIndex, setEditingCatIndex] = useState<number | null>(null);
   const [editingCatName, setEditingCatName] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pendingDeleteMember, setPendingDeleteMember] =
+    useState<MemberSlot | null>(null);
+
   const [statusNotice, setStatusNotice] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -166,7 +171,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     setEditingMemberId(null);
   };
 
-  const handleDeleteMember = (id: string) => {
+  const requestDeleteMember = (member: MemberSlot) => {
     if (trip.members.length <= 1) {
       setStatusNotice({
         type: 'error',
@@ -174,18 +179,43 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       });
       return;
     }
-    onUpdateTrip((prev) => ({
-      ...prev,
-      members: prev.members.filter((m) => m.id !== id),
-      poolDeposits: prev.poolDeposits.filter((d) => d.memberId !== id),
-      expenses: prev.expenses.map((exp) => ({
-        ...exp,
-        paidBy: exp.paidBy === id ? 'Common Pool' : exp.paidBy,
-      })),
-      settledTransfers: prev.settledTransfers.filter(
-        (s) => s.fromId !== id && s.toId !== id,
-      ),
-    }));
+    setPendingDeleteMember(member);
+  };
+
+  const confirmDeleteMember = () => {
+    if (!pendingDeleteMember) return;
+    const id = pendingDeleteMember.id;
+    const deletedName = pendingDeleteMember.name;
+    setPendingDeleteMember(null);
+
+    if (trip.members.length <= 1) return;
+
+    onUpdateTrip((prev) => {
+      const remainingMembers = prev.members.filter((m) => m.id !== id);
+
+      return {
+        ...prev,
+        members: remainingMembers,
+        poolDeposits: prev.poolDeposits.filter((d) => d.memberId !== id),
+        expenses: prev.expenses.map((exp) => {
+          const nextPartial = { ...exp.partialHeads };
+          delete nextPartial[id];
+          return {
+            ...exp,
+            paidBy: exp.paidBy === id ? 'Common Pool' : exp.paidBy,
+            partialHeads: nextPartial,
+          };
+        }),
+        settledTransfers: prev.settledTransfers.filter(
+          (s) => s.fromId !== id && s.toId !== id,
+        ),
+      };
+    });
+
+    setStatusNotice({
+      type: 'success',
+      text: `Deleted "${deletedName}" and recalculated all balances.`,
+    });
   };
 
   const handleAddCategory = () => {
@@ -633,7 +663,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeleteMember(m.id)}
+                      onClick={() => requestDeleteMember(m)}
                       aria-label={`Remove ${m.name}`}
                       className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                     >
@@ -748,6 +778,71 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           </ul>
         </section>
       </div>
+
+      {/* Warning Confirmation Sheet for Deleting a Member */}
+      <BottomSheet
+        open={Boolean(pendingDeleteMember)}
+        onClose={() => setPendingDeleteMember(null)}
+        title="Warning: Delete Member?"
+        subtitle={
+          pendingDeleteMember
+            ? `${pendingDeleteMember.name} · ${pendingDeleteMember.defaultHeadcount} heads`
+            : ''
+        }
+        footer={
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPendingDeleteMember(null)}
+              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmDeleteMember}
+              className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold"
+            >
+              Yes, Delete Member
+            </button>
+          </div>
+        }
+      >
+        {pendingDeleteMember && (() => {
+          const id = pendingDeleteMember.id;
+          const poolCount = trip.poolDeposits.filter((d) => d.memberId === id).length;
+          const paidCount = trip.expenses.filter((e) => e.paidBy === id).length;
+          const settledCount = trip.settledTransfers.filter(
+            (s) => s.fromId === id || s.toId === id,
+          ).length;
+          return (
+            <div className="space-y-3">
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-rose-900 leading-relaxed">
+                  <p className="font-semibold text-sm text-rose-950">
+                    Are you sure you want to remove {pendingDeleteMember.name}?
+                  </p>
+                  <p>
+                    This action cannot be undone and will automatically recalculate every remaining member&apos;s balance:
+                  </p>
+                  <ul className="list-disc list-inside space-y-1 pt-1">
+                    <li>
+                      Removes <strong>{poolCount}</strong> pool deposit(s) recorded under {pendingDeleteMember.name}.
+                    </li>
+                    <li>
+                      Reassigns <strong>{paidCount}</strong> direct expense(s) paid by them to <strong>Common Pool</strong>.
+                    </li>
+                    <li>
+                      Removes <strong>{settledCount}</strong> settlement transfer(s) involving them and drops their headcount from all bills.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </BottomSheet>
     </div>
   );
 };

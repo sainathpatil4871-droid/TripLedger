@@ -81,6 +81,8 @@
     --color-rose-600: oklch(58.6% .253 17.585);
     --color-rose-700: oklch(51.4% .222 16.935);
     --color-rose-800: oklch(45.5% .188 13.697);
+    --color-rose-900: oklch(41% .159 10.272);
+    --color-rose-950: oklch(27.1% .105 12.094);
     --color-slate-50: oklch(98.4% .003 247.858);
     --color-slate-100: oklch(96.8% .007 247.896);
     --color-slate-200: oklch(92.9% .013 255.508);
@@ -811,8 +813,8 @@
     list-style-position: inside;
   }
 
-  .list-decimal {
-    list-style-type: decimal;
+  .list-disc {
+    list-style-type: disc;
   }
 
   .grid-cols-1 {
@@ -1376,6 +1378,10 @@
     padding-top: calc(var(--spacing) * .5);
   }
 
+  .pt-1 {
+    padding-top: var(--spacing);
+  }
+
   .pt-2 {
     padding-top: calc(var(--spacing) * 2);
   }
@@ -1534,12 +1540,24 @@
     color: var(--color-emerald-900);
   }
 
+  .text-rose-600 {
+    color: var(--color-rose-600);
+  }
+
   .text-rose-700 {
     color: var(--color-rose-700);
   }
 
   .text-rose-800 {
     color: var(--color-rose-800);
+  }
+
+  .text-rose-900 {
+    color: var(--color-rose-900);
+  }
+
+  .text-rose-950 {
+    color: var(--color-rose-950);
   }
 
   .text-slate-300 {

@@ -27,7 +27,6 @@ import { computeTripAnalytics, formatAmount } from '../utils/calculations';
 import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { createId } from '../utils/storage';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface OnboardingSetupProps {
   savedTrips: TripState[];
@@ -231,7 +230,6 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
           )}
 
           <div className="flex items-center gap-2 shrink-0">
-            {view === 'welcome' && <PWAInstallButton />}
             {view !== 'welcome' && (
               <span className="text-xs font-semibold text-slate-500 tabular-nums px-2">
                 {view === 'basics' ? 'Step 1 of 2' : 'Step 2 of 2'}
@@ -614,7 +612,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   Add Lead &amp; People Under Lead
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Add each family lead and how many people are joining under them
+                  Add each family lead and how many people are joining under them.
                 </p>
               </div>
               <span className="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg tabular-nums shrink-0">

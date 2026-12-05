@@ -78,31 +78,29 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Mode Switch: Live Dashboard vs Combined Report of All */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit">
-          <button
-            type="button"
-            onClick={() => setViewMode('dashboard')}
-            className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-              viewMode === 'dashboard'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Live Dashboard
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('combined')}
-            className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-              viewMode === 'combined'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Combined Report of All
-          </button>
-        </div>
+      <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit">
+        <button
+          type="button"
+          onClick={() => setViewMode('dashboard')}
+          className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            viewMode === 'dashboard'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Live Dashboard
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('combined')}
+          className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            viewMode === 'combined'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Combined Report of All
+        </button>
       </div>
 
       {viewMode === 'combined' ? (

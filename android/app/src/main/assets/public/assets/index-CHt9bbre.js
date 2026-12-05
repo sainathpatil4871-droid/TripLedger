@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Db_jqfLW.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CzCJ0MMk.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12618,6 +12618,26 @@ var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
 		key: "e791ji"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var TriangleAlert = createLucideIcon("triangle-alert", [
+	["path", {
+		d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+		key: "wmoenq"
+	}],
+	["path", {
+		d: "M12 9v4",
+		key: "juzpu7"
+	}],
+	["path", {
+		d: "M12 17h.01",
+		key: "p32p05"
 	}]
 ]);
 /**
@@ -39514,10 +39534,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CEsmMJ4c.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-DnUTyvBw.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BhOcbESH.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BT-QaUXv.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -59498,7 +59518,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CPVLAxIA.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-Cv-IVF4w.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60665,7 +60685,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BJpdCbB8.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BJyn1As2.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -67125,22 +67145,19 @@ var CreatorOverviewTab = ({ trip, analytics, onAddSettledTransfer, onRemoveSettl
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex items-center justify-between gap-3 flex-wrap",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setViewMode("dashboard"),
-						className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "dashboard" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
-						children: "Live Dashboard"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setViewMode("combined"),
-						className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "combined" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
-						children: "Combined Report of All"
-					})]
-				})
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setViewMode("dashboard"),
+					className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "dashboard" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+					children: "Live Dashboard"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setViewMode("combined"),
+					className: `flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${viewMode === "combined" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+					children: "Combined Report of All"
+				})]
 			}),
 			viewMode === "combined" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CombinedReportView, {
 				trip,
@@ -68788,80 +68805,6 @@ function createKonkanSampleTrip() {
 		updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 	};
 }
-// src/components/PWAInstallButton.tsx
-var PWAInstallButton = () => {
-	const [deferredPrompt, setDeferredPrompt] = (0, import_react.useState)(null);
-	const [isInstalled, setIsInstalled] = (0, import_react.useState)(false);
-	const [isIOS, setIsIOS] = (0, import_react.useState)(false);
-	const [showIOSGuide, setShowIOSGuide] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		if (Capacitor.isNativePlatform()) {
-			setIsInstalled(true);
-			return;
-		}
-		const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-		setIsInstalled(standalone);
-		const ua = window.navigator.userAgent.toLowerCase();
-		setIsIOS(/iphone|ipad|ipod/.test(ua));
-		const handleBeforeInstallPrompt = (e) => {
-			e.preventDefault();
-			setDeferredPrompt(e);
-		};
-		const handleInstalled = () => {
-			setIsInstalled(true);
-			setDeferredPrompt(null);
-		};
-		window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-		window.addEventListener("appinstalled", handleInstalled);
-		return () => {
-			window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-			window.removeEventListener("appinstalled", handleInstalled);
-		};
-	}, []);
-	if (isInstalled) return null;
-	if (deferredPrompt) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		onClick: async () => {
-			await deferredPrompt.prompt();
-			const { outcome } = await deferredPrompt.userChoice;
-			if (outcome === "accepted") {
-				setIsInstalled(true);
-				setDeferredPrompt(null);
-			}
-		},
-		className: "min-h-[44px] px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200/80 text-teal-800 text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Install App" })]
-	});
-	if (isIOS) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		onClick: () => setShowIOSGuide(true),
-		className: "min-h-[44px] px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200/80 text-teal-800 text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Install" })]
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
-		open: showIOSGuide,
-		onClose: () => setShowIOSGuide(false),
-		title: "Install TripLedger on iPhone / iPad",
-		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-			type: "button",
-			onClick: () => setShowIOSGuide(false),
-			className: "w-full min-h-[44px] rounded-xl bg-teal-700 text-white text-sm font-semibold",
-			children: "Got It"
-		}),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-			className: "space-y-2.5 text-sm text-slate-700 list-decimal list-inside",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-				"Tap the ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Share" }),
-				" button in Safari's toolbar."
-			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-				"Scroll down and tap ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Add to Home Screen" }),
-				"."
-			] })]
-		})
-	})] });
-	return null;
-};
 // src/components/OnboardingSetup.tsx
 var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip, onImportTrip, onOpenHelp }) => {
 	const [view, setView] = (0, import_react.useState)("welcome");
@@ -69007,19 +68950,15 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: view === "members" ? "Trip Details" : "Welcome" })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-2 shrink-0",
-						children: [
-							view === "welcome" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}),
-							view !== "welcome" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-semibold text-slate-500 tabular-nums px-2",
-								children: view === "basics" ? "Step 1 of 2" : "Step 2 of 2"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onOpenHelp,
-								className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-1.5 transition-colors whitespace-nowrap",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help" })]
-							})
-						]
+						children: [view !== "welcome" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-semibold text-slate-500 tabular-nums px-2",
+							children: view === "basics" ? "Step 1 of 2" : "Step 2 of 2"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenHelp,
+							className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-1.5 transition-colors whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 text-teal-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help" })]
+						})]
 					})]
 				})
 			}),
@@ -69372,7 +69311,7 @@ var OnboardingSetup = ({ savedTrips, onOpenTrip, onDeleteSavedTrip, onCreateTrip
 									children: "Add Lead & People Under Lead"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "text-xs text-slate-500 mt-0.5",
-									children: "Add each family lead and how many people are joining under them"
+									children: "Add each family lead and how many people are joining under them."
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg tabular-nums shrink-0",
 									children: [
@@ -69870,6 +69809,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 	const [editingCatIndex, setEditingCatIndex] = (0, import_react.useState)(null);
 	const [editingCatName, setEditingCatName] = (0, import_react.useState)("");
 	const [confirmReset, setConfirmReset] = (0, import_react.useState)(false);
+	const [pendingDeleteMember, setPendingDeleteMember] = (0, import_react.useState)(null);
 	const [statusNotice, setStatusNotice] = (0, import_react.useState)(null);
 	const [busyExcel, setBusyExcel] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
@@ -69965,7 +69905,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 		}));
 		setEditingMemberId(null);
 	};
-	const handleDeleteMember = (id) => {
+	const requestDeleteMember = (member) => {
 		if (trip.members.length <= 1) {
 			setStatusNotice({
 				type: "error",
@@ -69973,16 +69913,36 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 			});
 			return;
 		}
-		onUpdateTrip((prev) => ({
-			...prev,
-			members: prev.members.filter((m) => m.id !== id),
-			poolDeposits: prev.poolDeposits.filter((d) => d.memberId !== id),
-			expenses: prev.expenses.map((exp) => ({
-				...exp,
-				paidBy: exp.paidBy === id ? "Common Pool" : exp.paidBy
-			})),
-			settledTransfers: prev.settledTransfers.filter((s) => s.fromId !== id && s.toId !== id)
-		}));
+		setPendingDeleteMember(member);
+	};
+	const confirmDeleteMember = () => {
+		if (!pendingDeleteMember) return;
+		const id = pendingDeleteMember.id;
+		const deletedName = pendingDeleteMember.name;
+		setPendingDeleteMember(null);
+		if (trip.members.length <= 1) return;
+		onUpdateTrip((prev) => {
+			const remainingMembers = prev.members.filter((m) => m.id !== id);
+			return {
+				...prev,
+				members: remainingMembers,
+				poolDeposits: prev.poolDeposits.filter((d) => d.memberId !== id),
+				expenses: prev.expenses.map((exp) => {
+					const nextPartial = { ...exp.partialHeads };
+					delete nextPartial[id];
+					return {
+						...exp,
+						paidBy: exp.paidBy === id ? "Common Pool" : exp.paidBy,
+						partialHeads: nextPartial
+					};
+				}),
+				settledTransfers: prev.settledTransfers.filter((s) => s.fromId !== id && s.toId !== id)
+			};
+		});
+		setStatusNotice({
+			type: "success",
+			text: `Deleted "${deletedName}" and recalculated all balances.`
+		});
 	};
 	const handleAddCategory = () => {
 		const clean = newCategory.trim();
@@ -70374,7 +70334,7 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
-												onClick: () => handleDeleteMember(m.id),
+												onClick: () => requestDeleteMember(m),
 												"aria-label": `Remove ${m.name}`,
 												className: "min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
@@ -70481,6 +70441,76 @@ var SettingsSyncTab = ({ trip, onUpdateTrip, onReplaceTrip, onBackToAllTrips, on
 						})
 					]
 				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
+				open: Boolean(pendingDeleteMember),
+				onClose: () => setPendingDeleteMember(null),
+				title: "Warning: Delete Member?",
+				subtitle: pendingDeleteMember ? `${pendingDeleteMember.name} · ${pendingDeleteMember.defaultHeadcount} heads` : "",
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setPendingDeleteMember(null),
+						className: "flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold",
+						children: "Cancel"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: confirmDeleteMember,
+						className: "flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold",
+						children: "Yes, Delete Member"
+					})]
+				}),
+				children: pendingDeleteMember && (() => {
+					const id = pendingDeleteMember.id;
+					const poolCount = trip.poolDeposits.filter((d) => d.memberId === id).length;
+					const paidCount = trip.expenses.filter((e) => e.paidBy === id).length;
+					const settledCount = trip.settledTransfers.filter((s) => s.fromId === id || s.toId === id).length;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "space-y-3",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-5 h-5 text-rose-600 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 text-xs text-rose-900 leading-relaxed",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "font-semibold text-sm text-rose-950",
+										children: [
+											"Are you sure you want to remove ",
+											pendingDeleteMember.name,
+											"?"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This action cannot be undone and will automatically recalculate every remaining member's balance:" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+										className: "list-disc list-inside space-y-1 pt-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+												"Removes ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: poolCount }),
+												" pool deposit(s) recorded under ",
+												pendingDeleteMember.name,
+												"."
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+												"Reassigns ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: paidCount }),
+												" direct expense(s) paid by them to ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Common Pool" }),
+												"."
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+												"Removes ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: settledCount }),
+												" settlement transfer(s) involving them and drops their headcount from all bills."
+											] })
+										]
+									})
+								]
+							})]
+						})
+					});
+				})()
 			})
 		]
 	});
@@ -70529,6 +70559,13 @@ function App() {
 	const [openAddExpenseRequest, setOpenAddExpenseRequest] = (0, import_react.useState)(false);
 	const [exportNotice, setExportNotice] = (0, import_react.useState)(null);
 	const [helpOpen, setHelpOpen] = (0, import_react.useState)(false);
+	const commitVault = (updater) => {
+		setVault((prev) => {
+			const next = updater(prev);
+			saveTripsVaultSync(next);
+			return next;
+		});
+	};
 	(0, import_react.useEffect)(() => {
 		let active = true;
 		loadTripsVault().then((loaded) => {
@@ -70546,13 +70583,6 @@ function App() {
 		if (!hydrated) return;
 		saveTripsVault(vault);
 	}, [hydrated, vault]);
-	const commitVault = (updater) => {
-		setVault((prev) => {
-			const next = updater(prev);
-			saveTripsVaultSync(next);
-			return next;
-		});
-	};
 	const trip = (0, import_react.useMemo)(() => {
 		if (!vault.activeTripId) return null;
 		return vault.trips.find((t) => t.id === vault.activeTripId) ?? null;
