@@ -55,15 +55,6 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [formError, setFormError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const missingGeneralCategories = useMemo(
-    () =>
-      DEFAULT_CATEGORIES.filter(
-        (dc) =>
-          !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase()),
-      ),
-    [trip.categories],
-  );
-
   const openNewExpense = React.useCallback(() => {
     setEditingId(null);
     setDate(todayISO());
@@ -512,31 +503,11 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
                 >
-                  {missingGeneralCategories.length > 0 &&
-                  trip.categories.length < MAX_SLOTS ? (
-                    <>
-                      <optgroup label="Trip Categories">
-                        {trip.categories.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="General Categories">
-                        {missingGeneralCategories.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  ) : (
-                    trip.categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))
-                  )}
+                  {trip.categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
                 </select>
               )}
             </div>

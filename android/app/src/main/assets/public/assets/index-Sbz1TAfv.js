@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-D3zPlnxM.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Q7WspLxY.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -13077,11 +13077,45 @@ function openDB() {
 		req.onerror = () => reject(req.error);
 	});
 }
+var LEGACY_CATEGORY_MAP = {
+	"breakfast & snacks": "Snacks & Drinks",
+	lunch: "Food & Dining",
+	dinner: "Food & Dining",
+	"lunch & dinner": "Food & Dining",
+	"accommodation / room": "Accommodation / Stay",
+	fish: "Shopping & Groceries",
+	"making charges": "Food & Dining",
+	misc: "Miscellaneous"
+};
+function migrateTripCategories(trip) {
+	const cats = Array.isArray(trip.categories) ? trip.categories : [];
+	const exps = Array.isArray(trip.expenses) ? trip.expenses : [];
+	if (!(cats.some((c) => c.trim().toLowerCase() in LEGACY_CATEGORY_MAP) || exps.some((e) => (e.category || "").trim().toLowerCase() in LEGACY_CATEGORY_MAP))) return trip;
+	const mappedExpenses = exps.map((exp) => {
+		const mapped = LEGACY_CATEGORY_MAP[(exp.category || "").trim().toLowerCase()];
+		return mapped ? {
+			...exp,
+			category: mapped
+		} : exp;
+	});
+	const customCats = cats.filter((c) => {
+		const lower = c.trim().toLowerCase();
+		if (!lower) return false;
+		if (lower in LEGACY_CATEGORY_MAP) return false;
+		return !DEFAULT_CATEGORIES.some((dc) => dc.toLowerCase() === lower);
+	});
+	const mergedCategories = [...DEFAULT_CATEGORIES, ...customCats].slice(0, 20);
+	return {
+		...trip,
+		categories: mergedCategories,
+		expenses: mappedExpenses
+	};
+}
 function normalizeVault(raw) {
 	if (!raw || typeof raw !== "object") return null;
 	const obj = raw;
 	if (!Array.isArray(obj.trips)) return null;
-	const validTrips = obj.trips.filter((t) => Boolean(t && typeof t === "object" && typeof t.id === "string" && typeof t.tripName === "string"));
+	const validTrips = obj.trips.filter((t) => Boolean(t && typeof t === "object" && typeof t.id === "string" && typeof t.tripName === "string")).map(migrateTripCategories);
 	return {
 		trips: validTrips,
 		activeTripId: typeof obj.activeTripId === "string" && validTrips.some((t) => t.id === obj.activeTripId) ? obj.activeTripId : null
@@ -13114,7 +13148,7 @@ async function loadTripsVault() {
 		});
 		if (legacy && legacy.id) {
 			const migrated = {
-				trips: [legacy],
+				trips: [migrateTripCategories(legacy)],
 				activeTripId: legacy.id
 			};
 			await saveTripsVault(migrated);
@@ -13127,7 +13161,7 @@ async function loadTripsVault() {
 			const legacyTrip = JSON.parse(legacyRaw);
 			if (legacyTrip && legacyTrip.id) {
 				const migrated = {
-					trips: [legacyTrip],
+					trips: [migrateTripCategories(legacyTrip)],
 					activeTripId: legacyTrip.id
 				};
 				await saveTripsVault(migrated);
@@ -39549,10 +39583,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CNaB874G.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-D12THthX.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BOezTY2T.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-Bov0mt9N.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -59533,7 +59567,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CFvCSQb5.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DdyjkE48.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60700,7 +60734,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BVLY0Uts.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CWNnQdxh.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -67631,7 +67665,6 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 	const [partialHeads, setPartialHeads] = (0, import_react.useState)({});
 	const [formError, setFormError] = (0, import_react.useState)("");
 	const [confirmDelete, setConfirmDelete] = (0, import_react.useState)(false);
-	const missingGeneralCategories = (0, import_react.useMemo)(() => DEFAULT_CATEGORIES.filter((dc) => !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase())), [trip.categories]);
 	const openNewExpense = import_react.useCallback(() => {
 		setEditingId(null);
 		setDate(todayISO());
@@ -68005,19 +68038,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 								value: category,
 								onChange: (e) => setCategory(e.target.value),
 								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900",
-								children: missingGeneralCategories.length > 0 && trip.categories.length < 20 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
-									label: "Trip Categories",
-									children: trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: cat,
-										children: cat
-									}, cat))
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
-									label: "General Categories",
-									children: missingGeneralCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: cat,
-										children: cat
-									}, cat))
-								})] }) : trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								children: trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value: cat,
 									children: cat
 								}, cat))
@@ -68257,6 +68278,7 @@ var HelpModal = ({ open, onClose }) => {
 var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSettledTransfer }) => {
 	const [subTab, setSubTab] = (0, import_react.useState)("participated");
 	const [settlingTransfer, setSettlingTransfer] = (0, import_react.useState)(null);
+	const [settleAmount, setSettleAmount] = (0, import_react.useState)("");
 	const [settleMode, setSettleMode] = (0, import_react.useState)(PAYMENT_MODES[0]);
 	const [settleDate, setSettleDate] = (0, import_react.useState)(todayISO());
 	const [settleRemarks, setSettleRemarks] = (0, import_react.useState)("");
@@ -68288,6 +68310,7 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 	});
 	const openSettle = (t) => {
 		setSettlingTransfer(t);
+		setSettleAmount(String(round2(t.amount)));
 		setSettleMode(PAYMENT_MODES[0]);
 		setSettleDate(todayISO());
 		setSettleRemarks("");
@@ -68295,11 +68318,13 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 	const confirmSettle = (e) => {
 		e.preventDefault();
 		if (!settlingTransfer) return;
+		const parsedAmt = round2(Number(settleAmount));
+		if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) return;
 		onAddSettledTransfer({
 			id: createId("set"),
 			fromId: settlingTransfer.fromId,
 			toId: settlingTransfer.toId,
-			amount: round2(settlingTransfer.amount),
+			amount: parsedAmt,
 			paymentMode: settleMode,
 			datePaid: settleDate || todayISO(),
 			remarks: settleRemarks.trim()
@@ -68652,13 +68677,13 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
 				open: Boolean(settlingTransfer),
 				onClose: () => setSettlingTransfer(null),
-				title: "Confirm Transfer Settlement",
-				subtitle: settlingTransfer ? `${settlingTransfer.fromName} → ${settlingTransfer.toName} (${formatAmount(settlingTransfer.amount, trip.currency)})` : "",
+				title: "Record Settlement Payment",
+				subtitle: settlingTransfer ? `${settlingTransfer.fromName} → ${settlingTransfer.toName}` : "",
 				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "submit",
 					form: "myview-settle-form",
 					className: "w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors",
-					children: "Confirm Paid / Settled"
+					children: "Mark Paid / Settled"
 				}),
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 					id: "myview-settle-form",
@@ -68666,6 +68691,26 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 					autoComplete: "off",
 					className: "space-y-4",
 					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							htmlFor: "myview-settle-amt",
+							className: "block text-xs font-semibold text-slate-700 mb-1.5",
+							children: [
+								"Amount Paid (",
+								trip.currency,
+								")"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							id: "myview-settle-amt",
+							type: "number",
+							inputMode: "decimal",
+							autoComplete: "off",
+							step: "0.01",
+							min: "0.01",
+							required: true,
+							value: settleAmount,
+							onChange: (e) => setSettleAmount(e.target.value),
+							className: "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
+						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-xs font-semibold text-slate-700 mb-1.5",
 							children: "Payment Mode"

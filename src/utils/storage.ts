@@ -1,4 +1,4 @@
-import { TripState } from '../types/trip';
+import { DEFAULT_CATEGORIES, MAX_SLOTS, TripState } from '../types/trip';
 
 const DB_NAME = 'TripLedgerOfflineDB';
 const DB_VERSION = 1;
@@ -52,14 +52,64 @@ function openDB(): Promise<IDBDatabase> {
   });
 }
 
+const LEGACY_CATEGORY_MAP: Record<string, string> = {
+  'breakfast & snacks': 'Snacks & Drinks',
+  lunch: 'Food & Dining',
+  dinner: 'Food & Dining',
+  'lunch & dinner': 'Food & Dining',
+  'accommodation / room': 'Accommodation / Stay',
+  fish: 'Shopping & Groceries',
+  'making charges': 'Food & Dining',
+  misc: 'Miscellaneous',
+};
+
+function migrateTripCategories(trip: TripState): TripState {
+  const cats = Array.isArray(trip.categories) ? trip.categories : [];
+  const exps = Array.isArray(trip.expenses) ? trip.expenses : [];
+
+  const hasLegacyCat =
+    cats.some((c) => c.trim().toLowerCase() in LEGACY_CATEGORY_MAP) ||
+    exps.some((e) => (e.category || '').trim().toLowerCase() in LEGACY_CATEGORY_MAP);
+
+  if (!hasLegacyCat) {
+    return trip;
+  }
+
+  const mappedExpenses = exps.map((exp) => {
+    const key = (exp.category || '').trim().toLowerCase();
+    const mapped = LEGACY_CATEGORY_MAP[key];
+    return mapped ? { ...exp, category: mapped } : exp;
+  });
+
+  const customCats = cats.filter((c) => {
+    const lower = c.trim().toLowerCase();
+    if (!lower) return false;
+    if (lower in LEGACY_CATEGORY_MAP) return false;
+    return !DEFAULT_CATEGORIES.some((dc) => dc.toLowerCase() === lower);
+  });
+
+  const mergedCategories = [...DEFAULT_CATEGORIES, ...customCats].slice(
+    0,
+    MAX_SLOTS,
+  );
+
+  return {
+    ...trip,
+    categories: mergedCategories,
+    expenses: mappedExpenses,
+  };
+}
+
 function normalizeVault(raw: unknown): StoredTripsVault | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Partial<StoredTripsVault>;
   if (!Array.isArray(obj.trips)) return null;
-  const validTrips = obj.trips.filter(
-    (t): t is TripState =>
-      Boolean(t && typeof t === 'object' && typeof t.id === 'string' && typeof t.tripName === 'string'),
-  );
+  const validTrips = obj.trips
+    .filter(
+      (t): t is TripState =>
+        Boolean(t && typeof t === 'object' && typeof t.id === 'string' && typeof t.tripName === 'string'),
+    )
+    .map(migrateTripCategories);
   const activeTripId =
     typeof obj.activeTripId === 'string' &&
     validTrips.some((t) => t.id === obj.activeTripId)
@@ -110,7 +160,7 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
     });
     if (legacy && legacy.id) {
       const migrated: StoredTripsVault = {
-        trips: [legacy],
+        trips: [migrateTripCategories(legacy)],
         activeTripId: legacy.id,
       };
       await saveTripsVault(migrated);
@@ -126,7 +176,7 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
       const legacyTrip = JSON.parse(legacyRaw) as TripState;
       if (legacyTrip && legacyTrip.id) {
         const migrated: StoredTripsVault = {
-          trips: [legacyTrip],
+          trips: [migrateTripCategories(legacyTrip)],
           activeTripId: legacyTrip.id,
         };
         await saveTripsVault(migrated);

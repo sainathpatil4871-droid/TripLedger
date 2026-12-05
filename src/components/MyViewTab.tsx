@@ -38,6 +38,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
   const [settlingTransfer, setSettlingTransfer] = useState<PlannedTransfer | null>(
     null,
   );
+  const [settleAmount, setSettleAmount] = useState('');
   const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
   const [settleDate, setSettleDate] = useState(todayISO());
   const [settleRemarks, setSettleRemarks] = useState('');
@@ -95,6 +96,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
 
   const openSettle = (t: PlannedTransfer) => {
     setSettlingTransfer(t);
+    setSettleAmount(String(round2(t.amount)));
     setSettleMode(PAYMENT_MODES[0]);
     setSettleDate(todayISO());
     setSettleRemarks('');
@@ -103,11 +105,14 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
   const confirmSettle = (e: React.FormEvent) => {
     e.preventDefault();
     if (!settlingTransfer) return;
+    const parsedAmt = round2(Number(settleAmount));
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) return;
+
     onAddSettledTransfer({
       id: createId('set'),
       fromId: settlingTransfer.fromId,
       toId: settlingTransfer.toId,
-      amount: round2(settlingTransfer.amount),
+      amount: parsedAmt,
       paymentMode: settleMode,
       datePaid: settleDate || todayISO(),
       remarks: settleRemarks.trim(),
@@ -475,10 +480,10 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
       <BottomSheet
         open={Boolean(settlingTransfer)}
         onClose={() => setSettlingTransfer(null)}
-        title="Confirm Transfer Settlement"
+        title="Record Settlement Payment"
         subtitle={
           settlingTransfer
-            ? `${settlingTransfer.fromName} → ${settlingTransfer.toName} (${formatAmount(settlingTransfer.amount, trip.currency)})`
+            ? `${settlingTransfer.fromName} → ${settlingTransfer.toName}`
             : ''
         }
         footer={
@@ -487,7 +492,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
             form="myview-settle-form"
             className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
           >
-            Confirm Paid / Settled
+            Mark Paid / Settled
           </button>
         }
       >
@@ -497,6 +502,27 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
           autoComplete="off"
           className="space-y-4"
         >
+          <div>
+            <label
+              htmlFor="myview-settle-amt"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Amount Paid ({trip.currency})
+            </label>
+            <input
+              id="myview-settle-amt"
+              type="number"
+              inputMode="decimal"
+              autoComplete="off"
+              step="0.01"
+              min="0.01"
+              required
+              value={settleAmount}
+              onChange={(e) => setSettleAmount(e.target.value)}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
+            />
+          </div>
+
           <div>
             <span className="block text-xs font-semibold text-slate-700 mb-1.5">
               Payment Mode
