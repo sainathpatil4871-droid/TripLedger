@@ -20,7 +20,7 @@ export function applyTheme(mode: ThemeMode): void {
     document.documentElement.classList.toggle('dark', isDark);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', isDark ? '#020617' : '#F5F7F8');
+      meta.setAttribute('content', isDark ? '#0B0F17' : '#F5F7F8');
     }
   }
   try {

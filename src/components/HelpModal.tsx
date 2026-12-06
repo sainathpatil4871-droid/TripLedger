@@ -71,7 +71,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
         </button>
       }
     >
-      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
         {HELP_SECTIONS.map((sec) => {
           const Icon = sec.icon;
           return (
@@ -79,11 +79,11 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
               key={sec.num}
               className="py-3.5 first:pt-1 flex items-start gap-3.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-teal-500/10 border border-transparent dark:border-teal-400/15 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0 mt-0.5">
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                   <span className="font-mono text-xs text-teal-700 dark:text-teal-400 mr-1.5">
                     {sec.num}.
                   </span>
@@ -98,11 +98,11 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
         })}
 
         <div className="py-3.5 last:pb-1 flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
             <SlidersHorizontal className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Need to start fresh or change headcounts?
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">

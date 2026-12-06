@@ -46,7 +46,6 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
   const [settleDate, setSettleDate] = useState(todayISO());
   const [settleRemarks, setSettleRemarks] = useState('');
-  const [settleError, setSettleError] = useState('');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -60,24 +59,13 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
     setSettleMode(PAYMENT_MODES[0]);
     setSettleDate(todayISO());
     setSettleRemarks('');
-    setSettleError('');
   };
 
   const handleConfirmSettle = (e: React.FormEvent) => {
     e.preventDefault();
     if (!settlingTransfer) return;
-    const maxAmount = round2(settlingTransfer.amount);
     const parsedAmt = round2(Number(settleAmount));
-    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
-      setSettleError('Enter a valid settlement amount greater than 0.');
-      return;
-    }
-    if (parsedAmt > maxAmount) {
-      setSettleError(
-        `Amount cannot exceed ${formatAmount(maxAmount, trip.currency)}.`,
-      );
-      return;
-    }
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) return;
 
     onAddSettledTransfer({
       id: createId('set'),
@@ -94,19 +82,18 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   const activeCategories = analytics.categorySummaries.filter(
     (c) => c.totalSpent > 0,
   );
-  const maxSettleAmount = settlingTransfer ? round2(settlingTransfer.amount) : 0;
 
   return (
     <div className="space-y-6">
       {/* Mode Switch: Live Dashboard vs Combined Report of All */}
-      <div className="flex items-center gap-1 p-1 bg-slate-200/75 dark:bg-slate-800/90 rounded-xl w-full sm:w-fit">
+      <div className="flex items-center gap-1 p-1 bg-slate-200/75 dark:bg-[#131A26] dark:border dark:border-white/[0.08] rounded-xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setViewMode('dashboard')}
           className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
             viewMode === 'dashboard'
-              ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+              ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
           }`}
         >
           Live Dashboard
@@ -116,8 +103,8 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
           onClick={() => setViewMode('combined')}
           className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
             viewMode === 'combined'
-              ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+              ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
           }`}
         >
           Combined Report of All
@@ -128,28 +115,28 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
         <CombinedReportView trip={trip} analytics={analytics} />
       ) : (
         <>
-          {/* 4-Column Financial Summary Strip (with dominant dark anchor on Total Spend) */}
+          {/* 4-Column Financial Summary Strip (with rich focal anchor on Total Spend) */}
           <section aria-label="Trip summary metrics">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-slate-900 dark:bg-slate-800/95 dark:border dark:border-slate-700/80 text-white rounded-2xl p-4 sm:p-5 min-w-0 flex flex-col justify-between">
-                <p className="text-xs font-medium text-slate-300 truncate">
+              <div className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 dark:shadow-[0_12px_30px_-14px_rgba(20,184,166,0.22)] text-white rounded-2xl p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+                <p className="text-xs font-medium text-slate-300 dark:text-teal-200/80 truncate">
                   Total Trip Expense
                 </p>
                 <p className="text-xl sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate">
                   {formatAmount(analytics.totalTripExpense, trip.currency)}
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-300 mt-2 tabular-nums truncate">
+                <p className="text-[11px] sm:text-xs text-slate-300 dark:text-slate-300/90 mt-2 tabular-nums truncate">
                   {trip.expenses.length}{' '}
                   {trip.expenses.length === 1 ? 'bill' : 'bills'} ·{' '}
                   {formatAmount(analytics.directOutOfPocket, trip.currency)} direct
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Avg Per-Person Cost
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-100 font-display tabular-nums mt-1.5 truncate">
+                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white font-display tabular-nums mt-1.5 truncate">
                   {formatAmount(analytics.avgPerPersonCost, trip.currency)}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums truncate">
@@ -158,7 +145,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Pool Cash Left
                 </p>
@@ -177,11 +164,11 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Unsettled Transfers
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-100 font-display tabular-nums mt-1.5 truncate">
+                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white font-display tabular-nums mt-1.5 truncate">
                   {formatAmount(analytics.remainingUnsettledTransfers, trip.currency)}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums truncate">
@@ -198,7 +185,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
             <section className="lg:col-span-7 space-y-3.5">
               <div className="flex items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-slate-100">
+                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                     All-Member Balances
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -211,12 +198,12 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               </div>
 
               {trip.expenses.length === 0 && trip.poolDeposits.length === 0 && (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-7 text-center space-y-3">
-                  <div className="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center mx-auto">
+                <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-7 text-center space-y-3">
+                  <div className="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-500/15 border border-transparent dark:border-teal-400/20 text-teal-700 dark:text-teal-300 flex items-center justify-center mx-auto">
                     <Wallet className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-display text-base font-bold text-slate-950 dark:text-slate-100">
+                    <p className="font-display text-base font-bold text-slate-950 dark:text-white">
                       Ready for your first expense or pool deposit
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
@@ -261,11 +248,11 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                       key={ms.member.id}
                       type="button"
                       onClick={() => onSelectMemberView(ms.member.id)}
-                      className="text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 hover:border-teal-600/60 dark:hover:border-teal-500/60 p-4 sm:p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-500"
+                      className="text-left bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] hover:border-teal-600/60 dark:hover:border-teal-400/40 dark:hover:bg-[#172030] p-4 sm:p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="font-display text-base font-bold text-slate-950 dark:text-slate-100 truncate">
+                          <h3 className="font-display text-base font-bold text-slate-950 dark:text-white truncate">
                             {ms.member.name}
                           </h3>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
@@ -281,7 +268,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                         </span>
                       </div>
 
-                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-xs">
+                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-white/[0.07] grid grid-cols-3 gap-2 text-xs">
                         <div>
                           <span className="block text-[11px] text-slate-400 dark:text-slate-500">
                             Total Paid
@@ -320,7 +307,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               <section className="space-y-3.5">
                 <div className="flex items-end justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-slate-950 dark:text-slate-100">
+                    <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                       Who-Pays-Whom Plan
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -332,7 +319,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                   </span>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
                   {analytics.pendingTransfers.length === 0 &&
                   analytics.settledTransferItems.length === 0 ? (
                     <div className="p-6 text-center">
@@ -351,21 +338,21 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                           key={t.key}
                           type="button"
                           onClick={() => openSettleSheet(t)}
-                          className="w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100/70 dark:active:bg-slate-800 transition-colors flex items-center justify-between gap-3"
+                          className="w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-white/[0.04] active:bg-slate-100/70 dark:active:bg-white/[0.07] transition-colors flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0 space-y-1">
-                            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-slate-100 flex-wrap">
+                            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-white flex-wrap">
                               <span className="truncate">{t.fromName}</span>
                               <ArrowRight className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
                               <span className="truncate">{t.toName}</span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 font-medium">
+                            <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 font-medium">
                               <Clock className="w-3.5 h-3.5 shrink-0" />
                               <span>Pending · Tap to record payment</span>
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="block text-base font-bold font-display tabular-nums text-slate-950 dark:text-slate-100">
+                            <span className="block text-base font-bold font-display tabular-nums text-slate-950 dark:text-white">
                               {formatAmount(t.amount, trip.currency)}
                             </span>
                           </div>
@@ -375,7 +362,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                       {analytics.settledTransferItems.map((t) => (
                         <div
                           key={t.key}
-                          className="p-4 bg-slate-50/70 dark:bg-slate-800/45 flex items-center justify-between gap-3"
+                          className="p-4 bg-slate-50/70 dark:bg-white/[0.02] flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200 flex-wrap">
@@ -403,7 +390,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                                 }
                                 aria-label="Undo settled transfer"
                                 title="Undo settled transfer"
-                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-colors"
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/15 transition-colors"
                               >
                                 <Undo2 className="w-4 h-4" />
                               </button>
@@ -419,10 +406,10 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               {/* Category Breakdown */}
               {activeCategories.length > 0 && (
                 <section className="space-y-3.5">
-                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-slate-100">
+                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                     Spending by Category
                   </h2>
-                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 space-y-3.5">
+                  <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-3.5">
                     {activeCategories
                       .slice()
                       .sort((a, b) => b.totalSpent - a.totalSpent)
@@ -432,14 +419,14 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                             <span className="font-semibold text-slate-800 dark:text-slate-200 truncate pr-2">
                               {cs.category}
                             </span>
-                            <span className="font-semibold text-slate-950 dark:text-slate-100 tabular-nums shrink-0">
+                            <span className="font-semibold text-slate-950 dark:text-white tabular-nums shrink-0">
                               {formatAmount(cs.totalSpent, trip.currency)} ·{' '}
                               {(cs.percentOfTotal * 100).toFixed(1)}%
                             </span>
                           </div>
-                          <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div className="h-2 rounded-full bg-slate-100 dark:bg-white/[0.07] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-teal-600 dark:bg-teal-500"
+                              className="h-full rounded-full bg-teal-600 dark:bg-teal-400"
                               style={{
                                 width: `${Math.min(100, Math.max(2, cs.percentOfTotal * 100))}%`,
                               }}
@@ -458,10 +445,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
       {/* Mark Transfer Paid Bottom Sheet */}
       <BottomSheet
         open={Boolean(settlingTransfer)}
-        onClose={() => {
-          setSettlingTransfer(null);
-          setSettleError('');
-        }}
+        onClose={() => setSettlingTransfer(null)}
         title="Record Settlement Payment"
         subtitle={
           settlingTransfer
@@ -486,19 +470,12 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
           className="space-y-4"
         >
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label
-                htmlFor="settle-amt"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Amount Paid ({trip.currency})
-              </label>
-              {settlingTransfer && (
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                  Max {formatAmount(maxSettleAmount, trip.currency)}
-                </span>
-              )}
-            </div>
+            <label
+              htmlFor="settle-amt"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Amount Paid ({trip.currency})
+            </label>
             <input
               id="settle-amt"
               type="number"
@@ -506,20 +483,11 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               autoComplete="off"
               step="0.01"
               min="0.01"
-              max={maxSettleAmount || undefined}
               required
               value={settleAmount}
-              onChange={(e) => {
-                setSettleAmount(e.target.value);
-                if (settleError) setSettleError('');
-              }}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base font-display font-semibold text-slate-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
+              onChange={(e) => setSettleAmount(e.target.value)}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-base font-display font-semibold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25 focus:border-teal-700 dark:focus:border-teal-400"
             />
-            {settleError && (
-              <p className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-400">
-                {settleError}
-              </p>
-            )}
           </div>
 
           <div>
@@ -534,8 +502,8 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                   onClick={() => setSettleMode(mode)}
                   className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors text-center ${
                     settleMode === mode
-                      ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-600'
-                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-500'
+                      : 'bg-slate-50 dark:bg-[#192231] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-[#1F2A3C]'
                   }`}
                 >
                   {mode}
@@ -557,7 +525,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               required
               value={settleDate}
               onChange={(e) => setSettleDate(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25 focus:border-teal-700 dark:focus:border-teal-400"
             />
           </div>
 
@@ -575,7 +543,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               value={settleRemarks}
               onChange={(e) => setSettleRemarks(e.target.value)}
               placeholder="e.g., GPay Ref 412988..."
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25 focus:border-teal-700 dark:focus:border-teal-400"
             />
           </div>
         </form>

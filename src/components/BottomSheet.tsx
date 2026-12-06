@@ -35,7 +35,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-slate-950/55 backdrop-blur-[3px] p-0 lg:p-4"
+      className="fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-slate-950/65 dark:bg-black/75 backdrop-blur-[4px] p-0 lg:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -43,16 +43,16 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full lg:max-w-xl bg-white dark:bg-slate-900 rounded-t-3xl lg:rounded-2xl shadow-2xl border border-slate-200/90 dark:border-slate-800 max-h-[92dvh] flex flex-col overflow-hidden animate-sheet-enter">
+      <div className="w-full lg:max-w-xl bg-white dark:bg-[#131A26] rounded-t-3xl lg:rounded-2xl shadow-2xl border border-slate-200/90 dark:border-white/[0.10] max-h-[92dvh] flex flex-col overflow-hidden animate-sheet-enter">
         {/* Mobile drag handle */}
         <div className="lg:hidden pt-3 pb-1 flex justify-center shrink-0">
-          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-white/20" />
         </div>
 
         {/* Sheet Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 dark:border-white/[0.08] shrink-0">
           <div className="min-w-0 pr-3">
-            <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-slate-50 truncate">
+            <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white truncate">
               {title}
             </h2>
             {subtitle && (
@@ -63,7 +63,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
           >
             <X className="w-5 h-5" />
           </button>
@@ -76,7 +76,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 
         {/* Optional Fixed Footer */}
         {footer && (
-          <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/60 pb-safe shrink-0">
+          <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#0E141E] pb-safe shrink-0">
             {footer}
           </div>
         )}

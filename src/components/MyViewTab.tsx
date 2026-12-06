@@ -42,7 +42,6 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
   const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
   const [settleDate, setSettleDate] = useState(todayISO());
   const [settleRemarks, setSettleRemarks] = useState('');
-  const [settleError, setSettleError] = useState('');
 
   const memberSummary = useMemo(() => {
     return (
@@ -89,7 +88,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
 
   if (!memberSummary) {
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200 dark:border-white/[0.08] p-6 text-center text-sm text-slate-500 dark:text-slate-400">
         No members configured yet. Add members in Settings.
       </div>
     );
@@ -101,24 +100,13 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
     setSettleMode(PAYMENT_MODES[0]);
     setSettleDate(todayISO());
     setSettleRemarks('');
-    setSettleError('');
   };
 
   const confirmSettle = (e: React.FormEvent) => {
     e.preventDefault();
     if (!settlingTransfer) return;
-    const maxAmount = round2(settlingTransfer.amount);
     const parsedAmt = round2(Number(settleAmount));
-    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
-      setSettleError('Enter a valid settlement amount greater than 0.');
-      return;
-    }
-    if (parsedAmt > maxAmount) {
-      setSettleError(
-        `Amount cannot exceed ${formatAmount(maxAmount, trip.currency)}.`,
-      );
-      return;
-    }
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) return;
 
     onAddSettledTransfer({
       id: createId('set'),
@@ -153,8 +141,6 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
         ? 'Due to Pay'
         : 'Settled';
 
-  const maxSettleAmount = settlingTransfer ? round2(settlingTransfer.amount) : 0;
-
   return (
     <div className="space-y-6">
       {/* Top Member Selector Bar */}
@@ -168,8 +154,8 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               onClick={() => onSelectMemberId(m.id)}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
                 active
-                  ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-600'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-500'
+                  : 'bg-white dark:bg-[#131A26] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#192231]'
               }`}
             >
               {m.name} ({m.defaultHeadcount})
@@ -181,11 +167,11 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
       {/* Personal Balance Card + Transfers Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-5">
-          {/* Dark-Slate Personal Balance Card */}
-          <section className="bg-slate-900 dark:bg-slate-800/95 dark:border dark:border-slate-700/80 text-white rounded-3xl p-6 space-y-5">
+          {/* Rich Obsidian/Teal Personal Balance Card */}
+          <section className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 dark:shadow-[0_12px_32px_-14px_rgba(20,184,166,0.22)] text-white rounded-3xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-300 tabular-nums">
+                <p className="text-xs font-medium text-slate-300 dark:text-teal-200/80 tabular-nums">
                   Family Ledger · {memberSummary.member.defaultHeadcount}{' '}
                   {memberSummary.member.defaultHeadcount === 1 ? 'head' : 'heads'}
                 </p>
@@ -260,10 +246,10 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
 
           {/* Personal Settlement Transfers */}
           <section className="space-y-3">
-            <h3 className="font-display text-base font-bold text-slate-950 dark:text-slate-100">
+            <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
               My Settlement Transfers
             </h3>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+            <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
               {myTransfers.length === 0 ? (
                 <div className="p-6 text-center">
                   <CheckCircle2 className="w-6 h-6 text-teal-600 dark:text-teal-400 mx-auto mb-1.5" />
@@ -281,7 +267,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-slate-100 flex-wrap">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-white flex-wrap">
                           <span>{isPayer ? 'Pay to' : 'Receive from'}</span>
                           <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                           <span className="truncate">
@@ -289,7 +275,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                           </span>
                         </div>
                         {isPending ? (
-                          <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400 font-medium">
+                          <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300 font-medium">
                             <Clock className="w-3.5 h-3.5" />
                             <span>Pending</span>
                           </div>
@@ -333,14 +319,14 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
         {/* Itemized Bills Column */}
         <div className="lg:col-span-7 space-y-3.5">
           {/* Segmented Control */}
-          <div className="flex items-center gap-1 p-1 bg-slate-200/75 dark:bg-slate-800/90 rounded-xl w-full sm:w-fit">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/75 dark:bg-[#131A26] dark:border dark:border-white/[0.08] rounded-xl w-full sm:w-fit">
             <button
               type="button"
               onClick={() => setSubTab('participated')}
               className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                 subTab === 'participated'
-                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+                  ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
               }`}
             >
               Bills Participated ({participatedBills.length})
@@ -350,8 +336,8 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               onClick={() => setSubTab('paid')}
               className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                 subTab === 'paid'
-                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+                  ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
               }`}
             >
               Paid by Me ({directPaidBills.length + myPoolDeposits.length})
@@ -359,7 +345,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
           </div>
 
           {subTab === 'participated' ? (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+            <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
               {participatedBills.length === 0 ? (
                 <div className="p-8 text-center">
                   <Receipt className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
@@ -380,7 +366,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-semibold text-slate-950 dark:text-slate-100 truncate">
+                        <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                           {ec.expense.description}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -395,7 +381,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="block text-sm font-bold font-display tabular-nums text-slate-950 dark:text-slate-100">
+                        <span className="block text-sm font-bold font-display tabular-nums text-slate-950 dark:text-white">
                           {formatAmount(myShare, trip.currency)}
                         </span>
                         <span className="block text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
@@ -410,12 +396,12 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
           ) : (
             <div className="space-y-4">
               {/* Direct Expenses Paid */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
-                <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
+                <div className="px-4 py-3 bg-slate-50/80 dark:bg-white/[0.03] border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Direct Expenses Paid ({directPaidBills.length})
                   </span>
-                  <span className="text-xs font-display font-semibold text-slate-950 dark:text-slate-100 tabular-nums">
+                  <span className="text-xs font-display font-semibold text-slate-950 dark:text-white tabular-nums">
                     {formatAmount(memberSummary.directExpensePaid, trip.currency)}
                   </span>
                 </div>
@@ -430,7 +416,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-950 dark:text-slate-100 truncate">
+                        <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                           {exp.description}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -438,7 +424,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                           {exp.notes ? ` · ${exp.notes}` : ''}
                         </p>
                       </div>
-                      <span className="text-sm font-bold font-display tabular-nums text-slate-950 dark:text-slate-100 shrink-0">
+                      <span className="text-sm font-bold font-display tabular-nums text-slate-950 dark:text-white shrink-0">
                         {formatAmount(exp.amount, trip.currency)}
                       </span>
                     </div>
@@ -447,12 +433,12 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               </div>
 
               {/* Pool Deposits Paid */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
-                <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
+                <div className="px-4 py-3 bg-slate-50/80 dark:bg-white/[0.03] border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Pool Deposits ({myPoolDeposits.length})
                   </span>
-                  <span className="text-xs font-display font-semibold text-slate-950 dark:text-slate-100 tabular-nums">
+                  <span className="text-xs font-display font-semibold text-slate-950 dark:text-white tabular-nums">
                     {formatAmount(memberSummary.poolContribution, trip.currency)}
                   </span>
                 </div>
@@ -470,7 +456,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                       className="p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-950 dark:text-slate-100">
+                        <p className="text-sm font-semibold text-slate-950 dark:text-white">
                           Common Pool Deposit
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -493,10 +479,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
       {/* Quick Settle Sheet */}
       <BottomSheet
         open={Boolean(settlingTransfer)}
-        onClose={() => {
-          setSettlingTransfer(null);
-          setSettleError('');
-        }}
+        onClose={() => setSettlingTransfer(null)}
         title="Record Settlement Payment"
         subtitle={
           settlingTransfer
@@ -520,19 +503,12 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
           className="space-y-4"
         >
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label
-                htmlFor="myview-settle-amt"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Amount Paid ({trip.currency})
-              </label>
-              {settlingTransfer && (
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                  Max {formatAmount(maxSettleAmount, trip.currency)}
-                </span>
-              )}
-            </div>
+            <label
+              htmlFor="myview-settle-amt"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Amount Paid ({trip.currency})
+            </label>
             <input
               id="myview-settle-amt"
               type="number"
@@ -540,20 +516,11 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               autoComplete="off"
               step="0.01"
               min="0.01"
-              max={maxSettleAmount || undefined}
               required
               value={settleAmount}
-              onChange={(e) => {
-                setSettleAmount(e.target.value);
-                if (settleError) setSettleError('');
-              }}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base font-display font-semibold text-slate-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
+              onChange={(e) => setSettleAmount(e.target.value)}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-base font-display font-semibold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25 focus:border-teal-700 dark:focus:border-teal-400"
             />
-            {settleError && (
-              <p className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-400">
-                {settleError}
-              </p>
-            )}
           </div>
 
           <div>
@@ -568,8 +535,8 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                   onClick={() => setSettleMode(mode)}
                   className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
                     settleMode === mode
-                      ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-600'
-                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-500'
+                      : 'bg-slate-50 dark:bg-[#192231] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-[#1F2A3C]'
                   }`}
                 >
                   {mode}
@@ -589,7 +556,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               type="date"
               value={settleDate}
               onChange={(e) => setSettleDate(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
             />
           </div>
           <div>
@@ -606,7 +573,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               value={settleRemarks}
               onChange={(e) => setSettleRemarks(e.target.value)}
               placeholder="Optional transaction reference"
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
         </form>
