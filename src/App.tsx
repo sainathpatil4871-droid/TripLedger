@@ -7,6 +7,7 @@ import {
   FolderOpen,
   HelpCircle,
   LayoutDashboard,
+  MessageSquarePlus,
   Plus,
   Receipt,
   SlidersHorizontal,
@@ -464,6 +465,15 @@ export default function App() {
             <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             <span>Field Guide</span>
           </button>
+          <a
+            href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full min-h-[40px] px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:text-slate-950 dark:hover:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <MessageSquarePlus className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+            <span>Send Feedback</span>
+          </a>
         </div>
       </aside>
 

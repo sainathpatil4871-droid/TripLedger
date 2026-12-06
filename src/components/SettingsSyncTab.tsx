@@ -7,6 +7,7 @@ import {
   FileSpreadsheet,
   FolderOpen,
   HelpCircle,
+  MessageSquarePlus,
   Minus,
   Moon,
   Plus,
@@ -559,11 +560,21 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           <button
             type="button"
             onClick={handleShareSiteInvite}
-            className="sm:col-span-2 min-h-[46px] px-4 py-2.5 rounded-xl border border-teal-200 dark:border-teal-400/25 bg-teal-50/75 dark:bg-teal-500/10 hover:bg-teal-100/80 dark:hover:bg-teal-500/20 text-teal-900 dark:text-teal-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl border border-teal-200 dark:border-teal-400/25 bg-teal-50/75 dark:bg-teal-500/10 hover:bg-teal-100/80 dark:hover:bg-teal-500/20 text-teal-900 dark:text-teal-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
             <Share2 className="w-4 h-4 text-teal-700 dark:text-teal-300 shrink-0" />
-            <span>Share TripLedger App Invite Link</span>
+            <span>Share App Invite Link</span>
           </button>
+
+          <a
+            href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <MessageSquarePlus className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+            <span>Send Feedback</span>
+          </a>
 
           {!confirmReset ? (
             <button

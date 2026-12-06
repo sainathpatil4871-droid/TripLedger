@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   FolderOpen,
   HelpCircle,
+  MessageSquarePlus,
   Minus,
   Moon,
   Plus,
@@ -795,25 +796,37 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={handleShareSite}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-              >
-                {shareFeedback ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="text-emerald-700 dark:text-emerald-300">
-                      {shareFeedback}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
-                    <span>Share TripLedger</span>
-                  </>
-                )}
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <MessageSquarePlus className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                  <span>Send Feedback</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleShareSite}
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                >
+                  {shareFeedback ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span className="text-emerald-700 dark:text-emerald-300">
+                        {shareFeedback}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                      <span>Share TripLedger</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </footer>
           </div>
         )}
