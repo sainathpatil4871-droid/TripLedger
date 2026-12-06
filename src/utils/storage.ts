@@ -14,6 +14,7 @@ const LEGACY_LS_KEY = 'triplegder_active_trip_v1';
 export interface StoredTripsVault {
   trips: TripState[];
   activeTripId: string | null;
+  savedAt?: number;
 }
 
 let persistenceRequested = false;
@@ -63,7 +64,7 @@ const LEGACY_CATEGORY_MAP: Record<string, string> = {
   misc: 'Miscellaneous',
 };
 
-function migrateTripCategories(trip: TripState): TripState {
+function migrateLegacyV1Categories(trip: TripState): TripState {
   const cats = Array.isArray(trip.categories) ? trip.categories : [];
   const exps = Array.isArray(trip.expenses) ? trip.expenses : [];
 
@@ -107,21 +108,36 @@ function normalizeVault(raw: unknown): StoredTripsVault | null {
   const validTrips = obj.trips
     .filter(
       (t): t is TripState =>
-        Boolean(t && typeof t === 'object' && typeof t.id === 'string' && typeof t.tripName === 'string'),
+        Boolean(
+          t &&
+            typeof t === 'object' &&
+            typeof t.id === 'string' &&
+            typeof t.tripName === 'string',
+        ),
     )
-    .map(migrateTripCategories);
+    .map((t) => ({
+      ...t,
+      categories: Array.isArray(t.categories) ? t.categories : [...DEFAULT_CATEGORIES],
+    }));
   const activeTripId =
     typeof obj.activeTripId === 'string' &&
     validTrips.some((t) => t.id === obj.activeTripId)
       ? obj.activeTripId
       : null;
-  return { trips: validTrips, activeTripId };
+  return {
+    trips: validTrips,
+    activeTripId,
+    savedAt: typeof obj.savedAt === 'number' ? obj.savedAt : 0,
+  };
 }
 
 export async function loadTripsVault(): Promise<StoredTripsVault> {
   requestPersistentStorage();
 
-  // 1. Try IndexedDB v2 vault
+  let idbNormalized: StoredTripsVault | null = null;
+  let lsNormalized: StoredTripsVault | null = null;
+
+  // 1. Read IndexedDB v2 vault
   try {
     const db = await openDB();
     const idbVault = await new Promise<unknown>((resolve, reject) => {
@@ -131,22 +147,28 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
       req.onsuccess = () => resolve(req.result ?? null);
       req.onerror = () => reject(req.error);
     });
-    const normalized = normalizeVault(idbVault);
-    if (normalized) return normalized;
+    idbNormalized = normalizeVault(idbVault);
   } catch {
     // Fallback to localStorage below
   }
 
-  // 2. Try localStorage v2 vault
+  // 2. Read localStorage v2 vault
   try {
     const raw = localStorage.getItem(LS_VAULT_KEY);
     if (raw) {
-      const normalized = normalizeVault(JSON.parse(raw));
-      if (normalized) return normalized;
+      lsNormalized = normalizeVault(JSON.parse(raw));
     }
   } catch {
     // ignore
   }
+
+  if (idbNormalized && lsNormalized) {
+    return (lsNormalized.savedAt ?? 0) > (idbNormalized.savedAt ?? 0)
+      ? lsNormalized
+      : idbNormalized;
+  }
+  if (idbNormalized) return idbNormalized;
+  if (lsNormalized) return lsNormalized;
 
   // 3. Migrate legacy v1 single trip if present
   try {
@@ -160,8 +182,9 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
     });
     if (legacy && legacy.id) {
       const migrated: StoredTripsVault = {
-        trips: [migrateTripCategories(legacy)],
+        trips: [migrateLegacyV1Categories(legacy)],
         activeTripId: legacy.id,
+        savedAt: Date.now(),
       };
       await saveTripsVault(migrated);
       return migrated;
@@ -176,8 +199,9 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
       const legacyTrip = JSON.parse(legacyRaw) as TripState;
       if (legacyTrip && legacyTrip.id) {
         const migrated: StoredTripsVault = {
-          trips: [migrateTripCategories(legacyTrip)],
+          trips: [migrateLegacyV1Categories(legacyTrip)],
           activeTripId: legacyTrip.id,
+          savedAt: Date.now(),
         };
         await saveTripsVault(migrated);
         return migrated;
@@ -192,7 +216,11 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
 
 export function saveTripsVaultSync(vault: StoredTripsVault): void {
   try {
-    localStorage.setItem(LS_VAULT_KEY, JSON.stringify(vault));
+    const stamped: StoredTripsVault = {
+      ...vault,
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(LS_VAULT_KEY, JSON.stringify(stamped));
   } catch {
     // ignore quota error
   }
@@ -200,14 +228,18 @@ export function saveTripsVaultSync(vault: StoredTripsVault): void {
 
 export async function saveTripsVault(vault: StoredTripsVault): Promise<void> {
   requestPersistentStorage();
-  saveTripsVaultSync(vault);
+  const stamped: StoredTripsVault = {
+    ...vault,
+    savedAt: Date.now(),
+  };
+  saveTripsVaultSync(stamped);
 
   try {
     const db = await openDB();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      const req = store.put(vault, VAULT_KEY);
+      const req = store.put(stamped, VAULT_KEY);
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });

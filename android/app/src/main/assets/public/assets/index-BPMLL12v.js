@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CVixArKB.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-D2DRxeaR.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -13333,7 +13333,7 @@ var LEGACY_CATEGORY_MAP = {
 	"making charges": "Food & Dining",
 	misc: "Miscellaneous"
 };
-function migrateTripCategories(trip) {
+function migrateLegacyV1Categories(trip) {
 	const cats = Array.isArray(trip.categories) ? trip.categories : [];
 	const exps = Array.isArray(trip.expenses) ? trip.expenses : [];
 	if (!(cats.some((c) => c.trim().toLowerCase() in LEGACY_CATEGORY_MAP) || exps.some((e) => (e.category || "").trim().toLowerCase() in LEGACY_CATEGORY_MAP))) return trip;
@@ -13361,30 +13361,35 @@ function normalizeVault(raw) {
 	if (!raw || typeof raw !== "object") return null;
 	const obj = raw;
 	if (!Array.isArray(obj.trips)) return null;
-	const validTrips = obj.trips.filter((t) => Boolean(t && typeof t === "object" && typeof t.id === "string" && typeof t.tripName === "string")).map(migrateTripCategories);
+	const validTrips = obj.trips.filter((t) => Boolean(t && typeof t === "object" && typeof t.id === "string" && typeof t.tripName === "string")).map((t) => ({
+		...t,
+		categories: Array.isArray(t.categories) ? t.categories : [...DEFAULT_CATEGORIES]
+	}));
 	return {
 		trips: validTrips,
-		activeTripId: typeof obj.activeTripId === "string" && validTrips.some((t) => t.id === obj.activeTripId) ? obj.activeTripId : null
+		activeTripId: typeof obj.activeTripId === "string" && validTrips.some((t) => t.id === obj.activeTripId) ? obj.activeTripId : null,
+		savedAt: typeof obj.savedAt === "number" ? obj.savedAt : 0
 	};
 }
 async function loadTripsVault() {
 	requestPersistentStorage();
+	let idbNormalized = null;
+	let lsNormalized = null;
 	try {
 		const db = await openDB();
-		const normalized = normalizeVault(await new Promise((resolve, reject) => {
+		idbNormalized = normalizeVault(await new Promise((resolve, reject) => {
 			const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(VAULT_KEY);
 			req.onsuccess = () => resolve(req.result ?? null);
 			req.onerror = () => reject(req.error);
 		}));
-		if (normalized) return normalized;
 	} catch {}
 	try {
 		const raw = localStorage.getItem(LS_VAULT_KEY);
-		if (raw) {
-			const normalized = normalizeVault(JSON.parse(raw));
-			if (normalized) return normalized;
-		}
+		if (raw) lsNormalized = normalizeVault(JSON.parse(raw));
 	} catch {}
+	if (idbNormalized && lsNormalized) return (lsNormalized.savedAt ?? 0) > (idbNormalized.savedAt ?? 0) ? lsNormalized : idbNormalized;
+	if (idbNormalized) return idbNormalized;
+	if (lsNormalized) return lsNormalized;
 	try {
 		const db = await openDB();
 		const legacy = await new Promise((resolve, reject) => {
@@ -13394,8 +13399,9 @@ async function loadTripsVault() {
 		});
 		if (legacy && legacy.id) {
 			const migrated = {
-				trips: [migrateTripCategories(legacy)],
-				activeTripId: legacy.id
+				trips: [migrateLegacyV1Categories(legacy)],
+				activeTripId: legacy.id,
+				savedAt: Date.now()
 			};
 			await saveTripsVault(migrated);
 			return migrated;
@@ -13407,8 +13413,9 @@ async function loadTripsVault() {
 			const legacyTrip = JSON.parse(legacyRaw);
 			if (legacyTrip && legacyTrip.id) {
 				const migrated = {
-					trips: [migrateTripCategories(legacyTrip)],
-					activeTripId: legacyTrip.id
+					trips: [migrateLegacyV1Categories(legacyTrip)],
+					activeTripId: legacyTrip.id,
+					savedAt: Date.now()
 				};
 				await saveTripsVault(migrated);
 				return migrated;
@@ -13422,16 +13429,24 @@ async function loadTripsVault() {
 }
 function saveTripsVaultSync(vault) {
 	try {
-		localStorage.setItem(LS_VAULT_KEY, JSON.stringify(vault));
+		const stamped = {
+			...vault,
+			savedAt: Date.now()
+		};
+		localStorage.setItem(LS_VAULT_KEY, JSON.stringify(stamped));
 	} catch {}
 }
 async function saveTripsVault(vault) {
 	requestPersistentStorage();
-	saveTripsVaultSync(vault);
+	const stamped = {
+		...vault,
+		savedAt: Date.now()
+	};
+	saveTripsVaultSync(stamped);
 	try {
 		const db = await openDB();
 		await new Promise((resolve, reject) => {
-			const req = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(vault, VAULT_KEY);
+			const req = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(stamped, VAULT_KEY);
 			req.onsuccess = () => resolve();
 			req.onerror = () => reject(req.error);
 		});
@@ -39792,10 +39807,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-BsMUDYV0.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-D1NhIsEP.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BPZnYUGe.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-z3nkkIwL.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -59776,7 +59791,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CNeAze76.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-lLcBW8A5.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60943,7 +60958,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-C2abGaPY.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-DbdSN_gy.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
