@@ -13,6 +13,7 @@ import {
   User,
   Wallet,
 } from 'lucide-react';
+import { BrandLogo } from './components/BrandLogo';
 import { CreatorOverviewTab } from './components/CreatorOverviewTab';
 import { ExpensesTab } from './components/ExpensesTab';
 import { HelpModal } from './components/HelpModal';
@@ -396,8 +397,9 @@ export default function App() {
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-[#111824] border-r border-slate-200/85 dark:border-white/[0.08] z-30">
         <div className="px-5 py-5 border-b border-slate-100 dark:border-white/[0.07] space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-display text-sm font-bold text-teal-700 dark:text-teal-400 whitespace-nowrap">
-              TripLedger
+            <span className="font-display text-sm font-bold text-teal-700 dark:text-teal-400 whitespace-nowrap inline-flex items-center gap-2">
+              <BrandLogo size={22} className="rounded-md" />
+              <span>TripLedger</span>
             </span>
             <button
               type="button"

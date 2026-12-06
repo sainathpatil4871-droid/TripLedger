@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Check,
   Compass,
   Download,
   FileSpreadsheet,
@@ -12,6 +13,7 @@ import {
   Moon,
   Plus,
   PlusCircle,
+  Share2,
   Sun,
   Trash2,
   UserPlus,
@@ -28,8 +30,10 @@ import {
 import { computeTripAnalytics, formatAmount } from '../utils/calculations';
 import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
+import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
+import { BrandLogo } from './BrandLogo';
 
 interface OnboardingSetupProps {
   savedTrips: TripState[];
@@ -84,8 +88,21 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [sampleImgFailed, setSampleImgFailed] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleShareSite = async () => {
+    try {
+      const outcome = await shareTripLedgerSite();
+      setShareFeedback(
+        outcome === 'shared' ? 'Invite shared' : 'Formatted invite copied',
+      );
+      window.setTimeout(() => setShareFeedback(null), 2600);
+    } catch {
+      // Cancelled by user
+    }
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -249,16 +266,16 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
           {view === 'welcome' ? (
             <>
-              {/* Left: Single Clean Wordmark */}
+              {/* Left: Brand Wordmark */}
               <a
                 href="#top"
                 onClick={(e) => {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2"
+                className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2.5"
               >
-                <span className="w-2.5 h-2.5 rounded-sm bg-teal-600 dark:bg-teal-400 shrink-0" />
+                <BrandLogo size={30} className="rounded-lg shadow-sm" />
                 <span>TripLedger</span>
               </a>
 
@@ -764,13 +781,39 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
             </section>
 
             {/* Quiet Footer */}
-            <footer className="pt-6 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-display font-semibold text-slate-700 dark:text-slate-200">
-                TripLedger
-              </span>
-              <span>
-                Offline on-device storage · Zero account setup · 5-Tab Excel &amp; PDF reports
-              </span>
+            <footer className="pt-6 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-2.5">
+                <BrandLogo size={22} className="rounded-md" />
+                <span className="font-display font-semibold text-slate-700 dark:text-slate-200">
+                  TripLedger
+                </span>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                  ·
+                </span>
+                <span>
+                  Offline on-device storage · Zero account setup · 5-Tab Excel &amp; PDF reports
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleShareSite}
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              >
+                {shareFeedback ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="text-emerald-700 dark:text-emerald-300">
+                      {shareFeedback}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Share TripLedger</span>
+                  </>
+                )}
+              </button>
             </footer>
           </div>
         )}

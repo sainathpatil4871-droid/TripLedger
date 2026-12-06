@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-DoY8Pn8L.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-D8gSJUv0.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12843,6 +12843,196 @@ var X$1 = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
+// node_modules/react/cjs/react-jsx-runtime.production.js
+/**
+* @license React
+* react-jsx-runtime.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+	function jsxProd(type, config, maybeKey) {
+		var key = null;
+		void 0 !== maybeKey && (key = "" + maybeKey);
+		void 0 !== config.key && (key = "" + config.key);
+		if ("key" in config) {
+			maybeKey = {};
+			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
+		} else maybeKey = config;
+		config = maybeKey.ref;
+		return {
+			$$typeof: REACT_ELEMENT_TYPE,
+			type,
+			key,
+			ref: void 0 !== config ? config : null,
+			props: maybeKey
+		};
+	}
+	exports.Fragment = REACT_FRAGMENT_TYPE;
+	exports.jsx = jsxProd;
+	exports.jsxs = jsxProd;
+}));
+// src/components/BrandLogo.tsx
+var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	module.exports = require_react_jsx_runtime_production();
+})))();
+var BrandLogo = ({ size = 28, className = "" }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		width: size,
+		height: size,
+		viewBox: "0 0 512 512",
+		fill: "none",
+		"aria-hidden": "true",
+		className: `shrink-0 ${className}`,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+				id: "tl-brand-bg",
+				x1: "32",
+				y1: "24",
+				x2: "480",
+				y2: "488",
+				gradientUnits: "userSpaceOnUse",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "0%",
+						stopColor: "#0F766E"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "55%",
+						stopColor: "#0D4F4E"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "100%",
+						stopColor: "#091E24"
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+				id: "tl-brand-mint",
+				x1: "220",
+				y1: "160",
+				x2: "380",
+				y2: "390",
+				gradientUnits: "userSpaceOnUse",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+					offset: "0%",
+					stopColor: "#99F6E4"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+					offset: "100%",
+					stopColor: "#5EEAD4"
+				})]
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				width: "512",
+				height: "512",
+				rx: "116",
+				fill: "url(#tl-brand-bg)"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "8",
+				y: "8",
+				width: "496",
+				height: "496",
+				rx: "108",
+				stroke: "#5EEAD4",
+				strokeOpacity: "0.25",
+				strokeWidth: "6"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "256",
+				cy: "96",
+				r: "18",
+				stroke: "#FFFFFF",
+				strokeWidth: "14"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "242",
+				y: "112",
+				width: "28",
+				height: "22",
+				rx: "6",
+				fill: "#FFFFFF"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M228 402A138 138 0 1 1 394 268",
+				stroke: "#FFFFFF",
+				strokeWidth: "26",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+				x1: "256",
+				y1: "150",
+				x2: "256",
+				y2: "174",
+				stroke: "#99F6E4",
+				strokeWidth: "14",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+				x1: "140",
+				y1: "268",
+				x2: "164",
+				y2: "268",
+				stroke: "#99F6E4",
+				strokeWidth: "14",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
+				points: "332,190 220,248 258,286",
+				fill: "url(#tl-brand-mint)"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
+				points: "184,344 220,248 258,286",
+				fill: "#FFFFFF"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "248",
+				cy: "276",
+				r: "12",
+				fill: "#0B2E31"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M254 276H376C391.464 276 404 288.536 404 304V362C404 398 370 422 329 422C288 422 254 398 254 362V276Z",
+				fill: "#091E24",
+				stroke: "url(#tl-brand-mint)",
+				strokeWidth: "22",
+				strokeLinejoin: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+				x1: "292",
+				y1: "318",
+				x2: "366",
+				y2: "318",
+				stroke: "#FFFFFF",
+				strokeWidth: "16",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+				x1: "292",
+				y1: "352",
+				x2: "350",
+				y2: "352",
+				stroke: "#5EEAD4",
+				strokeWidth: "16",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+				x1: "292",
+				y1: "384",
+				x2: "328",
+				y2: "384",
+				stroke: "#99F6E4",
+				strokeOpacity: "0.8",
+				strokeWidth: "14",
+				strokeLinecap: "round"
+			})
+		]
+	});
+};
 // src/types/trip.ts
 var DEFAULT_CATEGORIES = [
 	"Accommodation / Stay",
@@ -13251,44 +13441,7 @@ function createId(prefix = "id") {
 	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
 	return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
-// node_modules/react/cjs/react-jsx-runtime.production.js
-/**
-* @license React
-* react-jsx-runtime.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-	function jsxProd(type, config, maybeKey) {
-		var key = null;
-		void 0 !== maybeKey && (key = "" + maybeKey);
-		void 0 !== config.key && (key = "" + config.key);
-		if ("key" in config) {
-			maybeKey = {};
-			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
-		} else maybeKey = config;
-		config = maybeKey.ref;
-		return {
-			$$typeof: REACT_ELEMENT_TYPE,
-			type,
-			key,
-			ref: void 0 !== config ? config : null,
-			props: maybeKey
-		};
-	}
-	exports.Fragment = REACT_FRAGMENT_TYPE;
-	exports.jsx = jsxProd;
-	exports.jsxs = jsxProd;
-}));
 // src/components/BottomSheet.tsx
-var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
-	module.exports = require_react_jsx_runtime_production();
-})))();
 var BottomSheet = ({ open, onClose, title, subtitle, children, footer }) => {
 	(0, import_react.useEffect)(() => {
 		if (!open) return;
@@ -39639,10 +39792,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-qdj_P8xQ.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-SCeR9Ie_.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-eLpPGk7K.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-D7Xk8lX1.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -59623,7 +59776,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-LsuFhx-I.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CPjBoJgK.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60790,7 +60943,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-DrZ5lrEJ.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CoEJj1xP.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -69017,6 +69170,62 @@ function createKonkanSampleTrip() {
 		updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 	};
 }
+// src/utils/shareSiteLink.ts
+var FALLBACK_PUBLIC_URL = "https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/";
+function getShareableSiteUrl() {
+	if (typeof window !== "undefined" && window.location) {
+		const { protocol, hostname, origin } = window.location;
+		if ((protocol === "https:" || protocol === "http:") && hostname !== "localhost" && hostname !== "127.0.0.1" && !Capacitor.isNativePlatform()) return `${origin}/`;
+	}
+	return FALLBACK_PUBLIC_URL;
+}
+function buildFormattedSiteSharePayload(tripName) {
+	const url = getShareableSiteUrl();
+	const title = "TripLedger — Group & Family Trip Expense Tracker";
+	const summaryText = tripName ? `Track "${tripName}" & group travel bills with TripLedger — split by family headcount, track pool deposits & instant settlements, and export 5-tab Excel & PDF reports (100% offline).` : "Split group travel expenses fairly by family headcount, track shared pool funds & instant settlements, and export 5-tab Excel & PDF reports — 100% offline on your device.";
+	return {
+		title,
+		url,
+		summaryText,
+		fullMessage: `${title}\n${summaryText}\n\nOpen TripLedger: ${url}`
+	};
+}
+async function shareTripLedgerSite(tripName) {
+	const { title, url, summaryText, fullMessage } = buildFormattedSiteSharePayload(tripName);
+	if (Capacitor.isNativePlatform()) {
+		await Share.share({
+			title,
+			text: `${title}\n${summaryText}`,
+			url,
+			dialogTitle: "Share TripLedger"
+		});
+		return "shared";
+	}
+	if (typeof navigator !== "undefined" && typeof navigator.share === "function") try {
+		await navigator.share({
+			title,
+			text: `${title}\n${summaryText}\n\n`,
+			url
+		});
+		return "shared";
+	} catch (err) {
+		if (err instanceof DOMException && err.name === "AbortError") throw err;
+	}
+	if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+		await navigator.clipboard.writeText(fullMessage);
+		return "copied";
+	}
+	const textarea = document.createElement("textarea");
+	textarea.value = fullMessage;
+	textarea.setAttribute("readonly", "");
+	textarea.style.position = "fixed";
+	textarea.style.opacity = "0";
+	document.body.appendChild(textarea);
+	textarea.select();
+	document.execCommand("copy");
+	document.body.removeChild(textarea);
+	return "copied";
+}
 // src/components/OnboardingSetup.tsx
 var WORKFLOW_STEPS = [
 	{
@@ -69048,7 +69257,15 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 	const [confirmDeleteId, setConfirmDeleteId] = (0, import_react.useState)(null);
 	const [heroImgFailed, setHeroImgFailed] = (0, import_react.useState)(false);
 	const [sampleImgFailed, setSampleImgFailed] = (0, import_react.useState)(false);
+	const [shareFeedback, setShareFeedback] = (0, import_react.useState)(null);
 	const fileInputRef = (0, import_react.useRef)(null);
+	const handleShareSite = async () => {
+		try {
+			const outcome = await shareTripLedgerSite();
+			setShareFeedback(outcome === "shared" ? "Invite shared" : "Formatted invite copied");
+			window.setTimeout(() => setShareFeedback(null), 2600);
+		} catch {}
+	};
 	(0, import_react.useEffect)(() => {
 		window.scrollTo({
 			top: 0,
@@ -69183,8 +69400,11 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 								behavior: "smooth"
 							});
 						},
-						className: "font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-sm bg-teal-600 dark:bg-teal-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "TripLedger" })]
+						className: "font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, {
+							size: 30,
+							className: "rounded-lg shadow-sm"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "TripLedger" })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-4 lg:gap-5 shrink-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
@@ -69622,11 +69842,34 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
-								className: "pt-6 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-display font-semibold text-slate-700 dark:text-slate-200",
-									children: "TripLedger"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Offline on-device storage · Zero account setup · 5-Tab Excel & PDF reports" })]
+								className: "pt-6 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, {
+											size: 22,
+											className: "rounded-md"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-display font-semibold text-slate-700 dark:text-slate-200",
+											children: "TripLedger"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											className: "text-slate-300 dark:text-slate-600",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Offline on-device storage · Zero account setup · 5-Tab Excel & PDF reports" })
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: handleShareSite,
+									className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
+									children: shareFeedback ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-emerald-700 dark:text-emerald-300",
+										children: shareFeedback
+									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Share TripLedger" })] })
+								})]
 							})
 						]
 					}),
@@ -70293,6 +70536,22 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 			setBusyExcel(false);
 		}
 	};
+	const handleShareSiteInvite = async () => {
+		setStatusNotice(null);
+		try {
+			const outcome = await shareTripLedgerSite(trip.tripName);
+			setStatusNotice({
+				type: "success",
+				text: outcome === "shared" ? "Formatted TripLedger invitation shared." : "Formatted TripLedger invitation & link copied to clipboard."
+			});
+		} catch (err) {
+			if (err instanceof Error && err.name === "AbortError") setStatusNotice(null);
+			else setStatusNotice({
+				type: "error",
+				text: "Could not copy or share the TripLedger invite link."
+			});
+		}
+	};
 	const handleImportFile = async (e) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
@@ -70667,6 +70926,12 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 								onClick: onBackToAllTrips,
 								className: "min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "All Saved Trips / New Trip" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: handleShareSiteInvite,
+								className: "sm:col-span-2 min-h-[46px] px-4 py-2.5 rounded-xl border border-teal-200 dark:border-teal-400/25 bg-teal-50/75 dark:bg-teal-500/10 hover:bg-teal-100/80 dark:hover:bg-teal-500/20 text-teal-900 dark:text-teal-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4 text-teal-700 dark:text-teal-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Share TripLedger App Invite Link" })]
 							}),
 							!confirmReset ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -71582,9 +71847,12 @@ function App() {
 						className: "px-5 py-5 border-b border-slate-100 dark:border-white/[0.07] space-y-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-display text-sm font-bold text-teal-700 dark:text-teal-400 whitespace-nowrap",
-								children: "TripLedger"
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-display text-sm font-bold text-teal-700 dark:text-teal-400 whitespace-nowrap inline-flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, {
+									size: 22,
+									className: "rounded-md"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "TripLedger" })]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: handleBackToWelcome,

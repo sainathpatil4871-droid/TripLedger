@@ -25,6 +25,7 @@ import {
 } from '../types/trip';
 import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
+import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
 import { BottomSheet } from './BottomSheet';
@@ -105,6 +106,29 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       }
     } finally {
       setBusyExcel(false);
+    }
+  };
+
+  const handleShareSiteInvite = async () => {
+    setStatusNotice(null);
+    try {
+      const outcome = await shareTripLedgerSite(trip.tripName);
+      setStatusNotice({
+        type: 'success',
+        text:
+          outcome === 'shared'
+            ? 'Formatted TripLedger invitation shared.'
+            : 'Formatted TripLedger invitation & link copied to clipboard.',
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        setStatusNotice(null);
+      } else {
+        setStatusNotice({
+          type: 'error',
+          text: 'Could not copy or share the TripLedger invite link.',
+        });
+      }
     }
   };
 
@@ -510,6 +534,15 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           >
             <FolderOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
             <span>All Saved Trips / New Trip</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShareSiteInvite}
+            className="sm:col-span-2 min-h-[46px] px-4 py-2.5 rounded-xl border border-teal-200 dark:border-teal-400/25 bg-teal-50/75 dark:bg-teal-500/10 hover:bg-teal-100/80 dark:hover:bg-teal-500/20 text-teal-900 dark:text-teal-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <Share2 className="w-4 h-4 text-teal-700 dark:text-teal-300 shrink-0" />
+            <span>Share TripLedger App Invite Link</span>
           </button>
 
           {!confirmReset ? (

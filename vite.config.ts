@@ -5,7 +5,12 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
+const DEFAULT_PUBLIC_APP_URL =
+  'https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app';
+
 export default defineConfig(() => {
+  const configuredAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+
   return {
     plugins: [
       react(),
@@ -13,12 +18,21 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifest: false,
-        includeAssets: ['icon.svg'],
+        includeAssets: ['icon.svg', 'og-share.jpg', 'apple-touch-icon.png'],
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
       }),
+      {
+        name: 'resolve-social-app-url',
+        transformIndexHtml(html: string): string {
+          if (!configuredAppUrl) {
+            return html;
+          }
+          return html.split(DEFAULT_PUBLIC_APP_URL).join(configuredAppUrl);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
