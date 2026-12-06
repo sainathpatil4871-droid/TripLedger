@@ -13,7 +13,7 @@
     <title>TripLedger – Group &amp; Family Trip Expense Tracker</title>
     <meta
       name="description"
-      content="Split group travel expenses fairly by family headcount, track shared pool funds &amp; settlements, and export 5-tab Excel &amp; PDF reports—100% offline."
+      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
     />
 
     <!-- OpenGraph Social Preview Card (WhatsApp, Telegram, iMessage, Slack, Discord, Facebook, LinkedIn) -->
@@ -24,7 +24,7 @@
     <meta property="og:title" content="TripLedger – Group &amp; Family Trip Expense Tracker" />
     <meta
       property="og:description"
-      content="Split group travel expenses fairly by family headcount, track shared pool funds &amp; settlements, and export 5-tab Excel &amp; PDF reports—100% offline."
+      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
     />
     <meta
       property="og:image"
@@ -47,7 +47,7 @@
     <meta name="twitter:title" content="TripLedger – Group &amp; Family Trip Expense Tracker" />
     <meta
       name="twitter:description"
-      content="Split group travel expenses fairly by family headcount, track shared pool funds &amp; settlements, and export 5-tab Excel &amp; PDF reports—100% offline."
+      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
     />
     <meta
       name="twitter:image"
@@ -68,7 +68,7 @@
         "operatingSystem": "All",
         "url": "https://ais-dev-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/",
         "image": "https://ais-dev-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/og-share.jpg",
-        "description": "Split group travel expenses fairly by family headcount, track shared pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline.",
+        "description": "Split trip bills by family headcount, track pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -88,9 +88,10 @@
           typeof window !== 'undefined' &&
           window.location &&
           /^https?:$/.test(window.location.protocol) &&
-          window.location.hostname !== 'localhost'
+          window.location.hostname !== 'localhost' &&
+          !window.location.hostname.endsWith('.run.app')
         ) {
-          var liveUrl = window.location.origin + window.location.pathname;
+          var liveUrl = window.location.origin + '/';
           var canonicalEl = document.querySelector('link[rel="canonical"]');
           if (canonicalEl) canonicalEl.setAttribute('href', liveUrl);
           var ogUrlEl = document.querySelector('meta[property="og:url"]');
@@ -98,8 +99,8 @@
         }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="/assets/index-CDZ1cMTY.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DWmjtse6.css">
+    <script type="module" crossorigin src="/assets/index-t_NG6S5O.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BI__yBdN.css">
   <script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
   <body class="bg-[#F5F7F8] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 antialiased selection:bg-teal-700/15 dark:selection:bg-teal-400/25 selection:text-teal-950 dark:selection:text-teal-100">
     <div id="root"></div>

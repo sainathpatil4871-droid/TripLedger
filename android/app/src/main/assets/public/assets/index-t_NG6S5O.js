@@ -12063,7 +12063,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-D8gSJUv0.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CVixArKB.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -39792,10 +39792,10 @@ var Encoding;
 	Encoding["UTF16"] = "utf16";
 })(Encoding || (Encoding = {}));
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-SCeR9Ie_.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-BsMUDYV0.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-D7Xk8lX1.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BPZnYUGe.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/nativeBridge.ts
 function uint8ToBase64(bytes) {
 	const chunkSize = 32768;
@@ -40322,7 +40322,6 @@ async function importTripFromExcel(file) {
 		const cat = getCellString(ws1, 5 + i, 5);
 		if (cat && !categories.includes(cat)) categories.push(cat);
 	}
-	if (categories.length === 0) categories.push(...DEFAULT_CATEGORIES);
 	const ensureMember = (name) => {
 		const clean = name.trim();
 		if (!clean || clean.toLowerCase() === "common pool") return null;
@@ -40405,6 +40404,7 @@ async function importTripFromExcel(file) {
 			});
 		}
 	}
+	if (categories.length === 0 && expenses.length === 0) categories.push(...DEFAULT_CATEGORIES);
 	const settledTransfers = [];
 	if (ws5) for (let r = 35; r <= 54; r++) {
 		const status = getCellString(ws5, r, 5).toLowerCase();
@@ -59776,7 +59776,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CPjBoJgK.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CNeAze76.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -60943,7 +60943,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CoEJj1xP.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-C2abGaPY.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -67871,8 +67871,8 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 	const [sheetOpen, setSheetOpen] = (0, import_react.useState)(false);
 	const [editingId, setEditingId] = (0, import_react.useState)(null);
 	const [date, setDate] = (0, import_react.useState)(todayISO());
-	const [category, setCategory] = (0, import_react.useState)(trip.categories[0] ?? "Miscellaneous");
-	const [addingCustomCat, setAddingCustomCat] = (0, import_react.useState)(false);
+	const [category, setCategory] = (0, import_react.useState)(trip.categories[0] ?? "");
+	const [addingCustomCat, setAddingCustomCat] = (0, import_react.useState)(trip.categories.length === 0);
 	const [customCatInput, setCustomCatInput] = (0, import_react.useState)("");
 	const [description, setDescription] = (0, import_react.useState)("");
 	const [amount, setAmount] = (0, import_react.useState)("");
@@ -67882,11 +67882,17 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 	const [partialHeads, setPartialHeads] = (0, import_react.useState)({});
 	const [formError, setFormError] = (0, import_react.useState)("");
 	const [confirmDelete, setConfirmDelete] = (0, import_react.useState)(false);
+	const activeCategoryFilter = categoryFilter === "ALL" || trip.categories.includes(categoryFilter) ? categoryFilter : "ALL";
 	const openNewExpense = import_react.useCallback(() => {
 		setEditingId(null);
 		setDate(todayISO());
-		setCategory(trip.categories[0] ?? DEFAULT_CATEGORIES[0] ?? "Miscellaneous");
-		setAddingCustomCat(false);
+		if (trip.categories.length === 0) {
+			setCategory("");
+			setAddingCustomCat(true);
+		} else {
+			setCategory(trip.categories[0]);
+			setAddingCustomCat(false);
+		}
 		setCustomCatInput("");
 		setDescription("");
 		setAmount("");
@@ -67914,8 +67920,13 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 		setEditingId(exp.id);
 		setDate(exp.date);
 		setCategory(exp.category);
-		setAddingCustomCat(false);
-		setCustomCatInput("");
+		if (trip.categories.length === 0) {
+			setAddingCustomCat(true);
+			setCustomCatInput(exp.category);
+		} else {
+			setAddingCustomCat(false);
+			setCustomCatInput("");
+		}
 		setDescription(exp.description);
 		setAmount(String(exp.amount));
 		setPaidBy(exp.paidBy);
@@ -67939,14 +67950,14 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 	const filteredExpenses = (0, import_react.useMemo)(() => {
 		const q = searchQuery.trim().toLowerCase();
 		return analytics.expensesComputed.filter(({ expense }) => {
-			if (categoryFilter !== "ALL" && expense.category !== categoryFilter) return false;
+			if (activeCategoryFilter !== "ALL" && expense.category !== activeCategoryFilter) return false;
 			if (!q) return true;
 			const paidByName = (memberNameById[expense.paidBy] ?? "").toLowerCase();
 			return expense.description.toLowerCase().includes(q) || expense.category.toLowerCase().includes(q) || expense.notes.toLowerCase().includes(q) || paidByName.includes(q);
 		}).slice().sort((a, b) => b.expense.date.localeCompare(a.expense.date));
 	}, [
 		analytics.expensesComputed,
-		categoryFilter,
+		activeCategoryFilter,
 		memberNameById,
 		searchQuery
 	]);
@@ -67982,8 +67993,13 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 			const raw = partialHeads[m.id] ?? 0;
 			partialMap[m.id] = Math.max(0, Math.min(m.defaultHeadcount, raw));
 		}
-		const chosenCategory = addingCustomCat ? customCatInput.trim() || category || trip.categories[0] || "Miscellaneous" : category || trip.categories[0] || "Miscellaneous";
-		if (addingCustomCat && customCatInput.trim() && onAddCategory) onAddCategory(customCatInput.trim());
+		const isCustomEntry = addingCustomCat || trip.categories.length === 0;
+		const chosenCategory = isCustomEntry ? customCatInput.trim() : category || trip.categories[0] || "";
+		if (!chosenCategory) {
+			setFormError("Enter a category name for this expense.");
+			return;
+		}
+		if (isCustomEntry && customCatInput.trim() && onAddCategory) onAddCategory(customCatInput.trim());
 		onSaveExpense({
 			id: editingId ?? createId("exp"),
 			date: date || todayISO(),
@@ -68038,7 +68054,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setCategoryFilter("ALL"),
-					className: `min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${categoryFilter === "ALL" ? "bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-500" : "bg-white dark:bg-[#131A26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#192231]"}`,
+					className: `min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${activeCategoryFilter === "ALL" ? "bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-500" : "bg-white dark:bg-[#131A26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#192231]"}`,
 					children: [
 						"All (",
 						trip.expenses.length,
@@ -68046,11 +68062,11 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 					]
 				}), trip.categories.map((cat) => {
 					const count = trip.expenses.filter((e) => e.category === cat).length;
-					if (count === 0 && categoryFilter !== cat) return null;
+					if (count === 0 && activeCategoryFilter !== cat) return null;
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => setCategoryFilter(cat),
-						className: `min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${categoryFilter === cat ? "bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-500" : "bg-white dark:bg-[#131A26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#192231]"}`,
+						className: `min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${activeCategoryFilter === cat ? "bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-500" : "bg-white dark:bg-[#131A26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#192231]"}`,
 						children: [
 							cat,
 							" (",
@@ -68216,7 +68232,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 									htmlFor: "exp-cat",
 									className: "block text-xs font-semibold text-slate-700 dark:text-slate-300",
 									children: "Category"
-								}), trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								}), trip.categories.length > 0 && trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => {
 										setAddingCustomCat((prev) => !prev);
@@ -68225,7 +68241,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 									className: "text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap",
 									children: addingCustomCat ? "Choose Existing" : "+ New Category"
 								})]
-							}), addingCustomCat ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							}), addingCustomCat || trip.categories.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									id: "exp-cat",
@@ -68234,7 +68250,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 									autoFocus: true,
 									value: customCatInput,
 									onChange: (e) => setCustomCatInput(e.target.value),
-									placeholder: "e.g., Parking, Laundry",
+									placeholder: "e.g., Travel, Stay, Food",
 									className: "flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
 								}), onAddCategory && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
@@ -68255,7 +68271,7 @@ var ExpensesTab = ({ trip, analytics, onSaveExpense, onDeleteExpense, onAddCateg
 								value: category,
 								onChange: (e) => setCategory(e.target.value),
 								className: "w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white",
-								children: trip.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								children: (category && !trip.categories.includes(category) ? [category, ...trip.categories] : trip.categories).map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value: cat,
 									children: cat
 								}, cat))
@@ -69171,27 +69187,28 @@ function createKonkanSampleTrip() {
 	};
 }
 // src/utils/shareSiteLink.ts
-var FALLBACK_PUBLIC_URL = "https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/";
+var OFFICIAL_SITE_URL = "https://tripledger.trip-portal.workers.dev/";
 function getShareableSiteUrl() {
 	if (typeof window !== "undefined" && window.location) {
 		const { protocol, hostname, origin } = window.location;
-		if ((protocol === "https:" || protocol === "http:") && hostname !== "localhost" && hostname !== "127.0.0.1" && !Capacitor.isNativePlatform()) return `${origin}/`;
+		const isInternalPreview = hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".run.app") || hostname.endsWith(".googleusercontent.com");
+		if ((protocol === "https:" || protocol === "http:") && !isInternalPreview && !Capacitor.isNativePlatform()) return `${origin}/`;
 	}
-	return FALLBACK_PUBLIC_URL;
+	return OFFICIAL_SITE_URL;
 }
-function buildFormattedSiteSharePayload(tripName) {
+function buildFormattedSiteSharePayload() {
 	const url = getShareableSiteUrl();
 	const title = "TripLedger — Group & Family Trip Expense Tracker";
-	const summaryText = tripName ? `Track "${tripName}" & group travel bills with TripLedger — split by family headcount, track pool deposits & instant settlements, and export 5-tab Excel & PDF reports (100% offline).` : "Split group travel expenses fairly by family headcount, track shared pool funds & instant settlements, and export 5-tab Excel & PDF reports — 100% offline on your device.";
+	const summaryText = "Split group travel bills fairly by family headcount, track shared pool funds & instant settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.";
 	return {
 		title,
 		url,
 		summaryText,
-		fullMessage: `${title}\n${summaryText}\n\nOpen TripLedger: ${url}`
+		fullMessage: `${title}\n${summaryText}\n\n${url}`
 	};
 }
-async function shareTripLedgerSite(tripName) {
-	const { title, url, summaryText, fullMessage } = buildFormattedSiteSharePayload(tripName);
+async function shareTripLedgerSite() {
+	const { title, url, summaryText, fullMessage } = buildFormattedSiteSharePayload();
 	if (Capacitor.isNativePlatform()) {
 		await Share.share({
 			title,
@@ -69204,7 +69221,7 @@ async function shareTripLedgerSite(tripName) {
 	if (typeof navigator !== "undefined" && typeof navigator.share === "function") try {
 		await navigator.share({
 			title,
-			text: `${title}\n${summaryText}\n\n`,
+			text: `${title}\n${summaryText}`,
 			url
 		});
 		return "shared";
@@ -70510,6 +70527,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 	const [editingMemberName, setEditingMemberName] = (0, import_react.useState)("");
 	const [editingCatIndex, setEditingCatIndex] = (0, import_react.useState)(null);
 	const [editingCatName, setEditingCatName] = (0, import_react.useState)("");
+	const [confirmClearCategories, setConfirmClearCategories] = (0, import_react.useState)(false);
 	const [confirmReset, setConfirmReset] = (0, import_react.useState)(false);
 	const [pendingDeleteMember, setPendingDeleteMember] = (0, import_react.useState)(null);
 	const [pendingMemberUpdate, setPendingMemberUpdate] = (0, import_react.useState)(null);
@@ -70539,7 +70557,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 	const handleShareSiteInvite = async () => {
 		setStatusNotice(null);
 		try {
-			const outcome = await shareTripLedgerSite(trip.tripName);
+			const outcome = await shareTripLedgerSite();
 			setStatusNotice({
 				type: "success",
 				text: outcome === "shared" ? "Formatted TripLedger invitation shared." : "Formatted TripLedger invitation & link copied to clipboard."
@@ -70801,17 +70819,31 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		setEditingCatIndex(null);
 	};
 	const handleDeleteCategory = (index) => {
-		if (trip.categories.length <= 1) return;
 		const removed = trip.categories[index];
-		const fallback = trip.categories.find((_, i) => i !== index) ?? "Miscellaneous";
+		if (removed === void 0) return;
+		const fallback = trip.categories.filter((_, i) => i !== index)[0];
 		onUpdateTrip((prev) => ({
 			...prev,
 			categories: prev.categories.filter((_, i) => i !== index),
-			expenses: prev.expenses.map((exp) => exp.category === removed ? {
+			expenses: fallback !== void 0 ? prev.expenses.map((exp) => exp.category === removed ? {
 				...exp,
 				category: fallback
-			} : exp)
+			} : exp) : prev.expenses
 		}));
+		setConfirmClearCategories(false);
+		setEditingCatIndex(null);
+	};
+	const handleClearAllCategories = () => {
+		onUpdateTrip((prev) => ({
+			...prev,
+			categories: []
+		}));
+		setConfirmClearCategories(false);
+		setEditingCatIndex(null);
+		setStatusNotice({
+			type: "success",
+			text: "All categories cleared. Add your own categories below or restore General defaults anytime."
+		});
 	};
 	const missingGeneralCategories = DEFAULT_CATEGORIES.filter((dc) => !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase()));
 	const handleAddGeneralDefaults = () => {
@@ -70829,6 +70861,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 			...prev,
 			categories: [...prev.categories, ...toAdd]
 		}));
+		setConfirmClearCategories(false);
 		setStatusNotice({
 			type: "success",
 			text: `Added ${toAdd.length} general ${toAdd.length === 1 ? "category" : "categories"}.`
@@ -71229,32 +71262,54 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 					className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2",
+							className: "flex flex-wrap items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 								className: "font-display text-lg font-bold text-slate-950 dark:text-white",
 								children: "Expense Categories"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-xs text-slate-500 dark:text-slate-400",
 								children: [
-									"Tap any category to rename · Up to ",
+									"Tap any category to rename, or delete defaults to use only your own · Up to ",
 									20,
 									" slots"
 								]
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 shrink-0",
-								children: [missingGeneralCategories.length > 0 && trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: handleAddGeneralDefaults,
-									className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-teal-200 dark:border-teal-400/25 bg-teal-50 dark:bg-teal-500/15 hover:bg-teal-100 dark:hover:bg-teal-500/25 text-[11px] font-semibold text-teal-800 dark:text-teal-300 whitespace-nowrap transition-colors",
-									children: "+ Add General"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums",
-									children: [
-										trip.categories.length,
-										"/",
-										20
-									]
-								})]
+								className: "flex flex-wrap items-center gap-2 shrink-0",
+								children: [
+									trip.categories.length > 0 && (confirmClearCategories ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setConfirmClearCategories(false),
+											className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] text-[11px] font-semibold text-slate-700 dark:text-slate-200",
+											children: "Cancel"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: handleClearAllCategories,
+											className: "min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-semibold text-white",
+											children: "Confirm Clear"
+										})]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setConfirmClearCategories(true),
+										className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap transition-colors",
+										children: "Clear All"
+									})),
+									missingGeneralCategories.length > 0 && trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: handleAddGeneralDefaults,
+										className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-teal-200 dark:border-teal-400/25 bg-teal-50 dark:bg-teal-500/15 hover:bg-teal-100 dark:hover:bg-teal-500/25 text-[11px] font-semibold text-teal-800 dark:text-teal-300 whitespace-nowrap transition-colors",
+										children: "+ Add General"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums",
+										children: [
+											trip.categories.length,
+											"/",
+											20
+										]
+									})
+								]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -71280,7 +71335,16 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), "Add"]
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+						trip.categories.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-dashed border-slate-200 dark:border-white/[0.12] bg-slate-50/70 dark:bg-[#0E141E] py-6 px-4 text-center space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-semibold text-slate-700 dark:text-slate-200",
+								children: "No categories configured"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-500 dark:text-slate-400",
+								children: "Add your own categories above—only your categories will appear when logging expenses."
+							})]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 							className: "divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden",
 							children: trip.categories.map((cat, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 								className: "px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2",
@@ -71320,9 +71384,8 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => handleDeleteCategory(idx),
-									disabled: trip.categories.length <= 1,
 									"aria-label": `Delete category ${cat}`,
-									className: "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 disabled:opacity-30 shrink-0",
+									className: "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
 								})]
 							}, `${cat}-${idx}`))

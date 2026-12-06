@@ -2779,10 +2779,6 @@
     }
   }
 
-  .disabled\:opacity-30:disabled {
-    opacity: .3;
-  }
-
   .disabled\:opacity-35:disabled {
     opacity: .35;
   }

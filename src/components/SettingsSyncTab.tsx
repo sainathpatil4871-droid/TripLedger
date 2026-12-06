@@ -58,6 +58,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const [editingMemberName, setEditingMemberName] = useState('');
   const [editingCatIndex, setEditingCatIndex] = useState<number | null>(null);
   const [editingCatName, setEditingCatName] = useState('');
+  const [confirmClearCategories, setConfirmClearCategories] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingDeleteMember, setPendingDeleteMember] =
     useState<MemberSlot | null>(null);
@@ -112,7 +113,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const handleShareSiteInvite = async () => {
     setStatusNotice(null);
     try {
-      const outcome = await shareTripLedgerSite(trip.tripName);
+      const outcome = await shareTripLedgerSite();
       setStatusNotice({
         type: 'success',
         text:
@@ -360,17 +361,35 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   };
 
   const handleDeleteCategory = (index: number) => {
-    if (trip.categories.length <= 1) return;
     const removed = trip.categories[index];
-    const fallback =
-      trip.categories.find((_, i) => i !== index) ?? 'Miscellaneous';
+    if (removed === undefined) return;
+    const remaining = trip.categories.filter((_, i) => i !== index);
+    const fallback = remaining[0];
     onUpdateTrip((prev) => ({
       ...prev,
       categories: prev.categories.filter((_, i) => i !== index),
-      expenses: prev.expenses.map((exp) =>
-        exp.category === removed ? { ...exp, category: fallback } : exp,
-      ),
+      expenses:
+        fallback !== undefined
+          ? prev.expenses.map((exp) =>
+              exp.category === removed ? { ...exp, category: fallback } : exp,
+            )
+          : prev.expenses,
     }));
+    setConfirmClearCategories(false);
+    setEditingCatIndex(null);
+  };
+
+  const handleClearAllCategories = () => {
+    onUpdateTrip((prev) => ({
+      ...prev,
+      categories: [],
+    }));
+    setConfirmClearCategories(false);
+    setEditingCatIndex(null);
+    setStatusNotice({
+      type: 'success',
+      text: 'All categories cleared. Add your own categories below or restore General defaults anytime.',
+    });
   };
 
   const missingGeneralCategories = DEFAULT_CATEGORIES.filter(
@@ -392,6 +411,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       ...prev,
       categories: [...prev.categories, ...toAdd],
     }));
+    setConfirmClearCategories(false);
     setStatusNotice({
       type: 'success',
       text: `Added ${toAdd.length} general ${toAdd.length === 1 ? 'category' : 'categories'}.`,
@@ -883,16 +903,43 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
 
         {/* Category Manager */}
         <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                 Expense Categories
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Tap any category to rename · Up to {MAX_SLOTS} slots
+                Tap any category to rename, or delete defaults to use only your own · Up to {MAX_SLOTS} slots
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {trip.categories.length > 0 &&
+                (confirmClearCategories ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearCategories(false)}
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClearAllCategories}
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-semibold text-white"
+                    >
+                      Confirm Clear
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearCategories(true)}
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap transition-colors"
+                  >
+                    Clear All
+                  </button>
+                ))}
               {missingGeneralCategories.length > 0 &&
                 trip.categories.length < MAX_SLOTS && (
                   <button
@@ -935,64 +982,74 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             </button>
           </div>
 
-          <ul className="divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
-            {trip.categories.map((cat, idx) => (
-              <li
-                key={`${cat}-${idx}`}
-                className="px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2"
-              >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  {editingCatIndex === idx ? (
-                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                      <input
-                        type="text"
-                        autoComplete="off"
-                        value={editingCatName}
-                        onChange={(e) => setEditingCatName(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') handleSaveCategoryName(idx);
-                          if (e.key === 'Escape') setEditingCatIndex(null);
-                        }}
-                        autoFocus
-                        className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
-                      />
+          {trip.categories.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 dark:border-white/[0.12] bg-slate-50/70 dark:bg-[#0E141E] py-6 px-4 text-center space-y-1">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                No categories configured
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Add your own categories above—only your categories will appear when logging expenses.
+              </p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
+              {trip.categories.map((cat, idx) => (
+                <li
+                  key={`${cat}-${idx}`}
+                  className="px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    {editingCatIndex === idx ? (
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <input
+                          type="text"
+                          autoComplete="off"
+                          value={editingCatName}
+                          onChange={(e) => setEditingCatName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveCategoryName(idx);
+                            if (e.key === 'Escape') setEditingCatIndex(null);
+                          }}
+                          autoFocus
+                          className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveCategoryName(idx)}
+                          className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => handleSaveCategoryName(idx)}
-                        className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold"
+                        onClick={() => {
+                          setEditingCatIndex(idx);
+                          setEditingCatName(cat);
+                        }}
+                        className="text-left text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate py-1"
                       >
-                        Save
+                        {cat}
                       </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingCatIndex(idx);
-                        setEditingCatName(cat);
-                      }}
-                      className="text-left text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate py-1"
-                    >
-                      {cat}
-                    </button>
-                  )}
-                </div>
+                    )}
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCategory(idx)}
-                  disabled={trip.categories.length <= 1}
-                  aria-label={`Delete category ${cat}`}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 disabled:opacity-30 shrink-0"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCategory(idx)}
+                    aria-label={`Delete category ${cat}`}
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 

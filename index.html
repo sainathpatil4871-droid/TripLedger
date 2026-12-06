@@ -8,31 +8,31 @@
     <meta name="apple-mobile-web-app-title" content="TripLedger" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href="https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/" />
+    <link rel="canonical" href="https://tripledger.trip-portal.workers.dev/" />
 
     <title>TripLedger – Group &amp; Family Trip Expense Tracker</title>
     <meta
       name="description"
-      content="Split group travel expenses fairly by family headcount, track shared pool funds &amp; settlements, and export 5-tab Excel &amp; PDF reports—100% offline."
+      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
     />
 
     <!-- OpenGraph Social Preview Card (WhatsApp, Telegram, iMessage, Slack, Discord, Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TripLedger" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/" />
+    <meta property="og:url" content="https://tripledger.trip-portal.workers.dev/" />
     <meta property="og:title" content="TripLedger – Group &amp; Family Trip Expense Tracker" />
     <meta
       property="og:description"
-      content="Split group travel expenses fairly by family headcount, track shared pool funds &amp; settlements, and export 5-tab Excel &amp; PDF reports—100% offline."
+      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
     />
     <meta
       property="og:image"
-      content="https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/og-share.jpg"
+      content="https://tripledger.trip-portal.workers.dev/og-share.jpg"
     />
     <meta
       property="og:image:secure_url"
-      content="https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/og-share.jpg"
+      content="https://tripledger.trip-portal.workers.dev/og-share.jpg"
     />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1376" />
@@ -47,11 +47,11 @@
     <meta name="twitter:title" content="TripLedger – Group &amp; Family Trip Expense Tracker" />
     <meta
       name="twitter:description"
-      content="Split group travel expenses fairly by family headcount, track shared pool funds &amp; settlements, and export 5-tab Excel &amp; PDF reports—100% offline."
+      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
     />
     <meta
       name="twitter:image"
-      content="https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/og-share.jpg"
+      content="https://tripledger.trip-portal.workers.dev/og-share.jpg"
     />
     <meta
       name="twitter:image:alt"
@@ -66,9 +66,9 @@
         "name": "TripLedger",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "All",
-        "url": "https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/",
-        "image": "https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/og-share.jpg",
-        "description": "Split group travel expenses fairly by family headcount, track shared pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline.",
+        "url": "https://tripledger.trip-portal.workers.dev/",
+        "image": "https://tripledger.trip-portal.workers.dev/og-share.jpg",
+        "description": "Split trip bills by family headcount, track pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -88,9 +88,10 @@
           typeof window !== 'undefined' &&
           window.location &&
           /^https?:$/.test(window.location.protocol) &&
-          window.location.hostname !== 'localhost'
+          window.location.hostname !== 'localhost' &&
+          !window.location.hostname.endsWith('.run.app')
         ) {
-          var liveUrl = window.location.origin + window.location.pathname;
+          var liveUrl = window.location.origin + '/';
           var canonicalEl = document.querySelector('link[rel="canonical"]');
           if (canonicalEl) canonicalEl.setAttribute('href', liveUrl);
           var ogUrlEl = document.querySelector('meta[property="og:url"]');

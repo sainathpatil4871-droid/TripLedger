@@ -1,25 +1,29 @@
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 
-const FALLBACK_PUBLIC_URL =
-  'https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app/';
+const OFFICIAL_SITE_URL = 'https://tripledger.trip-portal.workers.dev/';
 
 export function getShareableSiteUrl(): string {
   if (typeof window !== 'undefined' && window.location) {
     const { protocol, hostname, origin } = window.location;
+    const isInternalPreview =
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname.endsWith('.run.app') ||
+      hostname.endsWith('.googleusercontent.com');
+
     if (
       (protocol === 'https:' || protocol === 'http:') &&
-      hostname !== 'localhost' &&
-      hostname !== '127.0.0.1' &&
+      !isInternalPreview &&
       !Capacitor.isNativePlatform()
     ) {
       return `${origin}/`;
     }
   }
-  return FALLBACK_PUBLIC_URL;
+  return OFFICIAL_SITE_URL;
 }
 
-export function buildFormattedSiteSharePayload(tripName?: string): {
+export function buildFormattedSiteSharePayload(): {
   title: string;
   url: string;
   summaryText: string;
@@ -27,19 +31,16 @@ export function buildFormattedSiteSharePayload(tripName?: string): {
 } {
   const url = getShareableSiteUrl();
   const title = 'TripLedger — Group & Family Trip Expense Tracker';
-  const summaryText = tripName
-    ? `Track "${tripName}" & group travel bills with TripLedger — split by family headcount, track pool deposits & instant settlements, and export 5-tab Excel & PDF reports (100% offline).`
-    : 'Split group travel expenses fairly by family headcount, track shared pool funds & instant settlements, and export 5-tab Excel & PDF reports — 100% offline on your device.';
+  const summaryText =
+    'Split group travel bills fairly by family headcount, track shared pool funds & instant settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.';
 
-  const fullMessage = `${title}\n${summaryText}\n\nOpen TripLedger: ${url}`;
+  const fullMessage = `${title}\n${summaryText}\n\n${url}`;
   return { title, url, summaryText, fullMessage };
 }
 
-export async function shareTripLedgerSite(
-  tripName?: string,
-): Promise<'shared' | 'copied'> {
+export async function shareTripLedgerSite(): Promise<'shared' | 'copied'> {
   const { title, url, summaryText, fullMessage } =
-    buildFormattedSiteSharePayload(tripName);
+    buildFormattedSiteSharePayload();
 
   if (Capacitor.isNativePlatform()) {
     await Share.share({
@@ -55,7 +56,7 @@ export async function shareTripLedgerSite(
     try {
       await navigator.share({
         title,
-        text: `${title}\n${summaryText}\n\n`,
+        text: `${title}\n${summaryText}`,
         url,
       });
       return 'shared';

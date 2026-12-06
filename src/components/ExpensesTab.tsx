@@ -8,7 +8,6 @@ import {
   Users,
 } from 'lucide-react';
 import {
-  DEFAULT_CATEGORIES,
   MAX_SLOTS,
   TripAnalytics,
   TripExpense,
@@ -43,8 +42,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [date, setDate] = useState(todayISO());
-  const [category, setCategory] = useState(trip.categories[0] ?? 'Miscellaneous');
-  const [addingCustomCat, setAddingCustomCat] = useState(false);
+  const [category, setCategory] = useState(trip.categories[0] ?? '');
+  const [addingCustomCat, setAddingCustomCat] = useState(trip.categories.length === 0);
   const [customCatInput, setCustomCatInput] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
@@ -55,11 +54,21 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [formError, setFormError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const activeCategoryFilter =
+    categoryFilter === 'ALL' || trip.categories.includes(categoryFilter)
+      ? categoryFilter
+      : 'ALL';
+
   const openNewExpense = React.useCallback(() => {
     setEditingId(null);
     setDate(todayISO());
-    setCategory(trip.categories[0] ?? DEFAULT_CATEGORIES[0] ?? 'Miscellaneous');
-    setAddingCustomCat(false);
+    if (trip.categories.length === 0) {
+      setCategory('');
+      setAddingCustomCat(true);
+    } else {
+      setCategory(trip.categories[0]);
+      setAddingCustomCat(false);
+    }
     setCustomCatInput('');
     setDescription('');
     setAmount('');
@@ -85,8 +94,13 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     setEditingId(exp.id);
     setDate(exp.date);
     setCategory(exp.category);
-    setAddingCustomCat(false);
-    setCustomCatInput('');
+    if (trip.categories.length === 0) {
+      setAddingCustomCat(true);
+      setCustomCatInput(exp.category);
+    } else {
+      setAddingCustomCat(false);
+      setCustomCatInput('');
+    }
     setDescription(exp.description);
     setAmount(String(exp.amount));
     setPaidBy(exp.paidBy);
@@ -116,7 +130,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     const q = searchQuery.trim().toLowerCase();
     return analytics.expensesComputed
       .filter(({ expense }) => {
-        if (categoryFilter !== 'ALL' && expense.category !== categoryFilter) {
+        if (activeCategoryFilter !== 'ALL' && expense.category !== activeCategoryFilter) {
           return false;
         }
         if (!q) return true;
@@ -130,7 +144,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       })
       .slice()
       .sort((a, b) => b.expense.date.localeCompare(a.expense.date));
-  }, [analytics.expensesComputed, categoryFilter, memberNameById, searchQuery]);
+  }, [analytics.expensesComputed, activeCategoryFilter, memberNameById, searchQuery]);
 
   const activeTotalHeads = useMemo(() => {
     return trip.members.reduce((sum, m) => {
@@ -166,11 +180,17 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       }
     }
 
-    const chosenCategory = addingCustomCat
-      ? customCatInput.trim() || category || trip.categories[0] || 'Miscellaneous'
-      : category || trip.categories[0] || 'Miscellaneous';
+    const isCustomEntry = addingCustomCat || trip.categories.length === 0;
+    const chosenCategory = isCustomEntry
+      ? customCatInput.trim()
+      : category || trip.categories[0] || '';
 
-    if (addingCustomCat && customCatInput.trim() && onAddCategory) {
+    if (!chosenCategory) {
+      setFormError('Enter a category name for this expense.');
+      return;
+    }
+
+    if (isCustomEntry && customCatInput.trim() && onAddCategory) {
       onAddCategory(customCatInput.trim());
     }
 
@@ -238,7 +258,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           type="button"
           onClick={() => setCategoryFilter('ALL')}
           className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
-            categoryFilter === 'ALL'
+            activeCategoryFilter === 'ALL'
               ? 'bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-500'
               : 'bg-white dark:bg-[#131A26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#192231]'
           }`}
@@ -247,8 +267,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
         </button>
         {trip.categories.map((cat) => {
           const count = trip.expenses.filter((e) => e.category === cat).length;
-          if (count === 0 && categoryFilter !== cat) return null;
-          const active = categoryFilter === cat;
+          if (count === 0 && activeCategoryFilter !== cat) return null;
+          const active = activeCategoryFilter === cat;
           return (
             <button
               key={cat}
@@ -452,21 +472,22 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 >
                   Category
                 </label>
-                {trip.categories.length < MAX_SLOTS && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddingCustomCat((prev) => !prev);
-                      setCustomCatInput('');
-                    }}
-                    className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
-                  >
-                    {addingCustomCat ? 'Choose Existing' : '+ New Category'}
-                  </button>
-                )}
+                {trip.categories.length > 0 &&
+                  trip.categories.length < MAX_SLOTS && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddingCustomCat((prev) => !prev);
+                        setCustomCatInput('');
+                      }}
+                      className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
+                    >
+                      {addingCustomCat ? 'Choose Existing' : '+ New Category'}
+                    </button>
+                  )}
               </div>
 
-              {addingCustomCat ? (
+              {addingCustomCat || trip.categories.length === 0 ? (
                 <div className="flex items-center gap-1.5">
                   <input
                     id="exp-cat"
@@ -475,7 +496,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                     autoFocus
                     value={customCatInput}
                     onChange={(e) => setCustomCatInput(e.target.value)}
-                    placeholder="e.g., Parking, Laundry"
+                    placeholder="e.g., Travel, Stay, Food"
                     className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                   {onAddCategory && (
@@ -503,7 +524,10 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
                 >
-                  {trip.categories.map((cat) => (
+                  {(category && !trip.categories.includes(category)
+                    ? [category, ...trip.categories]
+                    : trip.categories
+                  ).map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>

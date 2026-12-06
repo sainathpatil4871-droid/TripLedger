@@ -929,9 +929,6 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
       categories.push(cat);
     }
   }
-  if (categories.length === 0) {
-    categories.push(...DEFAULT_CATEGORIES);
-  }
 
   const ensureMember = (name: string): MemberSlot | null => {
     const clean = name.trim();
@@ -1038,6 +1035,10 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
         partialHeads,
       });
     }
+  }
+
+  if (categories.length === 0 && expenses.length === 0) {
+    categories.push(...DEFAULT_CATEGORIES);
   }
 
   // Parse Settled Transfers from Tab 5 Section B (Rows 35-54)

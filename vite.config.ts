@@ -5,8 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-const DEFAULT_PUBLIC_APP_URL =
-  'https://ais-pre-tiy6wyqms5w6rgt6ytfdae-557041394761.asia-northeast1.run.app';
+const DEFAULT_PUBLIC_APP_URL = 'https://tripledger.trip-portal.workers.dev';
 
 export default defineConfig(() => {
   const configuredAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
