@@ -101,26 +101,30 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
     <div className="space-y-5">
       {/* Pool Cash Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5">
+        <div className="bg-slate-900 dark:bg-slate-800/95 dark:border dark:border-slate-700/80 text-white rounded-2xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-300">Pool Collected</p>
           <p className="text-lg sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate">
             {formatAmount(analytics.totalPoolCollected, trip.currency)}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500">Spent from Pool</p>
-          <p className="text-lg sm:text-2xl font-bold font-display tabular-nums text-slate-950 mt-1.5 truncate">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Spent from Pool
+          </p>
+          <p className="text-lg sm:text-2xl font-bold font-display tabular-nums text-slate-950 dark:text-white mt-1.5 truncate">
             {formatAmount(analytics.paidFromPool, trip.currency)}
           </p>
         </div>
-        <div className="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex sm:block items-center justify-between gap-4">
+        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 flex sm:block items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500">Pool Cash Left</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Pool Cash Left
+            </p>
             <p
               className={`text-lg sm:text-2xl font-bold font-display tabular-nums sm:mt-1.5 truncate ${
                 round2(analytics.remainingPoolCash) < 0
-                  ? 'text-rose-700'
-                  : 'text-teal-700'
+                  ? 'text-rose-700 dark:text-rose-400'
+                  : 'text-teal-700 dark:text-teal-400'
               }`}
             >
               {formatAmount(analytics.remainingPoolCash, trip.currency)}
@@ -128,15 +132,17 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
           </div>
           {analytics.totalPoolCollected > 0 && (
             <div className="w-28 sm:w-full sm:mt-2.5 space-y-1 shrink-0">
-              <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${
-                    round2(analytics.remainingPoolCash) < 0 ? 'bg-rose-600' : 'bg-teal-600'
+                    round2(analytics.remainingPoolCash) < 0
+                      ? 'bg-rose-600 dark:bg-rose-500'
+                      : 'bg-teal-600 dark:bg-teal-500'
                   }`}
                   style={{ width: `${utilizationPct}%` }}
                 />
               </div>
-              <p className="text-[11px] text-slate-400 tabular-nums text-right sm:text-left">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums text-right sm:text-left">
                 {utilizationPct.toFixed(0)}% used
               </p>
             </div>
@@ -147,10 +153,10 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
       {/* Header + Desktop Add Button */}
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="font-display text-lg font-bold text-slate-950">
+          <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
             Common Pool Deposits
           </h2>
-          <p className="text-xs text-slate-500 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {trip.poolDeposits.length}{' '}
             {trip.poolDeposits.length === 1 ? 'entry' : 'entries'} recorded
           </p>
@@ -158,7 +164,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
         <button
           type="button"
           onClick={openAddDeposit}
-          className="hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap"
+          className="hidden lg:inline-flex min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>Add Deposit</span>
@@ -166,20 +172,20 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
       </div>
 
       {/* Deposits List */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
         {sortedDeposits.length === 0 ? (
           <div className="p-10 text-center space-y-2.5">
-            <Wallet className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="font-display text-base font-bold text-slate-900">
+            <Wallet className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+            <p className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
               No common pool deposits yet
             </p>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
               Log upfront cash or UPI pool contributions collected from members before or during the trip.
             </p>
             <button
               type="button"
               onClick={openAddDeposit}
-              className="mt-2 inline-flex min-h-[44px] px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-1.5 transition-colors"
+              className="mt-2 inline-flex min-h-[44px] px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold items-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Add First Deposit</span>
@@ -191,18 +197,18 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               key={dep.id}
               type="button"
               onClick={() => openEditDeposit(dep)}
-              className="w-full text-left p-4 sm:px-5 hover:bg-slate-50 active:bg-slate-100/70 transition-colors flex items-center justify-between gap-3"
+              className="w-full text-left p-4 sm:px-5 hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100/70 dark:active:bg-slate-800 transition-colors flex items-center justify-between gap-3"
             >
               <div className="min-w-0 space-y-1">
-                <p className="text-sm font-semibold text-slate-950 truncate">
+                <p className="text-sm font-semibold text-slate-950 dark:text-slate-100 truncate">
                   {memberNameById[dep.memberId] ?? 'Unknown Member'}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {dep.date} · {dep.paymentMode}
                   {dep.notes ? ` · ${dep.notes}` : ''}
                 </p>
               </div>
-              <span className="text-base font-bold font-display tabular-nums text-teal-700 shrink-0">
+              <span className="text-base font-bold font-display tabular-nums text-teal-700 dark:text-teal-400 shrink-0">
                 +{formatAmount(dep.amount, trip.currency)}
               </span>
             </button>
@@ -214,7 +220,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
       <button
         type="button"
         onClick={openAddDeposit}
-        className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap"
+        className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap"
       >
         <Plus className="w-5 h-5" />
         <span>Add Deposit</span>
@@ -233,7 +239,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                 type="button"
                 onClick={() => setConfirmDelete(true)}
                 aria-label="Delete deposit"
-                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center"
+                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-700 dark:text-rose-400 flex items-center justify-center"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -243,7 +249,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Cancel
                 </button>
@@ -262,7 +268,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               <button
                 type="submit"
                 form="deposit-sheet-form"
-                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold"
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold"
               >
                 {editingId ? 'Save Deposit' : 'Add Pool Deposit'}
               </button>
@@ -277,7 +283,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
           className="space-y-4"
         >
           {formError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 text-xs font-medium text-rose-800 dark:text-rose-200">
               {formError}
             </div>
           )}
@@ -285,7 +291,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
           <div>
             <label
               htmlFor="dep-member"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
               Member Name
             </label>
@@ -293,7 +299,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               id="dep-member"
               value={memberId}
               onChange={(e) => setMemberId(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
             >
               {trip.members.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -307,7 +313,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
             <div>
               <label
                 htmlFor="dep-amount"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Amount ({trip.currency})
               </label>
@@ -322,13 +328,13 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base font-display font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="dep-date"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Date
               </label>
@@ -338,13 +344,13 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Payment Mode
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -355,8 +361,8 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
                   onClick={() => setPaymentMode(mode)}
                   className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
                     paymentMode === mode
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-600'
+                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {mode}
@@ -368,7 +374,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
           <div>
             <label
               htmlFor="dep-notes"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
               Notes / Remarks
             </label>
@@ -379,7 +385,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., Initial pool advance"
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
         </form>

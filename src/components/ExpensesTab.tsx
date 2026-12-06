@@ -211,21 +211,21 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       {/* Header + Search + Desktop Add Action */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             autoComplete="off"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search bills, notes, or payer..."
-            className="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
+            className="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
           />
         </div>
 
         <button
           type="button"
           onClick={openNewExpense}
-          className="hidden lg:inline-flex min-h-[46px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+          className="hidden lg:inline-flex min-h-[46px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold items-center gap-2 transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add Expense</span>
@@ -239,8 +239,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           onClick={() => setCategoryFilter('ALL')}
           className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
             categoryFilter === 'ALL'
-              ? 'bg-slate-900 text-white border-slate-900'
-              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              ? 'bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-600'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
           }`}
         >
           All ({trip.expenses.length})
@@ -256,8 +256,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               onClick={() => setCategoryFilter(cat)}
               className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors ${
                 active
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-slate-900 dark:bg-teal-600 text-white border-slate-900 dark:border-teal-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {cat} ({count})
@@ -267,16 +267,16 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       </div>
 
       {/* Expense List */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
         {filteredExpenses.length === 0 ? (
           <div className="p-10 text-center space-y-2.5">
-            <Receipt className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="font-display text-base font-bold text-slate-900">
+            <Receipt className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+            <p className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
               {trip.expenses.length === 0
                 ? 'No trip expenses logged yet'
                 : 'No expenses match your filter'}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {trip.expenses.length === 0
                 ? 'Tap + Add Expense to record your first group or partial bill.'
                 : 'Try clearing the search query or switching category.'}
@@ -290,16 +290,16 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 key={expense.id}
                 type="button"
                 onClick={() => openEditExpense(expense)}
-                className="w-full text-left p-4 sm:px-5 hover:bg-slate-50/90 active:bg-slate-100/70 transition-colors flex items-start justify-between gap-3"
+                className="w-full text-left p-4 sm:px-5 hover:bg-slate-50/90 dark:hover:bg-slate-800/60 active:bg-slate-100/70 dark:active:bg-slate-800 transition-colors flex items-start justify-between gap-3"
               >
                 <div className="min-w-0 space-y-1">
-                  <span className="block text-sm font-semibold text-slate-950 truncate">
+                  <span className="block text-sm font-semibold text-slate-950 dark:text-slate-100 truncate">
                     {expense.description}
                   </span>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {expense.date} · {expense.category} · Paid by {paidByName}
                   </p>
-                  <p className="text-xs font-medium text-teal-800 tabular-nums">
+                  <p className="text-xs font-medium text-teal-800 dark:text-teal-400 tabular-nums">
                     {expense.isPartialSplit
                       ? `Partial Split · ${totalHeads} heads`
                       : `Full Group · ${totalHeads} heads`}
@@ -307,7 +307,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-base font-bold font-display tabular-nums text-slate-950">
+                  <span className="text-base font-bold font-display tabular-nums text-slate-950 dark:text-slate-100">
                     {formatAmount(expense.amount, trip.currency)}
                   </span>
                 </div>
@@ -334,7 +334,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 type="button"
                 onClick={() => setConfirmDelete(true)}
                 aria-label="Delete expense"
-                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center transition-colors"
+                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-700 dark:text-rose-400 flex items-center justify-center transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -344,7 +344,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Cancel
                 </button>
@@ -363,7 +363,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               <button
                 type="submit"
                 form="expense-sheet-form"
-                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold transition-colors"
               >
                 {editingId ? 'Save Changes' : 'Save Expense'}
               </button>
@@ -378,7 +378,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           className="space-y-4"
         >
           {formError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 text-xs font-medium text-rose-800 dark:text-rose-200">
               {formError}
             </div>
           )}
@@ -387,7 +387,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
             <div>
               <label
                 htmlFor="exp-date"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Date
               </label>
@@ -397,14 +397,14 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
               />
             </div>
 
             <div>
               <label
                 htmlFor="exp-amount"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Amount ({trip.currency})
               </label>
@@ -419,7 +419,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-base font-display font-semibold text-slate-900 tabular-nums"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base font-display font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 tabular-nums"
               />
             </div>
           </div>
@@ -427,7 +427,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           <div>
             <label
               htmlFor="exp-desc"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
               Description
             </label>
@@ -439,7 +439,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g., Highway Toll, Beach Shack Lunch"
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
 
@@ -448,7 +448,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="exp-cat"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Category
                 </label>
@@ -459,7 +459,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                       setAddingCustomCat((prev) => !prev);
                       setCustomCatInput('');
                     }}
-                    className="text-[11px] font-semibold text-teal-700 hover:underline whitespace-nowrap"
+                    className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
                   >
                     {addingCustomCat ? 'Choose Existing' : '+ New Category'}
                   </button>
@@ -476,7 +476,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                     value={customCatInput}
                     onChange={(e) => setCustomCatInput(e.target.value)}
                     placeholder="e.g., Parking, Laundry"
-                    className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-teal-600 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-teal-600 dark:border-teal-500 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                   {onAddCategory && (
                     <button
@@ -490,7 +490,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                         setAddingCustomCat(false);
                         setCustomCatInput('');
                       }}
-                      className="min-h-[44px] px-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-semibold shrink-0"
+                      className="min-h-[44px] px-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-40 text-white text-xs font-semibold shrink-0"
                     >
                       Add
                     </button>
@@ -501,7 +501,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                   id="exp-cat"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
                 >
                   {trip.categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -515,7 +515,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
             <div>
               <label
                 htmlFor="exp-paidby"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Paid By
               </label>
@@ -523,7 +523,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 id="exp-paidby"
                 value={paidBy}
                 onChange={(e) => setPaidBy(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
               >
                 <option value="Common Pool">Common Pool</option>
                 {trip.members.map((m) => (
@@ -538,7 +538,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           <div>
             <label
               htmlFor="exp-notes"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
               Notes / Bill Ref (Optional)
             </label>
@@ -549,30 +549,30 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Receipt #, remarks..."
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
 
           {/* Split Mode Segmented Toggle */}
-          <div className="pt-2 border-t border-slate-200/80 space-y-3">
+          <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-teal-700" />
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 Split Method
               </span>
-              <span className="text-xs font-medium text-slate-500 tabular-nums">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                 {activeTotalHeads} participating heads
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button
                 type="button"
                 onClick={() => setIsPartialSplit(false)}
                 className={`min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   !isPartialSplit
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-950'
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
                 }`}
               >
                 Split by Default Family Count
@@ -582,8 +582,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                 onClick={() => setIsPartialSplit(true)}
                 className={`min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   isPartialSplit
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-950'
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
                 }`}
               >
                 Custom Partial Riders
@@ -593,28 +593,28 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
             {isPartialSplit && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Locked to each family&apos;s headcount (0 to max)
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleSetAllPartial(true)}
-                      className="text-[11px] font-semibold text-teal-700 hover:underline"
+                      className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline"
                     >
                       Defaults
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSetAllPartial(false)}
-                      className="text-[11px] font-semibold text-slate-500 hover:underline"
+                      className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:underline"
                     >
                       Zero All
                     </button>
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
                   {trip.members.map((m) => {
                     const count = Math.min(m.defaultHeadcount, partialHeads[m.id] ?? 0);
                     const estShare =
@@ -624,13 +624,13 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                     return (
                       <div
                         key={m.id}
-                        className="px-3 py-2 bg-white flex items-center justify-between gap-2"
+                        className="px-3 py-2 bg-white dark:bg-slate-900 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-950 truncate">
+                          <p className="text-xs font-semibold text-slate-950 dark:text-slate-100 truncate">
                             {m.name}
                           </p>
-                          <p className="text-[11px] text-slate-400 tabular-nums">
+                          <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                             {count}/{m.defaultHeadcount} heads · Est:{' '}
                             {formatAmount(estShare, trip.currency)}
                           </p>
@@ -644,11 +644,11 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                               handlePartialDelta(m.id, m.defaultHeadcount, -1)
                             }
                             aria-label={`Decrease riders for ${m.name}`}
-                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
+                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-35 flex items-center justify-center text-slate-700 dark:text-slate-200"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-9 text-center text-sm font-bold font-display tabular-nums text-slate-950">
+                          <span className="w-9 text-center text-sm font-bold font-display tabular-nums text-slate-950 dark:text-slate-100">
                             {count}
                           </span>
                           <button
@@ -658,7 +658,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                               handlePartialDelta(m.id, m.defaultHeadcount, 1)
                             }
                             aria-label={`Increase riders for ${m.name}`}
-                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
+                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-35 flex items-center justify-center text-slate-700 dark:text-slate-200"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>

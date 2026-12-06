@@ -8,8 +8,10 @@ import {
   FolderOpen,
   HelpCircle,
   Minus,
+  Moon,
   Plus,
   Share2,
+  Sun,
   Trash2,
   UserPlus,
   Users,
@@ -24,10 +26,13 @@ import {
 import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { createId } from '../utils/storage';
+import { ThemeMode } from '../utils/theme';
 import { BottomSheet } from './BottomSheet';
 
 interface SettingsSyncTabProps {
   trip: TripState;
+  theme: ThemeMode;
+  onToggleTheme: (nextTheme?: ThemeMode) => void;
   onUpdateTrip: (updater: (prev: TripState) => TripState) => void;
   onReplaceTrip: (next: TripState) => void;
   onBackToAllTrips: () => void;
@@ -37,6 +42,8 @@ interface SettingsSyncTabProps {
 
 export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   trip,
+  theme,
+  onToggleTheme,
   onUpdateTrip,
   onReplaceTrip,
   onBackToAllTrips,
@@ -373,8 +380,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         <div
           className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium ${
             statusNotice.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
+              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900/70 text-emerald-900 dark:text-emerald-200'
+              : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-900/70 text-rose-800 dark:text-rose-200'
           }`}
         >
           {statusNotice.type === 'success' ? (
@@ -386,23 +393,73 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         </div>
       )}
 
+      {/* Appearance / Dark Mode Card */}
+      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
+            {theme === 'dark' ? (
+              <Moon className="w-5 h-5" />
+            ) : (
+              <Sun className="w-5 h-5" />
+            )}
+          </div>
+          <div>
+            <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+              Appearance
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Switch between Light Mode and Dark Mode across the entire app.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            aria-pressed={theme === 'light'}
+            onClick={() => onToggleTheme('light')}
+            className={`min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+              theme === 'light'
+                ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
+            }`}
+          >
+            <Sun className="w-4 h-4" />
+            <span>Light</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={theme === 'dark'}
+            onClick={() => onToggleTheme('dark')}
+            className={`min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+              theme === 'dark'
+                ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
+            }`}
+          >
+            <Moon className="w-4 h-4" />
+            <span>Dark</span>
+          </button>
+        </div>
+      </section>
+
       {/* Direct Excel Sync Card */}
-      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-slate-950">
+            <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
               5-Tab Excel Workbook Sync
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
               Offline on-device generation &amp; import with live Excel formulas across Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenHelp}
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <HelpCircle className="w-4 h-4 text-teal-700" />
+            <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             <span>Field Guide</span>
           </button>
         </div>
@@ -420,7 +477,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             type="button"
             disabled={busyExcel}
             onClick={() => handleDownloadOrShare('download')}
-            className="min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>Download Excel (.xlsx)</span>
@@ -430,7 +487,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             type="button"
             disabled={busyExcel}
             onClick={() => handleDownloadOrShare('share')}
-            className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Share Excel (.xlsx)</span>
@@ -440,18 +497,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             type="button"
             disabled={busyExcel}
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0" />
+            <FileSpreadsheet className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
             <span>Import Excel (.xls / .xlsx)</span>
           </button>
 
           <button
             type="button"
             onClick={onBackToAllTrips}
-            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <FolderOpen className="w-4 h-4 text-teal-700 shrink-0" />
+            <FolderOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
             <span>All Saved Trips / New Trip</span>
           </button>
 
@@ -459,7 +516,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="sm:col-span-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-800 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+              className="sm:col-span-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
               <span>Delete This Trip Permanently</span>
@@ -469,7 +526,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="flex-1 min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                className="flex-1 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
                 Keep Trip
               </button>
@@ -487,8 +544,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           )}
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <span className="text-xs text-slate-500">
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Want a ready-to-import 5-lead Konkan Trip workbook?
           </span>
           <button
@@ -506,7 +563,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 setBusyExcel(false);
               }
             }}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Konkan Sample (.xlsx)</span>
@@ -515,15 +572,15 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       </section>
 
       {/* Trip Name & Currency */}
-      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
-        <h2 className="font-display text-lg font-bold text-slate-950">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+        <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
           Trip Details
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
               htmlFor="settings-trip-name"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
               Trip Name
             </label>
@@ -535,12 +592,12 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               onChange={(e) =>
                 onUpdateTrip((prev) => ({ ...prev, tripName: e.target.value }))
               }
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Currency Symbol
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -553,8 +610,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                   }
                   className={`min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-sm font-semibold border transition-colors ${
                     trip.currency === sym
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-600'
+                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {sym}
@@ -568,17 +625,17 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       {/* Members & Categories Split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Member / Family CRUD */}
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-950">
+              <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                 Leads &amp; People Under Lead
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Up to {MAX_SLOTS} slots · Syncs all splits &amp; dropdowns
               </p>
             </div>
-            <span className="text-xs font-medium text-slate-500 tabular-nums">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
               {trip.members.length}/{MAX_SLOTS}
             </span>
           </div>
@@ -587,8 +644,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             <div
               className={`flex items-start gap-2 p-3 rounded-xl border text-xs font-medium ${
                 memberNotice.type === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-rose-50 border-rose-200 text-rose-800'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900/70 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-900/70 text-rose-800 dark:text-rose-200'
               }`}
             >
               {memberNotice.type === 'success' ? (
@@ -601,7 +658,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           )}
 
           {/* Simplified Add Lead + Under-Head Box */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/45 p-3.5 space-y-3">
             <input
               type="text"
               autoComplete="off"
@@ -614,14 +671,14 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 }
               }}
               placeholder="Lead name (e.g., Suresh)"
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
 
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 People under lead
               </span>
-              <span className="text-xs font-semibold text-teal-800 tabular-nums">
+              <span className="text-xs font-semibold text-teal-800 dark:text-teal-400 tabular-nums">
                 {underHeads === 0
                   ? '1 Lead only = 1 head'
                   : `1 Lead + ${underHeads} under = ${1 + underHeads} heads`}
@@ -637,8 +694,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                     onClick={() => setUnderHeads(preset)}
                     className={`min-h-[44px] px-1 rounded-xl text-xs font-semibold border transition-colors ${
                       underHeads === preset
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-600'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {preset === 0 ? 'Solo' : `+${preset}`}
@@ -647,15 +704,15 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-0.5">
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Custom people under lead
                 </span>
-                <div className="flex items-center border border-slate-300 rounded-xl bg-white h-[44px]">
+                <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 h-[44px]">
                   <button
                     type="button"
                     onClick={() => setUnderHeads((h) => Math.max(0, h - 1))}
                     aria-label="Decrease people under lead"
-                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 dark:text-slate-300"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -672,13 +729,13 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       )
                     }
                     aria-label="Custom people under lead"
-                    className="w-10 text-center text-sm font-bold font-display text-slate-900 bg-transparent focus:outline-none tabular-nums"
+                    className="w-10 text-center text-sm font-bold font-display text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none tabular-nums"
                   />
                   <button
                     type="button"
                     onClick={() => setUnderHeads((h) => Math.min(29, h + 1))}
                     aria-label="Increase people under lead"
-                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 dark:text-slate-300"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -690,7 +747,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               type="button"
               onClick={handleAddMember}
               disabled={trip.members.length >= MAX_SLOTS}
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4" />
               <span>
@@ -701,16 +758,16 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           </div>
 
           {/* Member Rows */}
-          <ul className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
             {trip.members.map((m, idx) => {
               const under = Math.max(0, m.defaultHeadcount - 1);
               return (
                 <li
                   key={m.id}
-                  className="px-3.5 py-2.5 bg-white flex items-center justify-between gap-2"
+                  className="px-3.5 py-2.5 bg-white dark:bg-slate-900 flex items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5">
+                    <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     {editingMemberId === m.id ? (
@@ -725,12 +782,12 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                             if (e.key === 'Escape') setEditingMemberId(null);
                           }}
                           autoFocus
-                          className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 text-sm"
+                          className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-500 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveMemberName(m)}
-                          className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
+                          className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold"
                         >
                           Save
                         </button>
@@ -744,10 +801,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                         }}
                         className="text-left min-w-0 py-0.5"
                       >
-                        <span className="block text-sm font-medium text-slate-950 hover:text-teal-700 truncate">
+                        <span className="block text-sm font-medium text-slate-950 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 truncate">
                           {m.name}
                         </span>
-                        <span className="block text-[11px] text-slate-500 tabular-nums">
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                           {under === 0
                             ? 'Solo lead · 1 head'
                             : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
@@ -761,18 +818,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       type="button"
                       onClick={() => handleMemberHeadDelta(m, -1)}
                       aria-label={`Decrease headcount for ${m.name}`}
-                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-6 text-center text-xs font-bold font-display tabular-nums text-slate-950">
+                    <span className="w-6 text-center text-xs font-bold font-display tabular-nums text-slate-950 dark:text-slate-100">
                       {m.defaultHeadcount}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleMemberHeadDelta(m, 1)}
                       aria-label={`Increase headcount for ${m.name}`}
-                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -780,7 +837,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       type="button"
                       onClick={() => requestDeleteMember(m)}
                       aria-label={`Remove ${m.name}`}
-                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -792,13 +849,13 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         </section>
 
         {/* Category Manager */}
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-950">
+              <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                 Expense Categories
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Tap any category to rename · Up to {MAX_SLOTS} slots
               </p>
             </div>
@@ -808,12 +865,12 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                   <button
                     type="button"
                     onClick={handleAddGeneralDefaults}
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-[11px] font-semibold text-teal-800 whitespace-nowrap transition-colors"
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-teal-200 dark:border-teal-800/70 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-950 text-[11px] font-semibold text-teal-800 dark:text-teal-300 whitespace-nowrap transition-colors"
                   >
                     + Add General
                   </button>
                 )}
-              <span className="text-xs font-medium text-slate-500 tabular-nums">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                 {trip.categories.length}/{MAX_SLOTS}
               </span>
             </div>
@@ -832,27 +889,27 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 }
               }}
               placeholder="e.g., Parking, Laundry, Tips"
-              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
             <button
               type="button"
               onClick={handleAddCategory}
               disabled={trip.categories.length >= MAX_SLOTS}
-              className="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               Add
             </button>
           </div>
 
-          <ul className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
             {trip.categories.map((cat, idx) => (
               <li
                 key={`${cat}-${idx}`}
-                className="px-3.5 py-2.5 bg-white flex items-center justify-between gap-2"
+                className="px-3.5 py-2.5 bg-white dark:bg-slate-900 flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums shrink-0 w-5">
+                  <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   {editingCatIndex === idx ? (
@@ -867,12 +924,12 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                           if (e.key === 'Escape') setEditingCatIndex(null);
                         }}
                         autoFocus
-                        className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 text-sm"
+                        className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-500 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
                       />
                       <button
                         type="button"
                         onClick={() => handleSaveCategoryName(idx)}
-                        className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
+                        className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold"
                       >
                         Save
                       </button>
@@ -884,7 +941,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                         setEditingCatIndex(idx);
                         setEditingCatName(cat);
                       }}
-                      className="text-left text-sm font-medium text-slate-950 hover:text-teal-700 truncate py-1"
+                      className="text-left text-sm font-medium text-slate-950 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 truncate py-1"
                     >
                       {cat}
                     </button>
@@ -896,7 +953,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                   onClick={() => handleDeleteCategory(idx)}
                   disabled={trip.categories.length <= 1}
                   aria-label={`Delete category ${cat}`}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 shrink-0"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-30 shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -921,7 +978,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             <button
               type="button"
               onClick={() => setPendingDeleteMember(null)}
-              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold"
+              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
             >
               Cancel
             </button>
@@ -944,10 +1001,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           ).length;
           return (
             <div className="space-y-3">
-              <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                <div className="space-y-1.5 text-xs text-rose-900 leading-relaxed">
-                  <p className="font-semibold text-sm text-rose-950">
+              <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 p-4 flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-rose-900 dark:text-rose-200 leading-relaxed">
+                  <p className="font-semibold text-sm text-rose-950 dark:text-rose-100">
                     Are you sure you want to remove {pendingDeleteMember.name}?
                   </p>
                   <p>
@@ -996,7 +1053,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             <button
               type="button"
               onClick={() => setPendingMemberUpdate(null)}
-              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold"
+              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
             >
               Cancel
             </button>
@@ -1008,7 +1065,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 pendingMemberUpdate.nextHeadcount ===
                   pendingMemberUpdate.member.defaultHeadcount
               }
-              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold"
+              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold"
             >
               {pendingMemberUpdate?.type === 'add'
                 ? 'Yes, Add Member'
@@ -1025,10 +1082,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           if (pendingMemberUpdate.type === 'add') {
             const { member } = pendingMemberUpdate;
             return (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
-                <Users className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
-                  <p className="font-semibold text-sm">
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-200 dark:border-amber-900/70 p-4 flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                  <p className="font-semibold text-sm dark:text-amber-100">
                     Add {member.name} ({member.defaultHeadcount}{' '}
                     {member.defaultHeadcount === 1 ? 'head' : 'heads'}) to this trip?
                   </p>
@@ -1045,10 +1102,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           if (pendingMemberUpdate.type === 'rename') {
             const { member, nextName } = pendingMemberUpdate;
             return (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
-                <Users className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
-                  <p className="font-semibold text-sm">
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-200 dark:border-amber-900/70 p-4 flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                  <p className="font-semibold text-sm dark:text-amber-100">
                     Rename &ldquo;{member.name}&rdquo; to &ldquo;{nextName}&rdquo;?
                   </p>
                   <p>
@@ -1063,10 +1120,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           const nextUnder = Math.max(0, nextHeadcount - 1);
           return (
             <div className="space-y-3">
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
-                <Users className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
-                  <p className="font-semibold text-sm">
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-200 dark:border-amber-900/70 p-4 flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                  <p className="font-semibold text-sm dark:text-amber-100">
                     Update {member.name}&apos;s headcount from{' '}
                     <strong>{member.defaultHeadcount}</strong> to{' '}
                     <strong>{nextHeadcount}</strong>?
@@ -1079,18 +1136,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3.5 py-2.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">
+                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     New Headcount
                   </p>
-                  <p className="text-[11px] text-slate-500 tabular-nums">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                     {nextUnder === 0
                       ? 'Solo lead · 1 head'
                       : `1 lead + ${nextUnder} under = ${nextHeadcount} heads`}
                   </p>
                 </div>
-                <div className="flex items-center border border-slate-300 rounded-xl bg-white h-[44px] shrink-0">
+                <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 h-[44px] shrink-0">
                   <button
                     type="button"
                     onClick={() =>
@@ -1101,11 +1158,11 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       })
                     }
                     aria-label="Decrease new headcount"
-                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 hover:text-slate-900"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-8 text-center text-sm font-bold font-display tabular-nums text-slate-900">
+                  <span className="w-8 text-center text-sm font-bold font-display tabular-nums text-slate-900 dark:text-slate-100">
                     {nextHeadcount}
                   </span>
                   <button
@@ -1118,7 +1175,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                       })
                     }
                     aria-label="Increase new headcount"
-                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 hover:text-slate-900"
+                    className="min-w-[44px] h-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>

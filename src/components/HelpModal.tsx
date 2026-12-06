@@ -65,13 +65,13 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
+          className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold transition-colors"
         >
           Got It
         </button>
       }
     >
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-slate-100 dark:divide-slate-800">
         {HELP_SECTIONS.map((sec) => {
           const Icon = sec.icon;
           return (
@@ -79,17 +79,17 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
               key={sec.num}
               className="py-3.5 first:pt-1 flex items-start gap-3.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-slate-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5">
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900">
-                  <span className="font-mono text-xs text-teal-700 mr-1.5">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-mono text-xs text-teal-700 dark:text-teal-400 mr-1.5">
                     {sec.num}.
                   </span>
                   {sec.title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">
                   {sec.body}
                 </p>
               </div>
@@ -98,14 +98,14 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
         })}
 
         <div className="py-3.5 last:pb-1 flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
             <SlidersHorizontal className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Need to start fresh or change headcounts?
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed mt-1">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">
               Open Settings &amp; Excel to add, rename, or remove leads and categories anytime—all splits and summaries recalculate automatically.
             </p>
           </div>

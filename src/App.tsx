@@ -36,6 +36,7 @@ import {
   saveTripsVaultSync,
   StoredTripsVault,
 } from './utils/storage';
+import { applyTheme, loadTheme, ThemeMode } from './utils/theme';
 
 const NAV_ITEMS: Array<{
   id: TabId;
@@ -86,6 +87,15 @@ export default function App() {
   const [openAddExpenseRequest, setOpenAddExpenseRequest] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const handleToggleTheme = (nextTheme?: ThemeMode) => {
+    setTheme((prev) => nextTheme ?? (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const commitVault = (updater: (prev: StoredTripsVault) => StoredTripsVault) => {
     setVault((prev) => {
@@ -125,6 +135,12 @@ export default function App() {
     if (!trip) return null;
     return computeTripAnalytics(trip);
   }, [trip]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [activeTab, trip?.id]);
 
   const backNavRef = useRef({
     helpOpen: false,
@@ -346,8 +362,8 @@ export default function App() {
 
   if (!hydrated) {
     return (
-      <div className="min-h-dvh bg-[#F5F7F8] flex items-center justify-center">
-        <div className="text-sm font-medium text-slate-500">
+      <div className="min-h-dvh bg-[#F5F7F8] dark:bg-slate-950 flex items-center justify-center">
+        <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
           Loading local trip data...
         </div>
       </div>
@@ -359,6 +375,8 @@ export default function App() {
       <>
         <OnboardingSetup
           savedTrips={vault.trips}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onOpenTrip={handleOpenSavedTrip}
           onDeleteSavedTrip={handleDeleteSavedTrip}
           onCreateTrip={handleCreateOrImportTrip}
@@ -373,28 +391,28 @@ export default function App() {
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
 
   return (
-    <div className="min-h-dvh bg-[#F5F7F8] text-slate-900 flex flex-col lg:flex-row">
+    <div className="min-h-dvh bg-[#F5F7F8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/85 z-30">
-        <div className="px-5 py-5 border-b border-slate-100 space-y-3">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200/85 dark:border-slate-800 z-30">
+        <div className="px-5 py-5 border-b border-slate-100 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-display text-sm font-bold text-teal-700 whitespace-nowrap">
+            <span className="font-display text-sm font-bold text-teal-700 dark:text-teal-400 whitespace-nowrap">
               TripLedger
             </span>
             <button
               type="button"
               onClick={handleBackToWelcome}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-[11px] font-semibold text-slate-700 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
             >
               <FolderOpen className="w-3 h-3" />
               <span>All Trips</span>
             </button>
           </div>
           <div>
-            <h1 className="font-display text-lg font-bold text-slate-950 truncate">
+            <h1 className="font-display text-lg font-bold text-slate-950 dark:text-slate-50 truncate">
               {trip.tripName}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
               {analytics.activeLeadsCount} leads · {analytics.defaultTotalTravellers}{' '}
               travellers
             </p>
@@ -412,13 +430,13 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-teal-50 text-teal-800'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                    ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-950 dark:hover:text-slate-100'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-teal-700' : 'text-slate-400'
+                    active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'
                   }`}
                 />
                 <span>{item.label}</span>
@@ -427,8 +445,8 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-100 space-y-2.5">
-          <div className="rounded-2xl bg-slate-900 text-white p-4 space-y-1">
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div className="rounded-2xl bg-slate-900 dark:bg-slate-800/95 dark:border dark:border-slate-700/80 text-white p-4 space-y-1">
             <span className="block text-[11px] font-medium text-slate-300">
               Total Trip Spend
             </span>
@@ -439,17 +457,17 @@ export default function App() {
           <button
             type="button"
             onClick={handleQuickExport}
-            className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <Download className="w-4 h-4 text-teal-700" />
+            <Download className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             <span>Export 5-Tab Excel</span>
           </button>
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="w-full min-h-[40px] px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-950 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            className="w-full min-h-[40px] px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <HelpCircle className="w-4 h-4 text-teal-700" />
+            <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             <span>Field Guide</span>
           </button>
         </div>
@@ -458,7 +476,7 @@ export default function App() {
       {/* Main Column */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-dvh">
         {/* Compact Sticky Top App Bar (52px + safe top on mobile) */}
-        <header className="sticky top-0 z-30 pt-safe bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <header className="sticky top-0 z-30 pt-safe bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
           <div className="h-[52px] lg:h-16 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1 flex items-center gap-2">
               <button
@@ -466,15 +484,15 @@ export default function App() {
                 onClick={handleBackToWelcome}
                 aria-label="Back to all saved trips"
                 title="All Saved Trips"
-                className="lg:hidden min-h-[44px] min-w-[40px] -ml-1.5 flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 shrink-0"
+                className="lg:hidden min-h-[44px] min-w-[40px] -ml-1.5 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
-              <span className="font-display text-sm lg:text-lg font-bold text-slate-950 truncate">
+              <span className="font-display text-sm lg:text-lg font-bold text-slate-950 dark:text-slate-50 truncate">
                 {trip.tripName}
               </span>
-              <span className="hidden sm:inline text-xs text-slate-300">/</span>
-              <span className="hidden sm:inline text-xs font-medium text-slate-500 whitespace-nowrap">
+              <span className="hidden sm:inline text-xs text-slate-300 dark:text-slate-600">/</span>
+              <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 {activeNav.label}
               </span>
             </div>
@@ -496,7 +514,7 @@ export default function App() {
                     setActiveTab('myview');
                   }
                 }}
-                className="min-h-[40px] max-w-[120px] sm:max-w-[170px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                className="min-h-[40px] max-w-[120px] sm:max-w-[170px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20"
               >
                 <option value="__creator__">Creator View</option>
                 {trip.members.map((m) => (
@@ -511,7 +529,7 @@ export default function App() {
                 onClick={() => setHelpOpen(true)}
                 aria-label="Open help guide"
                 title="How to use TripLedger"
-                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center transition-colors"
+                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors"
               >
                 <HelpCircle className="w-4 h-4" />
               </button>
@@ -521,7 +539,7 @@ export default function App() {
                 onClick={handleQuickExport}
                 aria-label="Download Excel report"
                 title="Download 5-tab Excel (.xlsx)"
-                className="min-h-[40px] min-w-[40px] lg:px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 flex items-center justify-center gap-1.5 transition-colors"
+                className="min-h-[40px] min-w-[40px] lg:px-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span className="hidden md:inline text-xs font-semibold whitespace-nowrap">
@@ -534,7 +552,7 @@ export default function App() {
 
         {/* Export Feedback Toast */}
         {exportNotice && (
-          <div className="fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg">
+          <div className="fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-700/60 text-white text-xs font-semibold shadow-lg">
             {exportNotice}
           </div>
         )}
@@ -592,6 +610,8 @@ export default function App() {
           {activeTab === 'settings' && (
             <SettingsSyncTab
               trip={trip}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
               onUpdateTrip={updateTrip}
               onReplaceTrip={handleCreateOrImportTrip}
               onBackToAllTrips={handleBackToWelcome}
@@ -610,7 +630,7 @@ export default function App() {
             setActiveTab('expenses');
             setOpenAddExpenseRequest(true);
           }}
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-7 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-7 z-30 min-h-[50px] px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 active:scale-[0.97] text-white shadow-lg shadow-teal-950/20 flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap"
         >
           <Plus className="w-5 h-5" />
           <span>Add Expense</span>
@@ -622,7 +642,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Navigation Bar (5 evenly spaced tabs) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 pb-safe select-none"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 pb-safe select-none"
       >
         <div className="grid grid-cols-5 h-[60px] items-center">
           {NAV_ITEMS.map((item) => {
@@ -633,12 +653,14 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative h-full min-w-[44px] flex flex-col items-center justify-center transition-colors active:bg-slate-100/70 ${
-                  active ? 'text-teal-700' : 'text-slate-500 hover:text-slate-800'
+                className={`relative h-full min-w-[44px] flex flex-col items-center justify-center transition-colors active:bg-slate-100/70 dark:active:bg-slate-800/70 ${
+                  active
+                    ? 'text-teal-700 dark:text-teal-400'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 {active && (
-                  <span className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-teal-700" />
+                  <span className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-teal-700 dark:bg-teal-400" />
                 )}
                 <Icon
                   className="w-5 h-5"
