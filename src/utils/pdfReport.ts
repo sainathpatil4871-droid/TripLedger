@@ -1,5 +1,4 @@
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import type { jsPDF } from 'jspdf';
 import { TripAnalytics, TripState } from '../types/trip';
 import { computeTripAnalytics, round2 } from './calculations';
 import { exportBinaryFile } from './nativeBridge';
@@ -100,12 +99,16 @@ function drawSectionHeading(
   return nextY + 8.5;
 }
 
-export function buildTripPdfDocument(
+export async function buildTripPdfDocument(
   trip: TripState,
   precomputed?: TripAnalytics,
-): jsPDF {
+): Promise<jsPDF> {
+  const [{ jsPDF: JsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const analytics = precomputed ?? computeTripAnalytics(trip);
-  const doc = new jsPDF({
+  const doc = new JsPDF({
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4',
@@ -783,7 +786,7 @@ export async function exportTripPdf(
   analytics?: TripAnalytics,
   mode: 'download' | 'share' = 'download',
 ): Promise<'shared' | 'downloaded'> {
-  const doc = buildTripPdfDocument(trip, analytics);
+  const doc = await buildTripPdfDocument(trip, analytics);
   const safeName =
     trip.tripName
       .trim()

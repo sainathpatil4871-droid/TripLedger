@@ -2,8 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Check, Copy, Download, FileText } from 'lucide-react';
 import { TripAnalytics, TripState } from '../types/trip';
 import { formatAmount, round2 } from '../utils/calculations';
-import { exportTripExcel } from '../utils/excelWorkbook';
-import { exportTripPdf } from '../utils/pdfReport';
 
 interface CombinedReportViewProps {
   trip: TripState;
@@ -129,6 +127,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     try {
+      const { exportTripPdf } = await import('../utils/pdfReport');
       await exportTripPdf(trip, analytics, 'download');
     } finally {
       setDownloadingPdf(false);
@@ -138,6 +137,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
   const handleDownload = async () => {
     setDownloading(true);
     try {
+      const { exportTripExcel } = await import('../utils/excelWorkbook');
       await exportTripExcel(trip, 'download');
     } finally {
       setDownloading(false);

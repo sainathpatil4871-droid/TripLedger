@@ -31,7 +31,6 @@ import {
   TripState,
 } from './types/trip';
 import { computeTripAnalytics } from './utils/calculations';
-import { exportTripExcel } from './utils/excelWorkbook';
 import {
   loadTripsVault,
   saveTripsVault,
@@ -351,6 +350,7 @@ export default function App() {
   const handleQuickExport = async () => {
     if (!trip) return;
     try {
+      const { exportTripExcel } = await import('./utils/excelWorkbook');
       const res = await exportTripExcel(trip, 'download');
       setExportNotice(
         res === 'shared' ? 'Workbook shared' : 'Excel (.xlsx) downloaded',
@@ -449,14 +449,6 @@ export default function App() {
         </nav>
 
         <div className="p-4 border-t border-slate-100 dark:border-white/[0.07] space-y-2">
-          <button
-            type="button"
-            onClick={handleQuickExport}
-            className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#1F2A3C] text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-          >
-            <Download className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-            <span>Export 5-Tab Excel</span>
-          </button>
           <button
             type="button"
             onClick={() => setHelpOpen(true)}

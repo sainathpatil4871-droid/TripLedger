@@ -6,7 +6,7 @@ export function createKonkanSampleTrip(): TripState {
   const m2 = createId('mem'); // Kulkarni Family (3 heads)
   const m3 = createId('mem'); // Deshmukh Family (3 heads)
   const m4 = createId('mem'); // Joshi Family (2 heads)
-  const m5 = createId('mem'); // Sawant (3 heads)
+  const m5 = createId('mem'); // Sawant Family (3 heads)
 
   return {
     id: createId('trip'),
@@ -17,7 +17,7 @@ export function createKonkanSampleTrip(): TripState {
       { id: m2, name: 'Kulkarni Family', defaultHeadcount: 3 },
       { id: m3, name: 'Deshmukh Family', defaultHeadcount: 3 },
       { id: m4, name: 'Joshi Family', defaultHeadcount: 2 },
-      { id: m5, name: 'Sawant', defaultHeadcount: 3 },
+      { id: m5, name: 'Sawant Family', defaultHeadcount: 3 },
     ],
     categories: [...DEFAULT_CATEGORIES],
     poolDeposits: [

@@ -19,8 +19,8 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
-import heroCoastalImg from '../assets/images/hero_coastal_highway_1796477428152.jpg';
-import konkanSampleImg from '../assets/images/konkan_sample_coast_1796477428978.jpg';
+import heroCoastalImg from '../assets/images/hero_road.webp';
+import konkanSampleImg from '../assets/images/konkan_sample_coast.webp';
 import {
   CURRENCY_OPTIONS,
   DEFAULT_CATEGORIES,
@@ -29,7 +29,6 @@ import {
   TripState,
 } from '../types/trip';
 import { computeTripAnalytics, formatAmount } from '../utils/calculations';
-import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
@@ -227,6 +226,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
     setErrorMsg('');
     setImporting(true);
     try {
+      const { importTripFromExcel } = await import('../utils/excelWorkbook');
       const imported = await importTripFromExcel(file);
       onImportTrip(imported);
     } catch (err) {
@@ -500,6 +500,11 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   <img
                     src={heroCoastalImg}
                     alt="Sunlit coastal highway overlooking turquoise sea during a family road trip"
+                    width={900}
+                    height={672}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
                     className="w-full h-full object-cover lg:absolute lg:inset-0"
@@ -510,20 +515,20 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   </div>
                 )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#06090F]/95 via-[#06090F]/35 to-black/15" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
 
                 <div className="absolute top-4 left-4 sm:top-5 sm:left-5">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/55 backdrop-blur-md border border-white/15 text-[11px] font-semibold tracking-wide text-teal-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold tracking-wide text-teal-200">
                     Live Sample Preview
                   </span>
                 </div>
 
-                <div className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 p-4 sm:p-5 rounded-2xl bg-slate-950/65 backdrop-blur-md border border-white/15 text-white space-y-3">
+                <div className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 p-4 sm:p-5 rounded-2xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-white space-y-3">
                   <div className="space-y-1">
-                    <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight">
+                    <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
                       Konkan Coastal Road Trip
                     </h2>
-                    <p className="text-xs text-slate-300 tabular-nums">
+                    <p className="text-xs text-slate-100 tabular-nums">
                       5 family leads · 15 travellers · 14 shared &amp; partial bills
                     </p>
                   </div>
@@ -726,6 +731,10 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     <img
                       src={konkanSampleImg}
                       alt="Konkan coastal road fringed with coconut palms beside a sandy bay"
+                      width={800}
+                      height={446}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() => setSampleImgFailed(true)}
                       className="w-full h-full object-cover"
@@ -735,7 +744,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                       <Compass className="w-10 h-10 text-teal-300/60" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#06090F]/85 via-[#06090F]/25 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                     <p className="text-[11px] font-medium text-teal-300">
                       Ready-to-Explore Dataset
@@ -767,9 +776,10 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
+                        const { exportTripExcel } = await import('../utils/excelWorkbook');
                         const sample = createKonkanSampleTrip();
-                        exportTripExcel(sample, 'download');
+                        await exportTripExcel(sample, 'download');
                       }}
                       className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                     >

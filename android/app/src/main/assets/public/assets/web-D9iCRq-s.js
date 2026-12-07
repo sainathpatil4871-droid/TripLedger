@@ -1,4 +1,5 @@
-import { i as buildRequestInit, n as Encoding, r as WebPlugin } from "./index-C3bkhcNd.js";
+import { d as buildRequestInit, u as WebPlugin } from "./index-jSsckMjF.js";
+import { n as Encoding } from "./nativeBridge-C1PO3SRT.js";
 // node_modules/@capacitor/filesystem/dist/esm/web.js
 function resolve(path) {
 	const posix = path.split("/").filter((item) => item !== ".");

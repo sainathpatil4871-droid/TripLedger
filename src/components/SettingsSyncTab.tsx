@@ -24,7 +24,6 @@ import {
   MemberSlot,
   TripState,
 } from '../types/trip';
-import { exportTripExcel, importTripFromExcel } from '../utils/excelWorkbook';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
@@ -86,6 +85,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     setBusyExcel(true);
     setStatusNotice(null);
     try {
+      const { exportTripExcel } = await import('../utils/excelWorkbook');
       const outcome = await exportTripExcel(trip, mode);
       setStatusNotice({
         type: 'success',
@@ -140,6 +140,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     setBusyExcel(true);
     setStatusNotice(null);
     try {
+      const { importTripFromExcel } = await import('../utils/excelWorkbook');
       const imported = await importTripFromExcel(file);
       onReplaceTrip(imported);
       setStatusNotice({
@@ -618,6 +619,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             onClick={async () => {
               setBusyExcel(true);
               try {
+                const { exportTripExcel } = await import('../utils/excelWorkbook');
                 await exportTripExcel(createKonkanSampleTrip(), 'download');
                 setStatusNotice({
                   type: 'success',

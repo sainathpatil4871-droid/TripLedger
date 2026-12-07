@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import type * as XLSXTypes from 'xlsx';
 import {
   DEFAULT_CATEGORIES,
   MAX_EXPENSE_ROWS,
@@ -19,22 +19,30 @@ import {
 import { createId } from './storage';
 import { exportBinaryFile } from './nativeBridge';
 
-function colLetter(zeroBasedIndex: number): string {
+type XLSXModule = typeof import('xlsx');
+
+async function loadXlsx(): Promise<XLSXModule> {
+  return import('xlsx');
+}
+
+function colLetter(XLSX: XLSXModule, zeroBasedIndex: number): string {
   return XLSX.utils.encode_col(zeroBasedIndex);
 }
 
 function setCell(
-  ws: XLSX.WorkSheet,
+  XLSX: XLSXModule,
+  ws: XLSXTypes.WorkSheet,
   r1: number, // 1-indexed row
   c0: number, // 0-indexed col
-  cell: XLSX.CellObject,
+  cell: XLSXTypes.CellObject,
 ) {
   const addr = XLSX.utils.encode_cell({ r: r1 - 1, c: c0 });
   ws[addr] = cell;
 }
 
 function finalizeSheet(
-  ws: XLSX.WorkSheet,
+  XLSX: XLSXModule,
+  ws: XLSXTypes.WorkSheet,
   maxRow1: number,
   maxCol0: number,
   colWidths: number[],
@@ -46,29 +54,33 @@ function finalizeSheet(
   ws['!cols'] = colWidths.map((wch) => ({ wch }));
 }
 
-function strCell(v: string): XLSX.CellObject {
+function strCell(v: string): XLSXTypes.CellObject {
   return { t: 's', v };
 }
 
-function numCell(v: number, fmt?: string): XLSX.CellObject {
-  const cell: XLSX.CellObject = { t: 'n', v };
+function numCell(v: number, fmt?: string): XLSXTypes.CellObject {
+  const cell: XLSXTypes.CellObject = { t: 'n', v };
   if (fmt) cell.z = fmt;
   return cell;
 }
 
-function formulaNumCell(f: string, v: number, fmt?: string): XLSX.CellObject {
+function formulaNumCell(f: string, v: number, fmt?: string): XLSXTypes.CellObject {
   const cleanF = f.startsWith('=') ? f.slice(1) : f;
-  const cell: XLSX.CellObject = { t: 'n', f: cleanF, v };
+  const cell: XLSXTypes.CellObject = { t: 'n', f: cleanF, v };
   if (fmt) cell.z = fmt;
   return cell;
 }
 
-function formulaStrCell(f: string, v: string): XLSX.CellObject {
+function formulaStrCell(f: string, v: string): XLSXTypes.CellObject {
   const cleanF = f.startsWith('=') ? f.slice(1) : f;
   return { t: 's', f: cleanF, v };
 }
 
-export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
+export async function buildTripWorkbook(
+  trip: TripState,
+  xlsxMod?: XLSXModule,
+): Promise<XLSXTypes.WorkBook> {
+  const XLSX = xlsxMod ?? (await loadXlsx());
   const analytics = computeTripAnalytics(trip);
   const currencyFmt = `"${trip.currency}"#,##0.00`;
   const pctFmt = '0.0%';
@@ -79,8 +91,9 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   // =========================================================================
   // TAB 1: Settings
   // =========================================================================
-  const ws1: XLSX.WorkSheet = {};
+  const ws1: XLSXTypes.WorkSheet = {};
   setCell(
+    XLSX,
     ws1,
     1,
     0,
@@ -88,39 +101,39 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       `${tripUpper} — MASTER LISTS: MEMBERS, FAMILY HEADCOUNT & EXPENSE CATEGORIES`,
     ),
   );
-  setCell(ws1, 2, 0, strCell('Currency'));
-  setCell(ws1, 2, 1, strCell(trip.currency));
+  setCell(XLSX, ws1, 2, 0, strCell('Currency'));
+  setCell(XLSX, ws1, 2, 1, strCell(trip.currency));
 
   // Members Table Header (Row 4)
-  setCell(ws1, 4, 0, strCell('Sr.'));
-  setCell(ws1, 4, 1, strCell('Member Name (Up to 20 Slots)'));
-  setCell(ws1, 4, 2, strCell('Default Family Headcount'));
+  setCell(XLSX, ws1, 4, 0, strCell('Sr.'));
+  setCell(XLSX, ws1, 4, 1, strCell('Member Name (Up to 20 Slots)'));
+  setCell(XLSX, ws1, 4, 2, strCell('Default Family Headcount'));
 
   // Categories Table Header (Row 4)
-  setCell(ws1, 4, 4, strCell('Sr.'));
-  setCell(ws1, 4, 5, strCell('Expense Category (Up to 20 Slots)'));
+  setCell(XLSX, ws1, 4, 4, strCell('Sr.'));
+  setCell(XLSX, ws1, 4, 5, strCell('Expense Category (Up to 20 Slots)'));
 
   // Auto-Synced Paid By Header (Row 4)
-  setCell(ws1, 4, 7, strCell('Paid By Options (Auto-Synced)'));
-  setCell(ws1, 5, 7, strCell('Common Pool'));
+  setCell(XLSX, ws1, 4, 7, strCell('Paid By Options (Auto-Synced)'));
+  setCell(XLSX, ws1, 5, 7, strCell('Common Pool'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 5 + i;
     const member = trip.members[i];
-    setCell(ws1, r, 0, numCell(i + 1));
-    setCell(ws1, r, 1, strCell(member ? member.name : ''));
+    setCell(XLSX, ws1, r, 0, numCell(i + 1));
+    setCell(XLSX, ws1, r, 1, strCell(member ? member.name : ''));
     if (member) {
-      setCell(ws1, r, 2, numCell(member.defaultHeadcount));
+      setCell(XLSX, ws1, r, 2, numCell(member.defaultHeadcount));
     } else {
-      setCell(ws1, r, 2, strCell(''));
+      setCell(XLSX, ws1, r, 2, strCell(''));
     }
 
     const cat = trip.categories[i];
-    setCell(ws1, r, 4, numCell(i + 1));
-    setCell(ws1, r, 5, strCell(cat ?? ''));
+    setCell(XLSX, ws1, r, 4, numCell(i + 1));
+    setCell(XLSX, ws1, r, 5, strCell(cat ?? ''));
 
     // H6:H25
-    setCell(
+    setCell(XLSX, 
       ws1,
       6 + i,
       7,
@@ -129,8 +142,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   }
 
   // Row 25 Summary
-  setCell(ws1, 25, 0, strCell('TOTAL'));
-  setCell(
+  setCell(XLSX, ws1, 25, 0, strCell('TOTAL'));
+  setCell(XLSX, 
     ws1,
     25,
     1,
@@ -139,27 +152,27 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       `${analytics.activeLeadsCount} Active Leads`,
     ),
   );
-  setCell(
+  setCell(XLSX, 
     ws1,
     25,
     2,
     formulaNumCell('SUM(C5:C24)', analytics.defaultTotalTravellers),
   );
 
-  finalizeSheet(ws1, 25, 7, [8, 28, 24, 4, 8, 28, 4, 28]);
+  finalizeSheet(XLSX, ws1, 25, 7, [8, 28, 24, 4, 8, 28, 4, 28]);
   XLSX.utils.book_append_sheet(wb, ws1, 'Settings');
 
   // =========================================================================
   // TAB 2: Pool Contributions
   // =========================================================================
-  const ws2: XLSX.WorkSheet = {};
-  setCell(ws2, 1, 0, strCell(`${tripUpper} — COMMON POOL CONTRIBUTIONS`));
-  setCell(ws2, 4, 0, strCell('Sr.'));
-  setCell(ws2, 4, 1, strCell('Date (YYYY-MM-DD)'));
-  setCell(ws2, 4, 2, strCell('Member Name'));
-  setCell(ws2, 4, 3, strCell('Amount Contributed'));
-  setCell(ws2, 4, 4, strCell('Payment Mode'));
-  setCell(ws2, 4, 5, strCell('Notes / Remarks'));
+  const ws2: XLSXTypes.WorkSheet = {};
+  setCell(XLSX, ws2, 1, 0, strCell(`${tripUpper} — COMMON POOL CONTRIBUTIONS`));
+  setCell(XLSX, ws2, 4, 0, strCell('Sr.'));
+  setCell(XLSX, ws2, 4, 1, strCell('Date (YYYY-MM-DD)'));
+  setCell(XLSX, ws2, 4, 2, strCell('Member Name'));
+  setCell(XLSX, ws2, 4, 3, strCell('Amount Contributed'));
+  setCell(XLSX, ws2, 4, 4, strCell('Payment Mode'));
+  setCell(XLSX, ws2, 4, 5, strCell('Notes / Remarks'));
 
   const memberById: Record<string, MemberSlot> = {};
   for (const m of trip.members) {
@@ -170,49 +183,49 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   for (let i = 0; i < maxPool; i++) {
     const r = 5 + i;
     const dep = trip.poolDeposits[i];
-    setCell(ws2, r, 0, numCell(i + 1));
+    setCell(XLSX, ws2, r, 0, numCell(i + 1));
     if (dep) {
-      setCell(ws2, r, 1, strCell(dep.date));
-      setCell(ws2, r, 2, strCell(memberById[dep.memberId]?.name ?? ''));
-      setCell(ws2, r, 3, numCell(round2(dep.amount), currencyFmt));
-      setCell(ws2, r, 4, strCell(dep.paymentMode));
-      setCell(ws2, r, 5, strCell(dep.notes));
+      setCell(XLSX, ws2, r, 1, strCell(dep.date));
+      setCell(XLSX, ws2, r, 2, strCell(memberById[dep.memberId]?.name ?? ''));
+      setCell(XLSX, ws2, r, 3, numCell(round2(dep.amount), currencyFmt));
+      setCell(XLSX, ws2, r, 4, strCell(dep.paymentMode));
+      setCell(XLSX, ws2, r, 5, strCell(dep.notes));
     }
   }
-  setCell(ws2, 66, 0, strCell('TOTAL'));
-  setCell(
+  setCell(XLSX, ws2, 66, 0, strCell('TOTAL'));
+  setCell(XLSX, 
     ws2,
     66,
     3,
     formulaNumCell('SUM(D5:D65)', round2(analytics.totalPoolCollected), currencyFmt),
   );
 
-  finalizeSheet(ws2, 66, 5, [8, 18, 24, 20, 22, 32]);
+  finalizeSheet(XLSX, ws2, 66, 5, [8, 18, 24, 20, 22, 32]);
   XLSX.utils.book_append_sheet(wb, ws2, 'Pool Contributions');
 
   // =========================================================================
   // TAB 3: Common Expense Log
   // =========================================================================
-  const ws3: XLSX.WorkSheet = {};
-  setCell(
+  const ws3: XLSXTypes.WorkSheet = {};
+  setCell(XLSX, 
     ws3,
     1,
     0,
     strCell(`${tripUpper} — COMMON EXPENSE LOG & SPLIT MATRIX`),
   );
 
-  setCell(ws3, 4, 0, strCell('Sr.'));
-  setCell(ws3, 4, 1, strCell('Date (YYYY-MM-DD)'));
-  setCell(ws3, 4, 2, strCell('Category'));
-  setCell(ws3, 4, 3, strCell('Expense Description'));
-  setCell(ws3, 4, 4, strCell('Amount'));
-  setCell(ws3, 4, 5, strCell('Paid By'));
-  setCell(ws3, 4, 6, strCell('Notes / Bill Ref'));
-  setCell(ws3, 4, 7, strCell('Total Heads (This Bill)'));
+  setCell(XLSX, ws3, 4, 0, strCell('Sr.'));
+  setCell(XLSX, ws3, 4, 1, strCell('Date (YYYY-MM-DD)'));
+  setCell(XLSX, ws3, 4, 2, strCell('Category'));
+  setCell(XLSX, ws3, 4, 3, strCell('Expense Description'));
+  setCell(XLSX, ws3, 4, 4, strCell('Amount'));
+  setCell(XLSX, ws3, 4, 5, strCell('Paid By'));
+  setCell(XLSX, ws3, 4, 6, strCell('Notes / Bill Ref'));
+  setCell(XLSX, ws3, 4, 7, strCell('Total Heads (This Bill)'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const member = trip.members[i];
-    setCell(
+    setCell(XLSX, 
       ws3,
       4,
       8 + i,
@@ -221,18 +234,18 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         member ? member.name : '',
       ),
     );
-    setCell(ws3, 4, 28 + i, strCell(`Share_${i + 1}`));
+    setCell(XLSX, ws3, 4, 28 + i, strCell(`Share_${i + 1}`));
   }
 
   for (let idx = 0; idx < MAX_EXPENSE_ROWS; idx++) {
     const r = 5 + idx;
     const ec = analytics.expensesComputed[idx];
-    setCell(ws3, r, 0, numCell(idx + 1));
+    setCell(XLSX, ws3, r, 0, numCell(idx + 1));
 
     // Build formula for H{r}: sum of participating heads across 20 member slots
     const headTerms: string[] = [];
     for (let i = 0; i < MAX_SLOTS; i++) {
-      const partCol = colLetter(8 + i);
+      const partCol = colLetter(XLSX, 8 + i);
       const sRow = 5 + i;
       headTerms.push(
         `IF(Settings!$B$${sRow}="",0,IF(${partCol}${r}="",Settings!$C$${sRow},${partCol}${r}))`,
@@ -247,27 +260,27 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
           ? 'Common Pool'
           : memberById[exp.paidBy]?.name ?? 'Common Pool';
 
-      setCell(ws3, r, 1, strCell(exp.date));
-      setCell(ws3, r, 2, strCell(exp.category));
-      setCell(ws3, r, 3, strCell(exp.description));
-      setCell(ws3, r, 4, numCell(round2(exp.amount), currencyFmt));
-      setCell(ws3, r, 5, strCell(paidByName));
-      setCell(ws3, r, 6, strCell(exp.notes));
-      setCell(ws3, r, 7, formulaNumCell(hFormula, ec.totalHeads));
+      setCell(XLSX, ws3, r, 1, strCell(exp.date));
+      setCell(XLSX, ws3, r, 2, strCell(exp.category));
+      setCell(XLSX, ws3, r, 3, strCell(exp.description));
+      setCell(XLSX, ws3, r, 4, numCell(round2(exp.amount), currencyFmt));
+      setCell(XLSX, ws3, r, 5, strCell(paidByName));
+      setCell(XLSX, ws3, r, 6, strCell(exp.notes));
+      setCell(XLSX, ws3, r, 7, formulaNumCell(hFormula, ec.totalHeads));
 
       for (let i = 0; i < MAX_SLOTS; i++) {
         const member = trip.members[i];
-        const partCol = colLetter(8 + i);
+        const partCol = colLetter(XLSX, 8 + i);
         const sRow = 5 + i;
 
         if (member && exp.isPartialSplit) {
           const heads = ec.participatingHeadsByMember[member.id] ?? 0;
-          setCell(ws3, r, 8 + i, numCell(heads));
+          setCell(XLSX, ws3, r, 8 + i, numCell(heads));
         }
 
         const shareVal = member ? round2(ec.sharesByMember[member.id] ?? 0) : 0;
         const shareFormula = `IF(OR(E${r}="",Settings!$B$${sRow}="",H${r}=0),0,E${r}*(IF(${partCol}${r}="",Settings!$C$${sRow},${partCol}${r})/H${r}))`;
-        setCell(
+        setCell(XLSX, 
           ws3,
           r,
           28 + i,
@@ -275,12 +288,12 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         );
       }
     } else {
-      setCell(ws3, r, 7, formulaNumCell(hFormula, 0));
+      setCell(XLSX, ws3, r, 7, formulaNumCell(hFormula, 0));
       for (let i = 0; i < MAX_SLOTS; i++) {
-        const partCol = colLetter(8 + i);
+        const partCol = colLetter(XLSX, 8 + i);
         const sRow = 5 + i;
         const shareFormula = `IF(OR(E${r}="",Settings!$B$${sRow}="",H${r}=0),0,E${r}*(IF(${partCol}${r}="",Settings!$C$${sRow},${partCol}${r})/H${r}))`;
-        setCell(ws3, r, 28 + i, formulaNumCell(shareFormula, 0, currencyFmt));
+        setCell(XLSX, ws3, r, 28 + i, formulaNumCell(shareFormula, 0, currencyFmt));
       }
     }
   }
@@ -290,32 +303,32 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
     ...Array(20).fill(14),
     ...Array(20).fill(14),
   ];
-  finalizeSheet(ws3, 105, 47, ws3Widths);
+  finalizeSheet(XLSX, ws3, 105, 47, ws3Widths);
   XLSX.utils.book_append_sheet(wb, ws3, 'Common Expense Log');
 
   // =========================================================================
   // TAB 4: Expense & Summary
   // =========================================================================
-  const ws4: XLSX.WorkSheet = {};
-  setCell(ws4, 1, 0, strCell(`${tripUpper} — EXPENSE & SUMMARY`));
+  const ws4: XLSXTypes.WorkSheet = {};
+  setCell(XLSX, ws4, 1, 0, strCell(`${tripUpper} — EXPENSE & SUMMARY`));
 
   // Top KPIs
-  setCell(ws4, 4, 1, strCell('Active Member Leads'));
-  setCell(
+  setCell(XLSX, ws4, 4, 1, strCell('Active Member Leads'));
+  setCell(XLSX, 
     ws4,
     4,
     2,
     formulaNumCell('COUNTA(Settings!B5:B24)', analytics.activeLeadsCount),
   );
-  setCell(ws4, 5, 1, strCell('Default Total Travellers'));
-  setCell(
+  setCell(XLSX, ws4, 5, 1, strCell('Default Total Travellers'));
+  setCell(XLSX, 
     ws4,
     5,
     2,
     formulaNumCell('Settings!C25', analytics.defaultTotalTravellers),
   );
-  setCell(ws4, 6, 1, strCell('Total Trip Expense'));
-  setCell(
+  setCell(XLSX, ws4, 6, 1, strCell('Total Trip Expense'));
+  setCell(XLSX, 
     ws4,
     6,
     2,
@@ -325,8 +338,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       currencyFmt,
     ),
   );
-  setCell(ws4, 7, 1, strCell('Avg Per-Person Cost'));
-  setCell(
+  setCell(XLSX, ws4, 7, 1, strCell('Avg Per-Person Cost'));
+  setCell(XLSX, 
     ws4,
     7,
     2,
@@ -337,8 +350,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
     ),
   );
 
-  setCell(ws4, 4, 5, strCell('Total Common Pool Collected'));
-  setCell(
+  setCell(XLSX, ws4, 4, 5, strCell('Total Common Pool Collected'));
+  setCell(XLSX, 
     ws4,
     4,
     6,
@@ -348,8 +361,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       currencyFmt,
     ),
   );
-  setCell(ws4, 5, 5, strCell('Paid Directly from Common Pool'));
-  setCell(
+  setCell(XLSX, ws4, 5, 5, strCell('Paid Directly from Common Pool'));
+  setCell(XLSX, 
     ws4,
     5,
     6,
@@ -359,15 +372,15 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       currencyFmt,
     ),
   );
-  setCell(ws4, 6, 5, strCell('Remaining Cash in Common Pool'));
-  setCell(
+  setCell(XLSX, ws4, 6, 5, strCell('Remaining Cash in Common Pool'));
+  setCell(XLSX, 
     ws4,
     6,
     6,
     formulaNumCell('G4-G5', round2(analytics.remainingPoolCash), currencyFmt),
   );
-  setCell(ws4, 7, 5, strCell('Direct Out-of-Pocket by Members'));
-  setCell(
+  setCell(XLSX, ws4, 7, 5, strCell('Direct Out-of-Pocket by Members'));
+  setCell(XLSX, 
     ws4,
     7,
     6,
@@ -375,24 +388,24 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   );
 
   // Section 1 — Member-Wise Summary
-  setCell(ws4, 9, 0, strCell('Section 1 — Member-Wise Summary'));
-  setCell(ws4, 10, 0, strCell('Sr.'));
-  setCell(ws4, 10, 1, strCell('Member Name'));
-  setCell(ws4, 10, 2, strCell('Default Family Count'));
-  setCell(ws4, 10, 3, strCell('Pool Contribution'));
-  setCell(ws4, 10, 4, strCell('Direct Expense Paid'));
-  setCell(ws4, 10, 5, strCell('Total Paid'));
-  setCell(ws4, 10, 6, strCell('Actual Family Share'));
-  setCell(ws4, 10, 7, strCell('Net Balance (+Credit / -Due)'));
+  setCell(XLSX, ws4, 9, 0, strCell('Section 1 — Member-Wise Summary'));
+  setCell(XLSX, ws4, 10, 0, strCell('Sr.'));
+  setCell(XLSX, ws4, 10, 1, strCell('Member Name'));
+  setCell(XLSX, ws4, 10, 2, strCell('Default Family Count'));
+  setCell(XLSX, ws4, 10, 3, strCell('Pool Contribution'));
+  setCell(XLSX, ws4, 10, 4, strCell('Direct Expense Paid'));
+  setCell(XLSX, ws4, 10, 5, strCell('Total Paid'));
+  setCell(XLSX, ws4, 10, 6, strCell('Actual Family Share'));
+  setCell(XLSX, ws4, 10, 7, strCell('Net Balance (+Credit / -Due)'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 11 + i;
     const sRow = 5 + i;
-    const shareCol = colLetter(28 + i); // AC..AV
+    const shareCol = colLetter(XLSX, 28 + i); // AC..AV
     const ms = analytics.memberSummaries[i];
 
-    setCell(ws4, r, 0, numCell(i + 1));
-    setCell(
+    setCell(XLSX, ws4, r, 0, numCell(i + 1));
+    setCell(XLSX, 
       ws4,
       r,
       1,
@@ -402,7 +415,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       ),
     );
     if (ms) {
-      setCell(
+      setCell(XLSX, 
         ws4,
         r,
         2,
@@ -412,14 +425,14 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         ),
       );
     } else {
-      setCell(
+      setCell(XLSX, 
         ws4,
         r,
         2,
         formulaStrCell(`IF(B${r}="","",Settings!C${sRow})`, ''),
       );
     }
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       3,
@@ -429,7 +442,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       4,
@@ -439,7 +452,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       5,
@@ -449,7 +462,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       6,
@@ -459,7 +472,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       7,
@@ -478,30 +491,30 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   const sumShare = analytics.memberSummaries.reduce((s, m) => s + m.actualFamilyShare, 0);
   const sumNet = analytics.memberSummaries.reduce((s, m) => s + m.initialNetBalance, 0);
 
-  setCell(ws4, 31, 0, strCell('TOTAL'));
-  setCell(ws4, 31, 1, strCell(''));
-  setCell(ws4, 31, 2, formulaNumCell('SUM(C11:C30)', analytics.defaultTotalTravellers));
-  setCell(ws4, 31, 3, formulaNumCell('SUM(D11:D30)', round2(sumPool), currencyFmt));
-  setCell(ws4, 31, 4, formulaNumCell('SUM(E11:E30)', round2(sumDirect), currencyFmt));
-  setCell(ws4, 31, 5, formulaNumCell('SUM(F11:F30)', round2(sumTotalPaid), currencyFmt));
-  setCell(ws4, 31, 6, formulaNumCell('SUM(G11:G30)', round2(sumShare), currencyFmt));
-  setCell(ws4, 31, 7, formulaNumCell('SUM(H11:H30)', round2(sumNet), currencyFmt));
+  setCell(XLSX, ws4, 31, 0, strCell('TOTAL'));
+  setCell(XLSX, ws4, 31, 1, strCell(''));
+  setCell(XLSX, ws4, 31, 2, formulaNumCell('SUM(C11:C30)', analytics.defaultTotalTravellers));
+  setCell(XLSX, ws4, 31, 3, formulaNumCell('SUM(D11:D30)', round2(sumPool), currencyFmt));
+  setCell(XLSX, ws4, 31, 4, formulaNumCell('SUM(E11:E30)', round2(sumDirect), currencyFmt));
+  setCell(XLSX, ws4, 31, 5, formulaNumCell('SUM(F11:F30)', round2(sumTotalPaid), currencyFmt));
+  setCell(XLSX, ws4, 31, 6, formulaNumCell('SUM(G11:G30)', round2(sumShare), currencyFmt));
+  setCell(XLSX, ws4, 31, 7, formulaNumCell('SUM(H11:H30)', round2(sumNet), currencyFmt));
 
   // Section 2 — Category-Wise Breakdown
-  setCell(ws4, 33, 0, strCell('Section 2 — Category-Wise Breakdown'));
-  setCell(ws4, 34, 0, strCell('Sr.'));
-  setCell(ws4, 34, 1, strCell('Expense Category'));
-  setCell(ws4, 34, 2, strCell('Total Spent'));
-  setCell(ws4, 34, 3, strCell('Avg Per-Person'));
-  setCell(ws4, 34, 4, strCell('% of Total Expense'));
+  setCell(XLSX, ws4, 33, 0, strCell('Section 2 — Category-Wise Breakdown'));
+  setCell(XLSX, ws4, 34, 0, strCell('Sr.'));
+  setCell(XLSX, ws4, 34, 1, strCell('Expense Category'));
+  setCell(XLSX, ws4, 34, 2, strCell('Total Spent'));
+  setCell(XLSX, ws4, 34, 3, strCell('Avg Per-Person'));
+  setCell(XLSX, ws4, 34, 4, strCell('% of Total Expense'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 35 + i;
     const sRow = 5 + i;
     const cs = analytics.categorySummaries[i];
 
-    setCell(ws4, r, 0, numCell(i + 1));
-    setCell(
+    setCell(XLSX, ws4, r, 0, numCell(i + 1));
+    setCell(XLSX, 
       ws4,
       r,
       1,
@@ -510,7 +523,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         cs ? cs.category : '',
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       2,
@@ -520,7 +533,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       3,
@@ -530,7 +543,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws4,
       r,
       4,
@@ -542,18 +555,18 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
     );
   }
 
-  finalizeSheet(ws4, 54, 7, [8, 28, 22, 18, 20, 30, 22, 26]);
+  finalizeSheet(XLSX, ws4, 54, 7, [8, 28, 22, 18, 20, 30, 22, 26]);
   XLSX.utils.book_append_sheet(wb, ws4, 'Expense & Summary');
 
   // =========================================================================
   // TAB 5: Settlement & Live Report
   // =========================================================================
-  const ws5: XLSX.WorkSheet = {};
-  setCell(ws5, 1, 0, strCell(`${tripUpper} — SETTLEMENT & LIVE REPORT`));
+  const ws5: XLSXTypes.WorkSheet = {};
+  setCell(XLSX, ws5, 1, 0, strCell(`${tripUpper} — SETTLEMENT & LIVE REPORT`));
 
   // Top KPIs
-  setCell(ws5, 4, 1, strCell('Total Trip Expense'));
-  setCell(
+  setCell(XLSX, ws5, 4, 1, strCell('Total Trip Expense'));
+  setCell(XLSX, 
     ws5,
     4,
     2,
@@ -563,8 +576,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       currencyFmt,
     ),
   );
-  setCell(ws5, 5, 1, strCell('Avg Per-Person Cost'));
-  setCell(
+  setCell(XLSX, ws5, 5, 1, strCell('Avg Per-Person Cost'));
+  setCell(XLSX, 
     ws5,
     5,
     2,
@@ -575,8 +588,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
     ),
   );
 
-  setCell(ws5, 4, 4, strCell('Total Amount Settled So Far'));
-  setCell(
+  setCell(XLSX, ws5, 4, 4, strCell('Total Amount Settled So Far'));
+  setCell(XLSX, 
     ws5,
     4,
     5,
@@ -586,8 +599,8 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       currencyFmt,
     ),
   );
-  setCell(ws5, 5, 4, strCell('Remaining Unsettled Transfers'));
-  setCell(
+  setCell(XLSX, ws5, 5, 4, strCell('Remaining Unsettled Transfers'));
+  setCell(XLSX, 
     ws5,
     5,
     5,
@@ -598,15 +611,15 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
     ),
   );
 
-  setCell(ws5, 4, 7, strCell('Default Total Travellers'));
-  setCell(
+  setCell(XLSX, ws5, 4, 7, strCell('Default Total Travellers'));
+  setCell(XLSX, 
     ws5,
     4,
     8,
     formulaNumCell("='Expense & Summary'!C5", analytics.defaultTotalTravellers),
   );
-  setCell(ws5, 5, 7, strCell('Remaining Common Pool Cash'));
-  setCell(
+  setCell(XLSX, ws5, 5, 7, strCell('Remaining Common Pool Cash'));
+  setCell(XLSX, 
     ws5,
     5,
     8,
@@ -618,25 +631,25 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   );
 
   // Section A — Member Payment Status & Live Balance
-  setCell(ws5, 7, 0, strCell('Section A — Member Payment Status & Live Balance'));
-  setCell(ws5, 8, 0, strCell('Sr.'));
-  setCell(ws5, 8, 1, strCell('Member Name'));
-  setCell(ws5, 8, 2, strCell('Default Family Count'));
-  setCell(ws5, 8, 3, strCell('Total Paid'));
-  setCell(ws5, 8, 4, strCell('Actual Family Share'));
-  setCell(ws5, 8, 5, strCell('Initial Net Balance'));
-  setCell(ws5, 8, 6, strCell('Initial Status'));
-  setCell(ws5, 8, 7, strCell('Settled via Transfers'));
-  setCell(ws5, 8, 8, strCell('Remaining Balance (+To Receive / -Due)'));
-  setCell(ws5, 8, 9, strCell('Live Settlement Status'));
+  setCell(XLSX, ws5, 7, 0, strCell('Section A — Member Payment Status & Live Balance'));
+  setCell(XLSX, ws5, 8, 0, strCell('Sr.'));
+  setCell(XLSX, ws5, 8, 1, strCell('Member Name'));
+  setCell(XLSX, ws5, 8, 2, strCell('Default Family Count'));
+  setCell(XLSX, ws5, 8, 3, strCell('Total Paid'));
+  setCell(XLSX, ws5, 8, 4, strCell('Actual Family Share'));
+  setCell(XLSX, ws5, 8, 5, strCell('Initial Net Balance'));
+  setCell(XLSX, ws5, 8, 6, strCell('Initial Status'));
+  setCell(XLSX, ws5, 8, 7, strCell('Settled via Transfers'));
+  setCell(XLSX, ws5, 8, 8, strCell('Remaining Balance (+To Receive / -Due)'));
+  setCell(XLSX, ws5, 8, 9, strCell('Live Settlement Status'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 9 + i;
     const sumRow = 11 + i;
     const ms = analytics.memberSummaries[i];
 
-    setCell(ws5, r, 0, numCell(i + 1));
-    setCell(
+    setCell(XLSX, ws5, r, 0, numCell(i + 1));
+    setCell(XLSX, 
       ws5,
       r,
       1,
@@ -646,16 +659,16 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
       ),
     );
     if (ms) {
-      setCell(
+      setCell(XLSX, 
         ws5,
         r,
         2,
         formulaNumCell(`'Expense & Summary'!C${sumRow}`, ms.member.defaultHeadcount),
       );
     } else {
-      setCell(ws5, r, 2, formulaStrCell(`'Expense & Summary'!C${sumRow}`, ''));
+      setCell(XLSX, ws5, r, 2, formulaStrCell(`'Expense & Summary'!C${sumRow}`, ''));
     }
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       3,
@@ -665,7 +678,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       4,
@@ -675,7 +688,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       5,
@@ -685,7 +698,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       6,
@@ -694,7 +707,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         ms ? ms.initialStatus : '',
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       7,
@@ -704,7 +717,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       8,
@@ -714,7 +727,7 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
         currencyFmt,
       ),
     );
-    setCell(
+    setCell(XLSX, 
       ws5,
       r,
       9,
@@ -729,37 +742,37 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
   const sumSettled = analytics.memberSummaries.reduce((s, m) => s + m.settledViaTransfers, 0);
   const sumRem = analytics.memberSummaries.reduce((s, m) => s + m.remainingBalance, 0);
 
-  setCell(ws5, 29, 0, strCell('TOTAL'));
-  setCell(ws5, 29, 1, strCell(''));
-  setCell(ws5, 29, 2, formulaNumCell('SUM(C9:C28)', analytics.defaultTotalTravellers));
-  setCell(ws5, 29, 3, formulaNumCell('SUM(D9:D28)', round2(sumTotalPaid), currencyFmt));
-  setCell(ws5, 29, 4, formulaNumCell('SUM(E9:E28)', round2(sumShare), currencyFmt));
-  setCell(ws5, 29, 5, formulaNumCell('SUM(F9:F28)', round2(sumNet), currencyFmt));
-  setCell(ws5, 29, 6, strCell(''));
-  setCell(ws5, 29, 7, formulaNumCell('SUM(H9:H28)', round2(sumSettled), currencyFmt));
-  setCell(ws5, 29, 8, formulaNumCell('SUM(I9:I28)', round2(sumRem), currencyFmt));
-  setCell(ws5, 29, 9, strCell(''));
+  setCell(XLSX, ws5, 29, 0, strCell('TOTAL'));
+  setCell(XLSX, ws5, 29, 1, strCell(''));
+  setCell(XLSX, ws5, 29, 2, formulaNumCell('SUM(C9:C28)', analytics.defaultTotalTravellers));
+  setCell(XLSX, ws5, 29, 3, formulaNumCell('SUM(D9:D28)', round2(sumTotalPaid), currencyFmt));
+  setCell(XLSX, ws5, 29, 4, formulaNumCell('SUM(E9:E28)', round2(sumShare), currencyFmt));
+  setCell(XLSX, ws5, 29, 5, formulaNumCell('SUM(F9:F28)', round2(sumNet), currencyFmt));
+  setCell(XLSX, ws5, 29, 6, strCell(''));
+  setCell(XLSX, ws5, 29, 7, formulaNumCell('SUM(H9:H28)', round2(sumSettled), currencyFmt));
+  setCell(XLSX, ws5, 29, 8, formulaNumCell('SUM(I9:I28)', round2(sumRem), currencyFmt));
+  setCell(XLSX, ws5, 29, 9, strCell(''));
 
   // Section B — Automatic Who-Pays-Whom Transfer Plan (Rows 35-54)
-  setCell(ws5, 33, 0, strCell('Section B — Automatic Who-Pays-Whom Transfer Plan'));
-  setCell(ws5, 34, 0, strCell('Transfer #'));
-  setCell(ws5, 34, 1, strCell('From Member (Payer)'));
-  setCell(ws5, 34, 2, strCell('To Member (Receiver)'));
-  setCell(ws5, 34, 3, strCell('Transfer Instruction'));
-  setCell(ws5, 34, 4, strCell('Amount to Transfer'));
-  setCell(ws5, 34, 5, strCell('Payment Status'));
-  setCell(ws5, 34, 6, strCell('Payment Mode'));
-  setCell(ws5, 34, 7, strCell('Date Paid'));
-  setCell(ws5, 34, 8, strCell('Remarks / UPI Ref'));
+  setCell(XLSX, ws5, 33, 0, strCell('Section B — Automatic Who-Pays-Whom Transfer Plan'));
+  setCell(XLSX, ws5, 34, 0, strCell('Transfer #'));
+  setCell(XLSX, ws5, 34, 1, strCell('From Member (Payer)'));
+  setCell(XLSX, ws5, 34, 2, strCell('To Member (Receiver)'));
+  setCell(XLSX, ws5, 34, 3, strCell('Transfer Instruction'));
+  setCell(XLSX, ws5, 34, 4, strCell('Amount to Transfer'));
+  setCell(XLSX, ws5, 34, 5, strCell('Payment Status'));
+  setCell(XLSX, ws5, 34, 6, strCell('Payment Mode'));
+  setCell(XLSX, ws5, 34, 7, strCell('Date Paid'));
+  setCell(XLSX, ws5, 34, 8, strCell('Remarks / UPI Ref'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 35 + i;
     const t = analytics.allTransfers[i];
-    setCell(ws5, r, 0, numCell(i + 1));
+    setCell(XLSX, ws5, r, 0, numCell(i + 1));
     if (t) {
-      setCell(ws5, r, 1, strCell(t.fromName));
-      setCell(ws5, r, 2, strCell(t.toName));
-      setCell(
+      setCell(XLSX, ws5, r, 1, strCell(t.fromName));
+      setCell(XLSX, ws5, r, 2, strCell(t.toName));
+      setCell(XLSX, 
         ws5,
         r,
         3,
@@ -768,15 +781,15 @@ export function buildTripWorkbook(trip: TripState): XLSX.WorkBook {
           `${t.fromName} ➜ pays ${trip.currency}${formatAmountFixed2(t.amount)} to ${t.toName}`,
         ),
       );
-      setCell(ws5, r, 4, numCell(round2(t.amount), currencyFmt));
-      setCell(ws5, r, 5, strCell(t.status));
-      setCell(ws5, r, 6, strCell(t.settledRecord?.paymentMode ?? ''));
-      setCell(ws5, r, 7, strCell(t.settledRecord?.datePaid ?? ''));
-      setCell(ws5, r, 8, strCell(t.settledRecord?.remarks ?? ''));
+      setCell(XLSX, ws5, r, 4, numCell(round2(t.amount), currencyFmt));
+      setCell(XLSX, ws5, r, 5, strCell(t.status));
+      setCell(XLSX, ws5, r, 6, strCell(t.settledRecord?.paymentMode ?? ''));
+      setCell(XLSX, ws5, r, 7, strCell(t.settledRecord?.datePaid ?? ''));
+      setCell(XLSX, ws5, r, 8, strCell(t.settledRecord?.remarks ?? ''));
     }
   }
 
-  finalizeSheet(ws5, 54, 9, [11, 24, 24, 38, 20, 20, 26, 20, 28, 28]);
+  finalizeSheet(XLSX, ws5, 54, 9, [11, 24, 24, 38, 20, 20, 26, 20, 28, 28]);
   XLSX.utils.book_append_sheet(wb, ws5, 'Settlement & Live Report');
 
   return wb;
@@ -786,7 +799,8 @@ export async function exportTripExcel(
   trip: TripState,
   mode: 'download' | 'share' = 'download',
 ): Promise<'shared' | 'downloaded'> {
-  const wb = buildTripWorkbook(trip);
+  const XLSX = await loadXlsx();
+  const wb = await buildTripWorkbook(trip, XLSX);
   const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
   const safeName =
     trip.tripName
@@ -805,21 +819,36 @@ export async function exportTripExcel(
   );
 }
 
-function getCellValue(ws: XLSX.WorkSheet | undefined, r1: number, c0: number): unknown {
+function getCellValue(
+  XLSX: XLSXModule,
+  ws: XLSXTypes.WorkSheet | undefined,
+  r1: number,
+  c0: number,
+): unknown {
   if (!ws) return undefined;
   const addr = XLSX.utils.encode_cell({ r: r1 - 1, c: c0 });
   const cell = ws[addr];
   return cell ? cell.v : undefined;
 }
 
-function getCellString(ws: XLSX.WorkSheet | undefined, r1: number, c0: number): string {
-  const val = getCellValue(ws, r1, c0);
+function getCellString(
+  XLSX: XLSXModule,
+  ws: XLSXTypes.WorkSheet | undefined,
+  r1: number,
+  c0: number,
+): string {
+  const val = getCellValue(XLSX, ws, r1, c0);
   if (val === undefined || val === null) return '';
   return String(val).trim();
 }
 
-function getCellNumber(ws: XLSX.WorkSheet | undefined, r1: number, c0: number): number | null {
-  const val = getCellValue(ws, r1, c0);
+function getCellNumber(
+  XLSX: XLSXModule,
+  ws: XLSXTypes.WorkSheet | undefined,
+  r1: number,
+  c0: number,
+): number | null {
+  const val = getCellValue(XLSX, ws, r1, c0);
   if (val === undefined || val === null || val === '') return null;
   if (typeof val === 'number') return Number.isFinite(val) ? val : null;
   const cleaned = String(val).replace(/[^0-9.-]/g, '');
@@ -828,8 +857,13 @@ function getCellNumber(ws: XLSX.WorkSheet | undefined, r1: number, c0: number): 
   return Number.isFinite(num) ? num : null;
 }
 
-function parseExcelDate(ws: XLSX.WorkSheet | undefined, r1: number, c0: number): string {
-  const val = getCellValue(ws, r1, c0);
+function parseExcelDate(
+  XLSX: XLSXModule,
+  ws: XLSXTypes.WorkSheet | undefined,
+  r1: number,
+  c0: number,
+): string {
+  const val = getCellValue(XLSX, ws, r1, c0);
   if (val === undefined || val === null || val === '') return todayISO();
   if (typeof val === 'number' && val > 20000 && val < 90000) {
     const parsed = XLSX.SSF.parse_date_code(val);
@@ -854,7 +888,11 @@ function parseExcelDate(ws: XLSX.WorkSheet | undefined, r1: number, c0: number):
   return todayISO();
 }
 
-function findSheet(wb: XLSX.WorkBook, exactName: string, fallbackIdx: number): XLSX.WorkSheet | undefined {
+function findSheet(
+  wb: XLSXTypes.WorkBook,
+  exactName: string,
+  fallbackIdx: number,
+): XLSXTypes.WorkSheet | undefined {
   if (wb.Sheets[exactName]) return wb.Sheets[exactName];
   const lower = exactName.toLowerCase();
   const matchedName = wb.SheetNames.find(
@@ -866,6 +904,7 @@ function findSheet(wb: XLSX.WorkBook, exactName: string, fallbackIdx: number): X
 }
 
 export async function importTripFromExcel(file: File): Promise<TripState> {
+  const XLSX = await loadXlsx();
   const buffer = await file.arrayBuffer();
   const wb = XLSX.read(buffer, { type: 'array' });
 
@@ -879,7 +918,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   }
 
   // Parse Trip Name from A1
-  const rawTitle = getCellString(ws1, 1, 0);
+  const rawTitle = getCellString(XLSX, ws1, 1, 0);
   let tripName = rawTitle.split('—')[0]?.split('- MASTER')[0]?.trim() || '';
   if (!tripName) {
     tripName = file.name.replace(/\.(xlsx|xls)$/i, '').replace(/_Expense_Report$/i, '') || 'Imported Trip';
@@ -893,7 +932,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   }
 
   // Parse Currency from B2 or number format
-  let currency = getCellString(ws1, 2, 1);
+  let currency = getCellString(XLSX, ws1, 2, 1);
   if (!currency || currency.length > 5) {
     // Check cell format on ws3 E5 or ws2 D5
     const sampleCell = ws3?.['E5'] || ws2?.['D5'];
@@ -907,9 +946,9 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   const memberByNameLower: Record<string, MemberSlot> = {};
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 5 + i;
-    const name = getCellString(ws1, r, 1);
+    const name = getCellString(XLSX, ws1, r, 1);
     if (name && !name.toLowerCase().includes('active leads')) {
-      const head = getCellNumber(ws1, r, 2);
+      const head = getCellNumber(XLSX, ws1, r, 2);
       const slot: MemberSlot = {
         id: createId('mem'),
         name,
@@ -924,7 +963,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   const categories: string[] = [];
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 5 + i;
-    const cat = getCellString(ws1, r, 5);
+    const cat = getCellString(XLSX, ws1, r, 5);
     if (cat && !categories.includes(cat)) {
       categories.push(cat);
     }
@@ -948,20 +987,20 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   const poolDeposits: PoolDeposit[] = [];
   if (ws2) {
     for (let r = 5; r <= 65; r++) {
-      const sr = getCellString(ws2, r, 0).toUpperCase();
+      const sr = getCellString(XLSX, ws2, r, 0).toUpperCase();
       if (sr === 'TOTAL') break;
-      const memberName = getCellString(ws2, r, 2);
-      const amount = getCellNumber(ws2, r, 3);
+      const memberName = getCellString(XLSX, ws2, r, 2);
+      const amount = getCellNumber(XLSX, ws2, r, 3);
       if (memberName && amount !== null && amount > 0) {
         const member = ensureMember(memberName);
         if (member) {
           poolDeposits.push({
             id: createId('dep'),
-            date: parseExcelDate(ws2, r, 1),
+            date: parseExcelDate(XLSX, ws2, r, 1),
             memberId: member.id,
             amount: round2(amount),
-            paymentMode: getCellString(ws2, r, 4) || 'UPI / GPay / PhonePe',
-            notes: getCellString(ws2, r, 5),
+            paymentMode: getCellString(XLSX, ws2, r, 4) || 'UPI / GPay / PhonePe',
+            notes: getCellString(XLSX, ws2, r, 5),
           });
         }
       }
@@ -974,7 +1013,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
     // Map I4:AB4 column indices to member slots
     const colMemberMap: Array<MemberSlot | null> = [];
     for (let i = 0; i < MAX_SLOTS; i++) {
-      const headerName = getCellString(ws3, 4, 8 + i);
+      const headerName = getCellString(XLSX, ws3, 4, 8 + i);
       if (headerName) {
         colMemberMap[i] = ensureMember(headerName);
       } else {
@@ -983,19 +1022,19 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
     }
 
     for (let r = 5; r <= 104; r++) {
-      const sr = getCellString(ws3, r, 0).toUpperCase();
+      const sr = getCellString(XLSX, ws3, r, 0).toUpperCase();
       if (sr === 'TOTAL') break;
 
-      const description = getCellString(ws3, r, 3);
-      const amount = getCellNumber(ws3, r, 4);
+      const description = getCellString(XLSX, ws3, r, 3);
+      const amount = getCellNumber(XLSX, ws3, r, 4);
       if (!description && (amount === null || amount === 0)) continue;
 
-      const category = getCellString(ws3, r, 2) || categories[0] || 'Miscellaneous';
+      const category = getCellString(XLSX, ws3, r, 2) || categories[0] || 'Miscellaneous';
       if (category && !categories.includes(category) && categories.length < MAX_SLOTS) {
         categories.push(category);
       }
 
-      const paidByRaw = getCellString(ws3, r, 5);
+      const paidByRaw = getCellString(XLSX, ws3, r, 5);
       let paidBy = 'Common Pool';
       if (paidByRaw && paidByRaw.toLowerCase() !== 'common pool') {
         const payer = ensureMember(paidByRaw);
@@ -1008,7 +1047,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
       for (let i = 0; i < MAX_SLOTS; i++) {
         const mem = colMemberMap[i] ?? members[i];
         if (!mem) continue;
-        const val = getCellNumber(ws3, r, 8 + i);
+        const val = getCellNumber(XLSX, ws3, r, 8 + i);
         if (val !== null) {
           hasExplicitPartial = true;
           partialHeads[mem.id] = Math.max(0, Math.round(val));
@@ -1025,12 +1064,12 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
 
       expenses.push({
         id: createId('exp'),
-        date: parseExcelDate(ws3, r, 1),
+        date: parseExcelDate(XLSX, ws3, r, 1),
         category,
         description: description || category,
         amount: round2(amount ?? 0),
         paidBy,
-        notes: getCellString(ws3, r, 6),
+        notes: getCellString(XLSX, ws3, r, 6),
         isPartialSplit: hasExplicitPartial,
         partialHeads,
       });
@@ -1045,12 +1084,12 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   const settledTransfers: SettledTransfer[] = [];
   if (ws5) {
     for (let r = 35; r <= 54; r++) {
-      const status = getCellString(ws5, r, 5).toLowerCase();
+      const status = getCellString(XLSX, ws5, r, 5).toLowerCase();
       if (!status.includes('paid') && !status.includes('settled')) continue;
 
-      const fromName = getCellString(ws5, r, 1);
-      const toName = getCellString(ws5, r, 2);
-      const amount = getCellNumber(ws5, r, 4);
+      const fromName = getCellString(XLSX, ws5, r, 1);
+      const toName = getCellString(XLSX, ws5, r, 2);
+      const amount = getCellNumber(XLSX, ws5, r, 4);
       if (!fromName || !toName || amount === null || amount <= 0) continue;
 
       const fromId =
@@ -1067,9 +1106,9 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
         fromId,
         toId,
         amount: round2(amount),
-        paymentMode: getCellString(ws5, r, 6) || 'UPI / GPay / PhonePe',
-        datePaid: parseExcelDate(ws5, r, 7),
-        remarks: getCellString(ws5, r, 8),
+        paymentMode: getCellString(XLSX, ws5, r, 6) || 'UPI / GPay / PhonePe',
+        datePaid: parseExcelDate(XLSX, ws5, r, 7),
+        remarks: getCellString(XLSX, ws5, r, 8),
       });
     }
   }
