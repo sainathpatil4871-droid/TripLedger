@@ -1502,6 +1502,16 @@
     background-color: var(--color-white);
   }
 
+  .bg-white\/80 {
+    background-color: #fffc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-white\/80 {
+      background-color: color-mix(in oklab, var(--color-white) 80%, transparent);
+    }
+  }
+
   .bg-white\/90 {
     background-color: #ffffffe6;
   }
@@ -2088,6 +2098,11 @@
 
   .shadow-xs {
     --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, #0000000d);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
@@ -2700,6 +2715,10 @@
       width: calc(var(--spacing) * 64);
     }
 
+    .lg\:w-auto {
+      width: auto;
+    }
+
     .lg\:max-w-xl {
       max-width: var(--container-xl);
     }
@@ -2971,6 +2990,10 @@
 
   .dark\:bg-\[\#131A26\]:where(.dark, .dark *) {
     background-color: #131a26;
+  }
+
+  .dark\:bg-\[\#131A26\]\/80:where(.dark, .dark *) {
+    background-color: oklab(21.6858% -.00407542 -.0256705 / .8);
   }
 
   .dark\:bg-\[\#111824\]:where(.dark, .dark *) {

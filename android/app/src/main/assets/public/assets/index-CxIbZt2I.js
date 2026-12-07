@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-DYHFzPYx.js","assets/nativeBridge-C1PO3SRT.js","assets/excelWorkbook-aQ7O7z6t.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-iHN4rxsR.js","assets/nativeBridge-dMn6g6t3.js","assets/excelWorkbook-Cp4hiTLt.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12073,7 +12073,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-By6I6IUF.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B5296s4f.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12361,6 +12361,26 @@ var Download = createLucideIcon("download", [
 	["path", {
 		d: "m7 10 5 5 5-5",
 		key: "brsn70"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ExternalLink = createLucideIcon("external-link", [
+	["path", {
+		d: "M15 3h6v6",
+		key: "1q9fwt"
+	}],
+	["path", {
+		d: "M10 14 21 3",
+		key: "gplh6r"
+	}],
+	["path", {
+		d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+		key: "a6xqqp"
 	}]
 ]);
 /**
@@ -13548,10 +13568,13 @@ var BottomSheet = ({ open, onClose, title, subtitle, children, footer }) => {
 	});
 };
 // src/components/CombinedReportView.tsx
+var OFFICIAL_SITE_URL$1 = "https://tripledger.trip-portal.workers.dev/";
+var FEEDBACK_FORM_URL = "https://forms.gle/Nnpv5G4ggEgiDK4Z9";
 var CombinedReportView = ({ trip, analytics }) => {
 	const [copied, setCopied] = (0, import_react.useState)(false);
 	const [downloading, setDownloading] = (0, import_react.useState)(false);
 	const [downloadingPdf, setDownloadingPdf] = (0, import_react.useState)(false);
+	const [sharingPdf, setSharingPdf] = (0, import_react.useState)(false);
 	const memberNameById = (0, import_react.useMemo)(() => {
 		const map = { "Common Pool": "Common Pool" };
 		for (const m of trip.members) map[m.id] = m.name;
@@ -13613,23 +13636,25 @@ var CombinedReportView = ({ trip, analytics }) => {
 			setTimeout(() => setCopied(false), 2200);
 		} catch {}
 	};
-	const handleDownloadPdf = async () => {
-		setDownloadingPdf(true);
+	const handleDownloadPdf = async (mode = "download") => {
+		if (mode === "share") setSharingPdf(true);
+		else setDownloadingPdf(true);
 		try {
 			const { exportTripPdf } = await __vitePreload(async () => {
-				const { exportTripPdf } = await import("./pdfReport-DYHFzPYx.js");
+				const { exportTripPdf } = await import("./pdfReport-iHN4rxsR.js");
 				return { exportTripPdf };
 			}, __vite__mapDeps([0,1]));
-			await exportTripPdf(trip, analytics, "download");
-		} finally {
+			await exportTripPdf(trip, analytics, mode);
+		} catch {} finally {
 			setDownloadingPdf(false);
+			setSharingPdf(false);
 		}
 	};
 	const handleDownload = async () => {
 		setDownloading(true);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+				const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			await exportTripExcel(trip, "download");
@@ -13641,43 +13666,53 @@ var CombinedReportView = ({ trip, analytics }) => {
 		className: "space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white",
-					children: "Combined Report of All"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums",
-					children: [
-						"Consolidated ledger for ",
-						trip.tripName,
-						" · ",
-						analytics.activeLeadsCount,
-						" ",
-						"leads · ",
-						analytics.defaultTotalTravellers,
-						" total travellers"
-					]
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto",
+				className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white",
+						children: "Combined Report of All"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-xs text-slate-500 dark:text-slate-400 tabular-nums",
+						children: [
+							"Consolidated ledger for ",
+							trip.tripName,
+							" · ",
+							analytics.activeLeadsCount,
+							" ",
+							"leads · ",
+							analytics.defaultTotalTravellers,
+							" total travellers"
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: handleCopySummary,
-							className: "min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#202B3D] text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
-							children: [copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copied ? "Copied" : "Copy Summary" })]
+							className: "min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#202B3D] text-slate-700 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							children: [copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4 text-slate-500 dark:text-slate-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copied ? "Copied" : "Copy Summary" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							disabled: downloadingPdf,
-							onClick: handleDownloadPdf,
-							className: "min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							disabled: downloadingPdf || sharingPdf,
+							onClick: () => handleDownloadPdf("download"),
+							className: "min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdf ? "Generating..." : "Final Report PDF" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: downloadingPdf || sharingPdf,
+							onClick: () => handleDownloadPdf("share"),
+							className: "min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#202B3D] disabled:opacity-50 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sharingPdf ? "Preparing..." : "Share PDF" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							disabled: downloading,
 							onClick: handleDownload,
-							className: "col-span-2 sm:col-span-1 min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] dark:border dark:border-white/[0.10] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
+							className: "min-h-[42px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] dark:border dark:border-white/[0.10] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloading ? "Exporting..." : "Excel (.xlsx)" })]
 						})
 					]
@@ -14382,6 +14417,37 @@ var CombinedReportView = ({ trip, analytics }) => {
 							})
 						})
 					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
+				className: "rounded-2xl border border-slate-200/80 dark:border-white/[0.07] bg-white/80 dark:bg-[#131A26]/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, {
+						size: 28,
+						className: "rounded-lg"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "font-display text-sm font-semibold text-slate-900 dark:text-white",
+						children: "Generated with TripLedger"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[11px] text-slate-500 dark:text-slate-400",
+						children: "Offline group & family expense ledger · 100% verified local calculations"
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2 text-xs font-medium",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						href: OFFICIAL_SITE_URL$1,
+						target: "_blank",
+						rel: "noopener noreferrer",
+						className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-slate-50/80 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "tripledger.trip-portal.workers.dev" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						href: FEEDBACK_FORM_URL,
+						target: "_blank",
+						rel: "noopener noreferrer",
+						className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-slate-50/80 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquarePlus, { className: "w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send Feedback" })]
+					})]
 				})]
 			})
 		]
@@ -16194,7 +16260,7 @@ function createKonkanSampleTrip() {
 	};
 }
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-B-KHbm5Z.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-_dttbTYO.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/shareSiteLink.ts
 var OFFICIAL_SITE_URL = "https://tripledger.trip-portal.workers.dev/";
 function getShareableSiteUrl() {
@@ -16391,7 +16457,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 		setImporting(true);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			onImportTrip(await importTripFromExcel(file));
@@ -16872,7 +16938,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 												type: "button",
 												onClick: async () => {
 													const { exportTripExcel } = await __vitePreload(async () => {
-														const { exportTripExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+														const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 														return { exportTripExcel };
 													}, __vite__mapDeps([2,1]));
 													await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -17575,7 +17641,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		setStatusNotice(null);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+				const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const outcome = await exportTripExcel(trip, mode);
@@ -17616,7 +17682,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		setStatusNotice(null);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			const imported = await importTripFromExcel(file);
@@ -18052,7 +18118,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 								setBusyExcel(true);
 								try {
 									const { exportTripExcel } = await __vitePreload(async () => {
-										const { exportTripExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+										const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 										return { exportTripExcel };
 									}, __vite__mapDeps([2,1]));
 									await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -18926,7 +18992,7 @@ function App() {
 		if (!trip) return;
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-aQ7O7z6t.js");
+				const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const res = await exportTripExcel(trip, "download");

@@ -1,5 +1,5 @@
-import { a as round2, c as __vitePreload, i as formatAmountFixed2, n as createId, o as todayISO, r as computeTripAnalytics, s as DEFAULT_CATEGORIES } from "./index-jSsckMjF.js";
-import { t as exportBinaryFile } from "./nativeBridge-C1PO3SRT.js";
+import { a as round2, c as __vitePreload, i as formatAmountFixed2, n as createId, o as todayISO, r as computeTripAnalytics, s as DEFAULT_CATEGORIES } from "./index-CxIbZt2I.js";
+import { t as exportBinaryFile } from "./nativeBridge-dMn6g6t3.js";
 // src/utils/excelWorkbook.ts
 async function loadXlsx() {
 	return __vitePreload(() => import("./xlsx-B-Co-rxK.js"), []);

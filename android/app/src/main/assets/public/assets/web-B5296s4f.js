@@ -1,4 +1,4 @@
-import { u as WebPlugin } from "./index-jSsckMjF.js";
+import { u as WebPlugin } from "./index-CxIbZt2I.js";
 // node_modules/@capacitor/app/dist/esm/web.js
 var AppWeb = class extends WebPlugin {
 	constructor() {

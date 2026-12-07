@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://tripledger.trip-portal.workers.dev/sitemap.xml

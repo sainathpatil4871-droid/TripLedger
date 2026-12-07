@@ -1,7 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Download, FileText } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  MessageSquarePlus,
+  Share2,
+} from 'lucide-react';
 import { TripAnalytics, TripState } from '../types/trip';
 import { formatAmount, round2 } from '../utils/calculations';
+import { BrandLogo } from './BrandLogo';
+
+const OFFICIAL_SITE_URL = 'https://tripledger.trip-portal.workers.dev/';
+const FEEDBACK_FORM_URL = 'https://forms.gle/Nnpv5G4ggEgiDK4Z9';
 
 interface CombinedReportViewProps {
   trip: TripState;
@@ -15,6 +27,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [sharingPdf, setSharingPdf] = useState(false);
 
   const memberNameById = useMemo(() => {
     const map: Record<string, string> = { 'Common Pool': 'Common Pool' };
@@ -124,13 +137,17 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
     }
   };
 
-  const handleDownloadPdf = async () => {
-    setDownloadingPdf(true);
+  const handleDownloadPdf = async (mode: 'download' | 'share' = 'download') => {
+    if (mode === 'share') setSharingPdf(true);
+    else setDownloadingPdf(true);
     try {
       const { exportTripPdf } = await import('../utils/pdfReport');
-      await exportTripPdf(trip, analytics, 'download');
+      await exportTripPdf(trip, analytics, mode);
+    } catch {
+      // Ignore native share cancel
     } finally {
       setDownloadingPdf(false);
+      setSharingPdf(false);
     }
   };
 
@@ -147,36 +164,36 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Combined Report Header & Actions */}
-      <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
           <h2 className="font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white">
             Combined Report of All
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             Consolidated ledger for {trip.tripName} · {analytics.activeLeadsCount}{' '}
             leads · {analytics.defaultTotalTravellers} total travellers
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
           <button
             type="button"
             onClick={handleCopySummary}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#202B3D] text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#202B3D] text-slate-700 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             {copied ? (
               <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
-              <Copy className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+              <Copy className="w-4 h-4 text-slate-500 dark:text-slate-300 shrink-0" />
             )}
             <span>{copied ? 'Copied' : 'Copy Summary'}</span>
           </button>
 
           <button
             type="button"
-            disabled={downloadingPdf}
-            onClick={handleDownloadPdf}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            disabled={downloadingPdf || sharingPdf}
+            onClick={() => handleDownloadPdf('download')}
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <FileText className="w-4 h-4 shrink-0" />
             <span>{downloadingPdf ? 'Generating...' : 'Final Report PDF'}</span>
@@ -184,9 +201,19 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
 
           <button
             type="button"
+            disabled={downloadingPdf || sharingPdf}
+            onClick={() => handleDownloadPdf('share')}
+            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#202B3D] disabled:opacity-50 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <Share2 className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+            <span>{sharingPdf ? 'Preparing...' : 'Share PDF'}</span>
+          </button>
+
+          <button
+            type="button"
             disabled={downloading}
             onClick={handleDownload}
-            className="col-span-2 sm:col-span-1 min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] dark:border dark:border-white/[0.10] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] dark:border dark:border-white/[0.10] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>{downloading ? 'Exporting...' : 'Excel (.xlsx)'}</span>
@@ -830,6 +857,42 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
           </div>
         </section>
       </div>
+
+      {/* Calm End Footer: Generated with TripLedger */}
+      <footer className="rounded-2xl border border-slate-200/80 dark:border-white/[0.07] bg-white/80 dark:bg-[#131A26]/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BrandLogo size={28} className="rounded-lg" />
+          <div>
+            <p className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+              Generated with TripLedger
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Offline group &amp; family expense ledger · 100% verified local calculations
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+          <a
+            href={OFFICIAL_SITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-slate-50/80 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <span>tripledger.trip-portal.workers.dev</span>
+            <ExternalLink className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+          </a>
+          <a
+            href={FEEDBACK_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-slate-50/80 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <MessageSquarePlus className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+            <span>Send Feedback</span>
+          </a>
+        </div>
+      </footer>
     </div>
   );
 };
