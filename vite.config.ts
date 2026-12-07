@@ -17,10 +17,20 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifest: false,
-        includeAssets: ['icon.svg', 'og-share.jpg', 'apple-touch-icon.png', 'robots.txt'],
+        includeAssets: [
+          'icon.svg',
+          'og-share.jpg',
+          'apple-touch-icon.png',
+          'robots.txt',
+          'sitemap.xml',
+        ],
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,webp,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/robots\.txt$/],
+          navigateFallbackDenylist: [
+            /^\/robots\.txt$/,
+            /^\/sitemap\.xml$/,
+            /^\/google[a-z0-9]+\.html$/i,
+          ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
       }),
