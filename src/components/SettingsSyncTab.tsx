@@ -22,8 +22,14 @@ import {
   DEFAULT_CATEGORIES,
   MAX_SLOTS,
   MemberSlot,
+  TripAnalytics,
   TripState,
 } from '../types/trip';
+import {
+  computeTripAnalytics,
+  formatAmount,
+  round2,
+} from '../utils/calculations';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
@@ -32,6 +38,7 @@ import { BottomSheet } from './BottomSheet';
 
 interface SettingsSyncTabProps {
   trip: TripState;
+  analytics: TripAnalytics;
   theme: ThemeMode;
   onToggleTheme: (nextTheme?: ThemeMode) => void;
   onUpdateTrip: (updater: (prev: TripState) => TripState) => void;
@@ -43,6 +50,7 @@ interface SettingsSyncTabProps {
 
 export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   trip,
+  analytics,
   theme,
   onToggleTheme,
   onUpdateTrip,
@@ -77,9 +85,44 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+  const [categoryNotice, setCategoryNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [busyExcel, setBusyExcel] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const expenseCountByCategory = new Map<string, number>();
+  for (const exp of trip.expenses) {
+    expenseCountByCategory.set(
+      exp.category,
+      (expenseCountByCategory.get(exp.category) ?? 0) + 1,
+    );
+  }
+
+  const memberSummaryById = new Map(
+    analytics.memberSummaries.map((ms) => [ms.member.id, ms] as const),
+  );
+
+  const getMemberPendingInfo = (
+    memberId: string,
+    targetAnalytics: TripAnalytics = analytics,
+  ) => {
+    const ms =
+      targetAnalytics === analytics
+        ? memberSummaryById.get(memberId)
+        : targetAnalytics.memberSummaries.find((s) => s.member.id === memberId);
+    const roundedRemaining = ms ? round2(ms.remainingBalance) : 0;
+    const hasPendingTransfer = targetAnalytics.pendingTransfers.some(
+      (t) => t.fromId === memberId || t.toId === memberId,
+    );
+    const hasPending =
+      Math.abs(roundedRemaining) > 0 ||
+      (ms !== undefined && ms.liveStatusType !== 'settled') ||
+      hasPendingTransfer;
+    return { ms, roundedRemaining, hasPending };
+  };
 
   const handleDownloadOrShare = async (mode: 'download' | 'share') => {
     setBusyExcel(true);
@@ -285,6 +328,18 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       setStatusNotice({ type: 'error', text: msg });
       return;
     }
+    const { ms, hasPending } = getMemberPendingInfo(member.id);
+    if (hasPending) {
+      const msg =
+        ms?.liveStatusType === 'due'
+          ? `Cannot delete "${member.name}" — pending payment due (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.`
+          : ms?.liveStatusType === 'receive'
+            ? `Cannot delete "${member.name}" — pending refund to receive (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.`
+            : `Cannot delete "${member.name}" — a pending settlement exists for this person. Settle all pending transfers first.`;
+      setMemberNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
+      return;
+    }
     setPendingDeleteMember(member);
   };
 
@@ -296,7 +351,26 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
 
     if (trip.members.length <= 1) return;
 
+    const { ms, hasPending } = getMemberPendingInfo(id);
+    if (hasPending) {
+      const msg =
+        ms?.liveStatusType === 'due'
+          ? `Cannot delete "${deletedName}" — pending payment due (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.`
+          : ms?.liveStatusType === 'receive'
+            ? `Cannot delete "${deletedName}" — pending refund to receive (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.`
+            : `Cannot delete "${deletedName}" — a pending settlement exists for this person. Settle all pending transfers first.`;
+      setMemberNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
+      return;
+    }
+
     onUpdateTrip((prev) => {
+      if (prev.members.length <= 1) return prev;
+      const latestAnalytics = computeTripAnalytics(prev);
+      if (getMemberPendingInfo(id, latestAnalytics).hasPending) {
+        return prev;
+      }
+
       const remainingMembers = prev.members.filter((m) => m.id !== id);
 
       return {
@@ -327,17 +401,15 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     const clean = newCategory.trim();
     if (!clean) return;
     if (trip.categories.length >= MAX_SLOTS) {
-      setStatusNotice({
-        type: 'error',
-        text: `Maximum ${MAX_SLOTS} categories allowed.`,
-      });
+      const msg = `Maximum ${MAX_SLOTS} categories allowed.`;
+      setCategoryNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
       return;
     }
     if (trip.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
-      setStatusNotice({
-        type: 'error',
-        text: `Category "${clean}" already exists.`,
-      });
+      const msg = `Category "${clean}" already exists.`;
+      setCategoryNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
       return;
     }
     onUpdateTrip((prev) => ({
@@ -345,6 +417,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       categories: [...prev.categories, clean],
     }));
     setNewCategory('');
+    setCategoryNotice(null);
     setStatusNotice(null);
   };
 
@@ -360,38 +433,73 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       ),
     }));
     setEditingCatIndex(null);
+    setCategoryNotice(null);
   };
 
   const handleDeleteCategory = (index: number) => {
     const removed = trip.categories[index];
     if (removed === undefined) return;
-    const remaining = trip.categories.filter((_, i) => i !== index);
-    const fallback = remaining[0];
-    onUpdateTrip((prev) => ({
-      ...prev,
-      categories: prev.categories.filter((_, i) => i !== index),
-      expenses:
-        fallback !== undefined
-          ? prev.expenses.map((exp) =>
-              exp.category === removed ? { ...exp, category: fallback } : exp,
-            )
-          : prev.expenses,
-    }));
+
+    const txCount = expenseCountByCategory.get(removed) ?? 0;
+    if (txCount > 0) {
+      const msg = `Cannot delete "${removed}" — ${txCount} expense ${
+        txCount === 1 ? 'transaction exists' : 'transactions exist'
+      } under this category. Reassign or delete those expenses first.`;
+      setCategoryNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
+      return;
+    }
+
+    onUpdateTrip((prev) => {
+      const target = prev.categories[index];
+      if (target === undefined) return prev;
+      if (prev.expenses.some((exp) => exp.category === target)) {
+        return prev;
+      }
+      return {
+        ...prev,
+        categories: prev.categories.filter((_, i) => i !== index),
+      };
+    });
     setConfirmClearCategories(false);
     setEditingCatIndex(null);
+    setCategoryNotice(null);
   };
 
   const handleClearAllCategories = () => {
+    const usedCategories = trip.categories.filter(
+      (cat) => (expenseCountByCategory.get(cat) ?? 0) > 0,
+    );
+    const unusedCount = trip.categories.length - usedCategories.length;
+
+    if (unusedCount === 0) {
+      const msg =
+        'Cannot clear categories — every category has recorded expense transactions. Reassign or delete those expenses first.';
+      setCategoryNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
+      setConfirmClearCategories(false);
+      return;
+    }
+
     onUpdateTrip((prev) => ({
       ...prev,
-      categories: [],
+      categories: prev.categories.filter((cat) =>
+        prev.expenses.some((exp) => exp.category === cat),
+      ),
     }));
     setConfirmClearCategories(false);
     setEditingCatIndex(null);
-    setStatusNotice({
-      type: 'success',
-      text: 'All categories cleared. Add your own categories below or restore General defaults anytime.',
-    });
+
+    const msg =
+      usedCategories.length > 0
+        ? `Cleared ${unusedCount} unused ${
+            unusedCount === 1 ? 'category' : 'categories'
+          }. Kept ${usedCategories.length} ${
+            usedCategories.length === 1 ? 'category' : 'categories'
+          } with existing transactions.`
+        : 'All categories cleared. Add your own categories below or restore General defaults anytime.';
+    setCategoryNotice({ type: 'success', text: msg });
+    setStatusNotice({ type: 'success', text: msg });
   };
 
   const missingGeneralCategories = DEFAULT_CATEGORIES.filter(
@@ -402,10 +510,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     if (missingGeneralCategories.length === 0) return;
     const available = Math.max(0, MAX_SLOTS - trip.categories.length);
     if (available === 0) {
-      setStatusNotice({
-        type: 'error',
-        text: `Maximum ${MAX_SLOTS} categories reached.`,
-      });
+      const msg = `Maximum ${MAX_SLOTS} categories reached.`;
+      setCategoryNotice({ type: 'error', text: msg });
+      setStatusNotice({ type: 'error', text: msg });
       return;
     }
     const toAdd = missingGeneralCategories.slice(0, available);
@@ -414,10 +521,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       categories: [...prev.categories, ...toAdd],
     }));
     setConfirmClearCategories(false);
-    setStatusNotice({
-      type: 'success',
-      text: `Added ${toAdd.length} general ${toAdd.length === 1 ? 'category' : 'categories'}.`,
-    });
+    const msg = `Added ${toAdd.length} general ${toAdd.length === 1 ? 'category' : 'categories'}.`;
+    setCategoryNotice({ type: 'success', text: msg });
+    setStatusNotice({ type: 'success', text: msg });
   };
 
   return (
@@ -827,6 +933,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           <ul className="divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
             {trip.members.map((m, idx) => {
               const under = Math.max(0, m.defaultHeadcount - 1);
+              const { ms, hasPending } = getMemberPendingInfo(m.id);
+              const deleteBlocked = hasPending || trip.members.length <= 1;
               return (
                 <li
                   key={m.id}
@@ -874,6 +982,11 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                           {under === 0
                             ? 'Solo lead · 1 head'
                             : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
+                          {hasPending && ms && (
+                            <span className="text-amber-700 dark:text-amber-400 font-medium">
+                              {' · '}Pending ({ms.liveStatusLabel})
+                            </span>
+                          )}
                         </span>
                       </button>
                     )}
@@ -902,8 +1015,20 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                     <button
                       type="button"
                       onClick={() => requestDeleteMember(m)}
+                      aria-disabled={deleteBlocked}
+                      title={
+                        hasPending
+                          ? `Cannot delete ${m.name}: pending settlement exists`
+                          : trip.members.length <= 1
+                            ? 'At least one active member is required'
+                            : `Remove ${m.name}`
+                      }
                       aria-label={`Remove ${m.name}`}
-                      className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"
+                      className={`min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg ${
+                        deleteBlocked
+                          ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                          : 'text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15'
+                      }`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -922,37 +1047,64 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 Expense Categories
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Tap any category to rename, or delete defaults to use only your own · Up to {MAX_SLOTS} slots
+                Tap any category to rename, or delete unused categories · Up to {MAX_SLOTS} slots
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {trip.categories.length > 0 &&
-                (confirmClearCategories ? (
-                  <div className="flex items-center gap-1.5">
+                (() => {
+                  const usedCatsCount = trip.categories.filter(
+                    (cat) => (expenseCountByCategory.get(cat) ?? 0) > 0,
+                  ).length;
+                  const unusedCatsCount = trip.categories.length - usedCatsCount;
+
+                  if (confirmClearCategories && unusedCatsCount > 0) {
+                    return (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearCategories(false)}
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleClearAllCategories}
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-semibold text-white"
+                        >
+                          {usedCatsCount > 0 ? 'Clear Unused' : 'Confirm Clear'}
+                        </button>
+                      </div>
+                    );
+                  }
+
+                  return (
                     <button
                       type="button"
-                      onClick={() => setConfirmClearCategories(false)}
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                      onClick={() => {
+                        if (unusedCatsCount === 0) {
+                          const msg =
+                            'Cannot clear categories — every category has recorded expense transactions. Reassign or delete those expenses first.';
+                          setCategoryNotice({ type: 'error', text: msg });
+                          setStatusNotice({ type: 'error', text: msg });
+                          return;
+                        }
+                        setConfirmClearCategories(true);
+                      }}
+                      aria-disabled={unusedCatsCount === 0}
+                      className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                        unusedCatsCount === 0
+                          ? 'border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-white/[0.04] text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                          : 'border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                      }`}
                     >
-                      Cancel
+                      {usedCatsCount > 0 && unusedCatsCount > 0
+                        ? 'Clear Unused'
+                        : 'Clear All'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleClearAllCategories}
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-semibold text-white"
-                    >
-                      Confirm Clear
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmClearCategories(true)}
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap transition-colors"
-                  >
-                    Clear All
-                  </button>
-                ))}
+                  );
+                })()}
               {missingGeneralCategories.length > 0 &&
                 trip.categories.length < MAX_SLOTS && (
                   <button
@@ -968,6 +1120,23 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               </span>
             </div>
           </div>
+
+          {categoryNotice && (
+            <div
+              className={`flex items-start gap-2 p-3 rounded-xl border text-xs font-medium ${
+                categoryNotice.type === 'success'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+              }`}
+            >
+              {categoryNotice.type === 'success' ? (
+                <Check className="w-4 h-4 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              )}
+              <span>{categoryNotice.text}</span>
+            </div>
+          )}
 
           <div className="flex gap-2">
             <input
@@ -1006,61 +1175,84 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             </div>
           ) : (
             <ul className="divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
-              {trip.categories.map((cat, idx) => (
-                <li
-                  key={`${cat}-${idx}`}
-                  className="px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    {editingCatIndex === idx ? (
-                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                        <input
-                          type="text"
-                          autoComplete="off"
-                          value={editingCatName}
-                          onChange={(e) => setEditingCatName(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveCategoryName(idx);
-                            if (e.key === 'Escape') setEditingCatIndex(null);
-                          }}
-                          autoFocus
-                          className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
-                        />
+              {trip.categories.map((cat, idx) => {
+                const txCount = expenseCountByCategory.get(cat) ?? 0;
+                const isInUse = txCount > 0;
+                return (
+                  <li
+                    key={`${cat}-${idx}`}
+                    className="px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      {editingCatIndex === idx ? (
+                        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                          <input
+                            type="text"
+                            autoComplete="off"
+                            value={editingCatName}
+                            onChange={(e) => setEditingCatName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSaveCategoryName(idx);
+                              if (e.key === 'Escape') setEditingCatIndex(null);
+                            }}
+                            autoFocus
+                            className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSaveCategoryName(idx)}
+                            className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => handleSaveCategoryName(idx)}
-                          className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold"
+                          onClick={() => {
+                            setEditingCatIndex(idx);
+                            setEditingCatName(cat);
+                          }}
+                          className="text-left min-w-0 py-0.5"
                         >
-                          Save
+                          <span className="block text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate">
+                            {cat}
+                          </span>
+                          {isInUse && (
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                              {txCount}{' '}
+                              {txCount === 1 ? 'transaction' : 'transactions'} ·
+                              Cannot delete
+                            </span>
+                          )}
                         </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingCatIndex(idx);
-                          setEditingCatName(cat);
-                        }}
-                        className="text-left text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate py-1"
-                      >
-                        {cat}
-                      </button>
-                    )}
-                  </div>
+                      )}
+                    </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteCategory(idx)}
-                    aria-label={`Delete category ${cat}`}
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 shrink-0"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </li>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCategory(idx)}
+                      aria-disabled={isInUse}
+                      title={
+                        isInUse
+                          ? `Cannot delete "${cat}": ${txCount} expense transaction(s) use this category`
+                          : `Delete category ${cat}`
+                      }
+                      aria-label={`Delete category ${cat}`}
+                      className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg shrink-0 ${
+                        isInUse
+                          ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                          : 'text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15'
+                      }`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

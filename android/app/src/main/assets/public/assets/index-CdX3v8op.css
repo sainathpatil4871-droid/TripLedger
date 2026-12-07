@@ -929,6 +929,10 @@
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 
+  .cursor-not-allowed {
+    cursor: not-allowed;
+  }
+
   .scroll-mt-20 {
     scroll-margin-top: calc(var(--spacing) * 20);
   }
@@ -1412,6 +1416,16 @@
 
   .bg-slate-100 {
     background-color: var(--color-slate-100);
+  }
+
+  .bg-slate-100\/70 {
+    background-color: #f1f5f9b3;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-slate-100\/70 {
+      background-color: color-mix(in oklab, var(--color-slate-100) 70%, transparent);
+    }
   }
 
   .bg-slate-200\/75 {

@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-ELbumZS-.js","assets/nativeBridge-D0wLpO3X.js","assets/excelWorkbook-CgrqaUE6.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-CRmdw6dp.js","assets/nativeBridge-7GX2WyyF.js","assets/excelWorkbook-DGLFDyWc.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12073,7 +12073,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CgSpv9sn.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CwJW6ACk.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -13641,7 +13641,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 		else setDownloadingPdf(true);
 		try {
 			const { exportTripPdf } = await __vitePreload(async () => {
-				const { exportTripPdf } = await import("./pdfReport-ELbumZS-.js");
+				const { exportTripPdf } = await import("./pdfReport-CRmdw6dp.js");
 				return { exportTripPdf };
 			}, __vite__mapDeps([0,1]));
 			await exportTripPdf(trip, analytics, mode);
@@ -13654,7 +13654,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 		setDownloading(true);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+				const { exportTripExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			await exportTripExcel(trip, "download");
@@ -16260,7 +16260,7 @@ function createKonkanSampleTrip() {
 	};
 }
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-PrKC1fbX.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-C1ldkB_8.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/shareSiteLink.ts
 var OFFICIAL_SITE_URL = "https://tripledger.trip-portal.workers.dev/";
 function getShareableSiteUrl() {
@@ -16457,7 +16457,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 		setImporting(true);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			onImportTrip(await importTripFromExcel(file));
@@ -16938,7 +16938,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 												type: "button",
 												onClick: async () => {
 													const { exportTripExcel } = await __vitePreload(async () => {
-														const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+														const { exportTripExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 														return { exportTripExcel };
 													}, __vite__mapDeps([2,1]));
 													await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -17620,7 +17620,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 	});
 };
 // src/components/SettingsSyncTab.tsx
-var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip, onBackToAllTrips, onDeleteTrip, onOpenHelp }) => {
+var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, onReplaceTrip, onBackToAllTrips, onDeleteTrip, onOpenHelp }) => {
 	const [newMemberName, setNewMemberName] = (0, import_react.useState)("");
 	const [underHeads, setUnderHeads] = (0, import_react.useState)(0);
 	const [newCategory, setNewCategory] = (0, import_react.useState)("");
@@ -17634,14 +17634,28 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 	const [pendingMemberUpdate, setPendingMemberUpdate] = (0, import_react.useState)(null);
 	const [statusNotice, setStatusNotice] = (0, import_react.useState)(null);
 	const [memberNotice, setMemberNotice] = (0, import_react.useState)(null);
+	const [categoryNotice, setCategoryNotice] = (0, import_react.useState)(null);
 	const [busyExcel, setBusyExcel] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
+	const expenseCountByCategory = /* @__PURE__ */ new Map();
+	for (const exp of trip.expenses) expenseCountByCategory.set(exp.category, (expenseCountByCategory.get(exp.category) ?? 0) + 1);
+	const memberSummaryById = new Map(analytics.memberSummaries.map((ms) => [ms.member.id, ms]));
+	const getMemberPendingInfo = (memberId, targetAnalytics = analytics) => {
+		const ms = targetAnalytics === analytics ? memberSummaryById.get(memberId) : targetAnalytics.memberSummaries.find((s) => s.member.id === memberId);
+		const roundedRemaining = ms ? round2(ms.remainingBalance) : 0;
+		const hasPendingTransfer = targetAnalytics.pendingTransfers.some((t) => t.fromId === memberId || t.toId === memberId);
+		return {
+			ms,
+			roundedRemaining,
+			hasPending: Math.abs(roundedRemaining) > 0 || ms !== void 0 && ms.liveStatusType !== "settled" || hasPendingTransfer
+		};
+	};
 	const handleDownloadOrShare = async (mode) => {
 		setBusyExcel(true);
 		setStatusNotice(null);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+				const { exportTripExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const outcome = await exportTripExcel(trip, mode);
@@ -17682,7 +17696,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		setStatusNotice(null);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			const imported = await importTripFromExcel(file);
@@ -17853,6 +17867,19 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 			});
 			return;
 		}
+		const { ms, hasPending } = getMemberPendingInfo(member.id);
+		if (hasPending) {
+			const msg = ms?.liveStatusType === "due" ? `Cannot delete "${member.name}" — pending payment due (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.` : ms?.liveStatusType === "receive" ? `Cannot delete "${member.name}" — pending refund to receive (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.` : `Cannot delete "${member.name}" — a pending settlement exists for this person. Settle all pending transfers first.`;
+			setMemberNotice({
+				type: "error",
+				text: msg
+			});
+			setStatusNotice({
+				type: "error",
+				text: msg
+			});
+			return;
+		}
 		setPendingDeleteMember(member);
 	};
 	const confirmDeleteMember = () => {
@@ -17861,7 +17888,23 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		const deletedName = pendingDeleteMember.name;
 		setPendingDeleteMember(null);
 		if (trip.members.length <= 1) return;
+		const { ms, hasPending } = getMemberPendingInfo(id);
+		if (hasPending) {
+			const msg = ms?.liveStatusType === "due" ? `Cannot delete "${deletedName}" — pending payment due (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.` : ms?.liveStatusType === "receive" ? `Cannot delete "${deletedName}" — pending refund to receive (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their pending balance first.` : `Cannot delete "${deletedName}" — a pending settlement exists for this person. Settle all pending transfers first.`;
+			setMemberNotice({
+				type: "error",
+				text: msg
+			});
+			setStatusNotice({
+				type: "error",
+				text: msg
+			});
+			return;
+		}
 		onUpdateTrip((prev) => {
+			if (prev.members.length <= 1) return prev;
+			const latestAnalytics = computeTripAnalytics(prev);
+			if (getMemberPendingInfo(id, latestAnalytics).hasPending) return prev;
 			const remainingMembers = prev.members.filter((m) => m.id !== id);
 			return {
 				...prev,
@@ -17893,16 +17936,26 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		const clean = newCategory.trim();
 		if (!clean) return;
 		if (trip.categories.length >= 20) {
+			const msg = `Maximum 20 categories allowed.`;
+			setCategoryNotice({
+				type: "error",
+				text: msg
+			});
 			setStatusNotice({
 				type: "error",
-				text: `Maximum 20 categories allowed.`
+				text: msg
 			});
 			return;
 		}
 		if (trip.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+			const msg = `Category "${clean}" already exists.`;
+			setCategoryNotice({
+				type: "error",
+				text: msg
+			});
 			setStatusNotice({
 				type: "error",
-				text: `Category "${clean}" already exists.`
+				text: msg
 			});
 			return;
 		}
@@ -17911,6 +17964,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 			categories: [...prev.categories, clean]
 		}));
 		setNewCategory("");
+		setCategoryNotice(null);
 		setStatusNotice(null);
 	};
 	const handleSaveCategoryName = (index) => {
@@ -17926,32 +17980,67 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 			} : exp)
 		}));
 		setEditingCatIndex(null);
+		setCategoryNotice(null);
 	};
 	const handleDeleteCategory = (index) => {
 		const removed = trip.categories[index];
 		if (removed === void 0) return;
-		const fallback = trip.categories.filter((_, i) => i !== index)[0];
-		onUpdateTrip((prev) => ({
-			...prev,
-			categories: prev.categories.filter((_, i) => i !== index),
-			expenses: fallback !== void 0 ? prev.expenses.map((exp) => exp.category === removed ? {
-				...exp,
-				category: fallback
-			} : exp) : prev.expenses
-		}));
+		const txCount = expenseCountByCategory.get(removed) ?? 0;
+		if (txCount > 0) {
+			const msg = `Cannot delete "${removed}" — ${txCount} expense ${txCount === 1 ? "transaction exists" : "transactions exist"} under this category. Reassign or delete those expenses first.`;
+			setCategoryNotice({
+				type: "error",
+				text: msg
+			});
+			setStatusNotice({
+				type: "error",
+				text: msg
+			});
+			return;
+		}
+		onUpdateTrip((prev) => {
+			const target = prev.categories[index];
+			if (target === void 0) return prev;
+			if (prev.expenses.some((exp) => exp.category === target)) return prev;
+			return {
+				...prev,
+				categories: prev.categories.filter((_, i) => i !== index)
+			};
+		});
 		setConfirmClearCategories(false);
 		setEditingCatIndex(null);
+		setCategoryNotice(null);
 	};
 	const handleClearAllCategories = () => {
+		const usedCategories = trip.categories.filter((cat) => (expenseCountByCategory.get(cat) ?? 0) > 0);
+		const unusedCount = trip.categories.length - usedCategories.length;
+		if (unusedCount === 0) {
+			const msg = "Cannot clear categories — every category has recorded expense transactions. Reassign or delete those expenses first.";
+			setCategoryNotice({
+				type: "error",
+				text: msg
+			});
+			setStatusNotice({
+				type: "error",
+				text: msg
+			});
+			setConfirmClearCategories(false);
+			return;
+		}
 		onUpdateTrip((prev) => ({
 			...prev,
-			categories: []
+			categories: prev.categories.filter((cat) => prev.expenses.some((exp) => exp.category === cat))
 		}));
 		setConfirmClearCategories(false);
 		setEditingCatIndex(null);
+		const msg = usedCategories.length > 0 ? `Cleared ${unusedCount} unused ${unusedCount === 1 ? "category" : "categories"}. Kept ${usedCategories.length} ${usedCategories.length === 1 ? "category" : "categories"} with existing transactions.` : "All categories cleared. Add your own categories below or restore General defaults anytime.";
+		setCategoryNotice({
+			type: "success",
+			text: msg
+		});
 		setStatusNotice({
 			type: "success",
-			text: "All categories cleared. Add your own categories below or restore General defaults anytime."
+			text: msg
 		});
 	};
 	const missingGeneralCategories = DEFAULT_CATEGORIES.filter((dc) => !trip.categories.some((tc) => tc.toLowerCase() === dc.toLowerCase()));
@@ -17959,9 +18048,14 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		if (missingGeneralCategories.length === 0) return;
 		const available = Math.max(0, 20 - trip.categories.length);
 		if (available === 0) {
+			const msg = `Maximum 20 categories reached.`;
+			setCategoryNotice({
+				type: "error",
+				text: msg
+			});
 			setStatusNotice({
 				type: "error",
-				text: `Maximum 20 categories reached.`
+				text: msg
 			});
 			return;
 		}
@@ -17971,9 +18065,14 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 			categories: [...prev.categories, ...toAdd]
 		}));
 		setConfirmClearCategories(false);
+		const msg = `Added ${toAdd.length} general ${toAdd.length === 1 ? "category" : "categories"}.`;
+		setCategoryNotice({
+			type: "success",
+			text: msg
+		});
 		setStatusNotice({
 			type: "success",
-			text: `Added ${toAdd.length} general ${toAdd.length === 1 ? "category" : "categories"}.`
+			text: msg
 		});
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -18118,7 +18217,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 								setBusyExcel(true);
 								try {
 									const { exportTripExcel } = await __vitePreload(async () => {
-										const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+										const { exportTripExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 										return { exportTripExcel };
 									}, __vite__mapDeps([2,1]));
 									await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -18303,6 +18402,8 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 							className: "divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden",
 							children: trip.members.map((m, idx) => {
 								const under = Math.max(0, m.defaultHeadcount - 1);
+								const { ms, hasPending } = getMemberPendingInfo(m.id);
+								const deleteBlocked = hasPending || trip.members.length <= 1;
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 									className: "px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -18339,9 +18440,17 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "block text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate",
 												children: m.name
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "block text-[11px] text-slate-500 dark:text-slate-400 tabular-nums",
-												children: under === 0 ? "Solo lead · 1 head" : `1 lead + ${under} under = ${m.defaultHeadcount} heads`
+												children: [under === 0 ? "Solo lead · 1 head" : `1 lead + ${under} under = ${m.defaultHeadcount} heads`, hasPending && ms && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-amber-700 dark:text-amber-400 font-medium",
+													children: [
+														" · ",
+														"Pending (",
+														ms.liveStatusLabel,
+														")"
+													]
+												})]
 											})]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -18368,8 +18477,10 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												onClick: () => requestDeleteMember(m),
+												"aria-disabled": deleteBlocked,
+												title: hasPending ? `Cannot delete ${m.name}: pending settlement exists` : trip.members.length <= 1 ? "At least one active member is required" : `Remove ${m.name}`,
 												"aria-label": `Remove ${m.name}`,
-												className: "min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15",
+												className: `min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg ${deleteBlocked ? "text-slate-300 dark:text-slate-600 cursor-not-allowed" : "text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"}`,
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
 											})
 										]
@@ -18389,32 +18500,52 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-xs text-slate-500 dark:text-slate-400",
 								children: [
-									"Tap any category to rename, or delete defaults to use only your own · Up to ",
+									"Tap any category to rename, or delete unused categories · Up to ",
 									20,
 									" slots"
 								]
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex flex-wrap items-center gap-2 shrink-0",
 								children: [
-									trip.categories.length > 0 && (confirmClearCategories ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									trip.categories.length > 0 && (() => {
+										const usedCatsCount = trip.categories.filter((cat) => (expenseCountByCategory.get(cat) ?? 0) > 0).length;
+										const unusedCatsCount = trip.categories.length - usedCatsCount;
+										if (confirmClearCategories && unusedCatsCount > 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setConfirmClearCategories(false),
+												className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] text-[11px] font-semibold text-slate-700 dark:text-slate-200",
+												children: "Cancel"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: handleClearAllCategories,
+												className: "min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-semibold text-white",
+												children: usedCatsCount > 0 ? "Clear Unused" : "Confirm Clear"
+											})]
+										});
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
-											onClick: () => setConfirmClearCategories(false),
-											className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] text-[11px] font-semibold text-slate-700 dark:text-slate-200",
-											children: "Cancel"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: handleClearAllCategories,
-											className: "min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-semibold text-white",
-											children: "Confirm Clear"
-										})]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setConfirmClearCategories(true),
-										className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap transition-colors",
-										children: "Clear All"
-									})),
+											onClick: () => {
+												if (unusedCatsCount === 0) {
+													const msg = "Cannot clear categories — every category has recorded expense transactions. Reassign or delete those expenses first.";
+													setCategoryNotice({
+														type: "error",
+														text: msg
+													});
+													setStatusNotice({
+														type: "error",
+														text: msg
+													});
+													return;
+												}
+												setConfirmClearCategories(true);
+											},
+											"aria-disabled": unusedCatsCount === 0,
+											className: `min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap transition-colors ${unusedCatsCount === 0 ? "border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-white/[0.04] text-slate-400 dark:text-slate-500 cursor-not-allowed" : "border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"}`,
+											children: usedCatsCount > 0 && unusedCatsCount > 0 ? "Clear Unused" : "Clear All"
+										});
+									})(),
 									missingGeneralCategories.length > 0 && trip.categories.length < 20 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: handleAddGeneralDefaults,
@@ -18431,6 +18562,10 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 									})
 								]
 							})]
+						}),
+						categoryNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `flex items-start gap-2 p-3 rounded-xl border text-xs font-medium ${categoryNotice.type === "success" ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200" : "bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"}`,
+							children: [categoryNotice.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: categoryNotice.text })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex gap-2",
@@ -18466,49 +18601,66 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 							})]
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 							className: "divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden",
-							children: trip.categories.map((cat, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-								className: "px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2.5 min-w-0 flex-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5",
-										children: String(idx + 1).padStart(2, "0")
-									}), editingCatIndex === idx ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5 flex-1 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											autoComplete: "off",
-											value: editingCatName,
-											onChange: (e) => setEditingCatName(e.target.value),
-											onKeyDown: (e) => {
-												if (e.key === "Enter") handleSaveCategoryName(idx);
-												if (e.key === "Escape") setEditingCatIndex(null);
-											},
-											autoFocus: true,
-											className: "flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							children: trip.categories.map((cat, idx) => {
+								const txCount = expenseCountByCategory.get(cat) ?? 0;
+								const isInUse = txCount > 0;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+									className: "px-3.5 py-2.5 bg-white dark:bg-[#131A26] flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5 min-w-0 flex-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5",
+											children: String(idx + 1).padStart(2, "0")
+										}), editingCatIndex === idx ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1.5 flex-1 min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												autoComplete: "off",
+												value: editingCatName,
+												onChange: (e) => setEditingCatName(e.target.value),
+												onKeyDown: (e) => {
+													if (e.key === "Enter") handleSaveCategoryName(idx);
+													if (e.key === "Escape") setEditingCatIndex(null);
+												},
+												autoFocus: true,
+												className: "flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 dark:border-teal-400 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => handleSaveCategoryName(idx),
+												className: "min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold",
+												children: "Save"
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => handleSaveCategoryName(idx),
-											className: "min-h-[36px] px-2.5 rounded-lg bg-teal-700 dark:bg-teal-600 text-white text-xs font-semibold",
-											children: "Save"
+											onClick: () => {
+												setEditingCatIndex(idx);
+												setEditingCatName(cat);
+											},
+											className: "text-left min-w-0 py-0.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "block text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate",
+												children: cat
+											}), isInUse && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "block text-[11px] text-slate-500 dark:text-slate-400 tabular-nums",
+												children: [
+													txCount,
+													" ",
+													txCount === 1 ? "transaction" : "transactions",
+													" · Cannot delete"
+												]
+											})]
 										})]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => {
-											setEditingCatIndex(idx);
-											setEditingCatName(cat);
-										},
-										className: "text-left text-sm font-medium text-slate-950 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 truncate py-1",
-										children: cat
+										onClick: () => handleDeleteCategory(idx),
+										"aria-disabled": isInUse,
+										title: isInUse ? `Cannot delete "${cat}": ${txCount} expense transaction(s) use this category` : `Delete category ${cat}`,
+										"aria-label": `Delete category ${cat}`,
+										className: `min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg shrink-0 ${isInUse ? "text-slate-300 dark:text-slate-600 cursor-not-allowed" : "text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => handleDeleteCategory(idx),
-									"aria-label": `Delete category ${cat}`,
-									className: "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 shrink-0",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
-								})]
-							}, `${cat}-${idx}`))
+								}, `${cat}-${idx}`);
+							})
 						})
 					]
 				})]
@@ -18992,7 +19144,7 @@ function App() {
 		if (!trip) return;
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
+				const { exportTripExcel } = await import("./excelWorkbook-DGLFDyWc.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const res = await exportTripExcel(trip, "download");
@@ -19218,6 +19370,7 @@ function App() {
 							}),
 							activeTab === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsSyncTab, {
 								trip,
+								analytics,
 								theme,
 								onToggleTheme: handleToggleTheme,
 								onUpdateTrip: updateTrip,

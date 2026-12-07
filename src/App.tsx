@@ -606,6 +606,7 @@ export default function App() {
           {activeTab === 'settings' && (
             <SettingsSyncTab
               trip={trip}
+              analytics={analytics}
               theme={theme}
               onToggleTheme={handleToggleTheme}
               onUpdateTrip={updateTrip}
