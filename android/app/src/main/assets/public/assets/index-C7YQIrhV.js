@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-iHN4rxsR.js","assets/nativeBridge-dMn6g6t3.js","assets/excelWorkbook-Cp4hiTLt.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-ELbumZS-.js","assets/nativeBridge-D0wLpO3X.js","assets/excelWorkbook-CgrqaUE6.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12073,7 +12073,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B5296s4f.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CgSpv9sn.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -13641,7 +13641,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 		else setDownloadingPdf(true);
 		try {
 			const { exportTripPdf } = await __vitePreload(async () => {
-				const { exportTripPdf } = await import("./pdfReport-iHN4rxsR.js");
+				const { exportTripPdf } = await import("./pdfReport-ELbumZS-.js");
 				return { exportTripPdf };
 			}, __vite__mapDeps([0,1]));
 			await exportTripPdf(trip, analytics, mode);
@@ -13654,7 +13654,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 		setDownloading(true);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+				const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			await exportTripExcel(trip, "download");
@@ -16260,7 +16260,7 @@ function createKonkanSampleTrip() {
 	};
 }
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-_dttbTYO.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-PrKC1fbX.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/shareSiteLink.ts
 var OFFICIAL_SITE_URL = "https://tripledger.trip-portal.workers.dev/";
 function getShareableSiteUrl() {
@@ -16457,7 +16457,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 		setImporting(true);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			onImportTrip(await importTripFromExcel(file));
@@ -16938,7 +16938,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 												type: "button",
 												onClick: async () => {
 													const { exportTripExcel } = await __vitePreload(async () => {
-														const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+														const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 														return { exportTripExcel };
 													}, __vite__mapDeps([2,1]));
 													await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -17641,7 +17641,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		setStatusNotice(null);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+				const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const outcome = await exportTripExcel(trip, mode);
@@ -17682,7 +17682,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 		setStatusNotice(null);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			const imported = await importTripFromExcel(file);
@@ -18118,7 +18118,7 @@ var SettingsSyncTab = ({ trip, theme, onToggleTheme, onUpdateTrip, onReplaceTrip
 								setBusyExcel(true);
 								try {
 									const { exportTripExcel } = await __vitePreload(async () => {
-										const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+										const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 										return { exportTripExcel };
 									}, __vite__mapDeps([2,1]));
 									await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -18992,7 +18992,7 @@ function App() {
 		if (!trip) return;
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-Cp4hiTLt.js");
+				const { exportTripExcel } = await import("./excelWorkbook-CgrqaUE6.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const res = await exportTripExcel(trip, "download");

@@ -511,7 +511,7 @@ export async function buildTripPdfDocument(
       doc,
       y,
       'Spend & Balance Visualizations',
-      'Funding split, settlement completion, category share donut, and family paid vs. fair share',
+      'Funding split, settlement completion, and category spend distribution',
     );
 
     // 2A. Funding Mix + Settlement Progress Bar Card
@@ -633,7 +633,7 @@ export async function buildTripPdfDocument(
 
     y += barCardH + 7;
 
-    // 2B. Side-by-Side Donut Chart Card & Paid vs Fair Share Card
+    // 2B. Full-Width Category Spend Donut Chart Card
     const donutSlices = (() => {
       if (activeCategories.length <= 6) return activeCategories;
       const top5 = activeCategories.slice(0, 5);
@@ -652,38 +652,31 @@ export async function buildTripPdfDocument(
       ];
     })();
 
-    const maxMembersVisible = Math.min(analytics.memberSummaries.length, 10);
-    const donutCardNeedH = Math.max(66, 46 + donutSlices.length * 6.5);
-    const memberCardNeedH = Math.max(66, 18 + maxMembersVisible * 9.2);
-    const dualCardH = Math.max(donutCardNeedH, memberCardNeedH);
+    const hasDonutData = donutSlices.length > 0 && analytics.totalTripExpense > 0;
+    const donutCardH = hasDonutData
+      ? Math.max(52, 18 + donutSlices.length * 6.8)
+      : 26;
 
-    y = ensureSpace(doc, y, dualCardH + 6);
+    y = ensureSpace(doc, y, donutCardH + 6);
 
-    const cardColGap = 6;
-    const leftW = (contentWidth - cardColGap) * 0.48;
-    const rightW = contentWidth - cardColGap - leftW;
-    const leftX = marginX;
-    const rightX = marginX + leftW + cardColGap;
-
-    // Left Card: Category Spend Donut Chart + Legend
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(...SLATE_200);
     doc.setLineWidth(0.3);
-    doc.roundedRect(leftX, y, leftW, dualCardH, 2.6, 2.6, 'FD');
+    doc.roundedRect(marginX, y, contentWidth, donutCardH, 2.6, 2.6, 'FD');
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
     doc.setTextColor(...SLATE_900);
-    doc.text('Category Spend Share', leftX + 5, y + 7.5);
+    doc.text('Category Spend Share', marginX + 5, y + 7.5);
 
-    if (donutSlices.length === 0 || analytics.totalTripExpense <= 0) {
+    if (!hasDonutData) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(...SLATE_500);
-      doc.text('No expenses recorded yet.', leftX + 5, y + 18);
+      doc.text('No expenses recorded yet.', marginX + 5, y + 17.5);
     } else {
-      const cx = leftX + leftW / 2;
-      const cy = y + 29;
+      const cx = marginX + 32;
+      const cy = y + 10 + (donutCardH - 10) / 2;
       const outerR = 16.5;
       const innerR = 9.5;
       let startDeg = 0;
@@ -713,107 +706,42 @@ export async function buildTripPdfDocument(
         { align: 'center' },
       );
 
-      // Clean Color Legend below Donut
-      let legY = y + 51;
+      // Subtle vertical divider between Donut and Legend
+      doc.setDrawColor(...SLATE_200);
+      doc.line(marginX + 64, y + 11, marginX + 64, y + donutCardH - 5);
+
+      // Clean Color Legend beside Donut
+      const legX = marginX + 70;
+      const legendTotalH = donutSlices.length * 6.8 - 2.2;
+      let legY = y + 10 + (donutCardH - 10 - legendTotalH) / 2 + 2.5;
+
       donutSlices.forEach((cs, idx) => {
         const color = CHART_PALETTE[idx % CHART_PALETTE.length];
         const pct = (cs.percentOfTotal * 100).toFixed(1);
         doc.setFillColor(...color);
-        doc.roundedRect(leftX + 5, legY - 2.6, 2.8, 2.8, 0.6, 0.6, 'F');
+        doc.roundedRect(legX, legY - 2.6, 3, 3, 0.7, 0.7, 'F');
 
         const label =
-          cs.category.length > 20 ? `${cs.category.slice(0, 18)}..` : cs.category;
+          cs.category.length > 34 ? `${cs.category.slice(0, 32)}..` : cs.category;
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.5);
+        doc.setFontSize(7.8);
         doc.setTextColor(...SLATE_900);
-        doc.text(pdfSafeText(label), leftX + 9.5, legY);
+        doc.text(pdfSafeText(label), legX + 5.5, legY);
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7.3);
+        doc.setFontSize(7.6);
         doc.setTextColor(...SLATE_700);
         doc.text(
           pdfSafeText(`${formatPdfAmount(cs.totalSpent, trip.currency)} (${pct}%)`),
-          leftX + leftW - 5,
+          marginX + contentWidth - 6,
           legY,
           { align: 'right' },
         );
-        legY += 6.2;
+        legY += 6.8;
       });
     }
 
-    // Right Card: Family Paid vs. Fair Share Comparison
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(...SLATE_200);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(rightX, y, rightW, dualCardH, 2.6, 2.6, 'FD');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(...SLATE_900);
-    doc.text('Paid vs. Fair Share', rightX + 5, y + 7.5);
-
-    // Legend top-right of card
-    doc.setFillColor(...SLATE_700);
-    doc.roundedRect(rightX + rightW - 36, y + 5.2, 2.8, 2.5, 0.5, 0.5, 'F');
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.8);
-    doc.setTextColor(...SLATE_500);
-    doc.text('Paid', rightX + rightW - 32, y + 7.3);
-
-    doc.setFillColor(...TEAL_DARK);
-    doc.roundedRect(rightX + rightW - 21, y + 5.2, 2.8, 2.5, 0.5, 0.5, 'F');
-    doc.text('Share', rightX + rightW - 17, y + 7.3);
-
-    const maxMemberVal = Math.max(
-      1,
-      ...analytics.memberSummaries.map((m) =>
-        Math.max(m.totalPaid, m.actualFamilyShare),
-      ),
-    );
-    const barW = rightW - 10;
-    let ry = y + 14.5;
-
-    for (const ms of analytics.memberSummaries.slice(0, 10)) {
-      const mName =
-        ms.member.name.length > 20
-          ? `${ms.member.name.slice(0, 18)}..`
-          : ms.member.name;
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.6);
-      doc.setTextColor(...SLATE_900);
-      doc.text(
-        pdfSafeText(`${mName} (${ms.member.defaultHeadcount}h)`),
-        rightX + 5,
-        ry,
-      );
-
-      const remText = formatPdfAmount(ms.remainingBalance, trip.currency, true);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.4);
-      if (round2(ms.remainingBalance) > 0) doc.setTextColor(...EMERALD_700);
-      else if (round2(ms.remainingBalance) < 0) doc.setTextColor(...ROSE_700);
-      else doc.setTextColor(...SLATE_500);
-      doc.text(pdfSafeText(remText), rightX + rightW - 5, ry, { align: 'right' });
-
-      // Paid track + bar
-      doc.setFillColor(...SLATE_100);
-      doc.roundedRect(rightX + 5, ry + 1.5, barW, 1.8, 0.6, 0.6, 'F');
-      const paidW = Math.max(1.8, (ms.totalPaid / maxMemberVal) * barW);
-      doc.setFillColor(...SLATE_700);
-      doc.roundedRect(rightX + 5, ry + 1.5, paidW, 1.8, 0.6, 0.6, 'F');
-
-      // Share track + bar
-      doc.setFillColor(...SLATE_100);
-      doc.roundedRect(rightX + 5, ry + 3.8, barW, 1.8, 0.6, 0.6, 'F');
-      const shareW = Math.max(1.8, (ms.actualFamilyShare / maxMemberVal) * barW);
-      doc.setFillColor(...TEAL_DARK);
-      doc.roundedRect(rightX + 5, ry + 3.8, shareW, 1.8, 0.6, 0.6, 'F');
-
-      ry += 9.1;
-    }
-
-    y += dualCardH + 11;
+    y += donutCardH + 11;
   }
 
   // =========================================================================
