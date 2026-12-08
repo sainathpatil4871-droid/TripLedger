@@ -10,7 +10,8 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://tripledger.trip-portal.workers.dev/" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
 
     <title>TripLedger – Group &amp; Family Trip Expense Tracker</title>
     <meta
@@ -60,22 +61,46 @@
       content="TripLedger — Offline Group & Family Trip Expense Tracker preview banner"
     />
 
-    <!-- Structured Data (Schema.org WebApplication) -->
+    <!-- Structured Data (Schema.org WebSite & WebApplication) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "TripLedger",
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "All",
-        "url": "https://tripledger.trip-portal.workers.dev/",
-        "image": "https://tripledger.trip-portal.workers.dev/og-share.jpg",
-        "description": "Split trip bills by family headcount, track pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://tripledger.trip-portal.workers.dev/#website",
+            "url": "https://tripledger.trip-portal.workers.dev/",
+            "name": "TripLedger",
+            "description": "Offline-first group and family trip expense tracker with headcount bill splitting, pool funds, minimum settlements, and 5-tab Excel & PDF exports.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://tripledger.trip-portal.workers.dev/#app",
+            "name": "TripLedger",
+            "url": "https://tripledger.trip-portal.workers.dev/",
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Works offline after first load.",
+            "isAccessibleForFree": true,
+            "inLanguage": "en",
+            "image": "https://tripledger.trip-portal.workers.dev/og-share.jpg",
+            "screenshot": "https://tripledger.trip-portal.workers.dev/og-share.jpg",
+            "description": "Split trip bills by family headcount, track pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.",
+            "featureList": [
+              "Split shared travel bills by family lead and headcount up to 20 slots",
+              "Track common pool advances alongside direct out-of-pocket expenses",
+              "Support partial rider and room splits bounded per family headcount",
+              "Compute minimum Who-Pays-Whom settlement transfers",
+              "Export 5-tab formula-ready Excel (.xlsx) workbooks and PDF reports offline"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        ]
       }
     </script>
 
