@@ -1,9 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowDown,
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
   Compass,
   Download,
   FileSpreadsheet,
@@ -12,15 +17,18 @@ import {
   MessageSquarePlus,
   Minus,
   Moon,
+  Play,
   Plus,
   PlusCircle,
+  Receipt,
   Share2,
+  SlidersHorizontal,
   Sun,
   Trash2,
   UserPlus,
+  Users,
 } from 'lucide-react';
 import heroCoastalImg from '../assets/images/hero_road.webp';
-import konkanSampleImg from '../assets/images/konkan_sample_coast.webp';
 import {
   CURRENCY_OPTIONS,
   DEFAULT_CATEGORIES,
@@ -34,6 +42,7 @@ import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
 import { BrandLogo } from './BrandLogo';
+import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface OnboardingSetupProps {
   savedTrips: TripState[];
@@ -47,20 +56,24 @@ interface OnboardingSetupProps {
 }
 
 type SetupView = 'welcome' | 'basics' | 'members';
+type SamplePreviewTab = 'headcounts' | 'splits' | 'transfers';
 
 const WORKFLOW_STEPS = [
   {
     num: '01',
+    icon: Users,
     title: 'Family Leads & Headcounts',
     body: 'Add each family lead plus everyone travelling under them. Solo riders count as 1 head; a family of 4 counts as 1 lead + 3 under.',
   },
   {
     num: '02',
+    icon: SlidersHorizontal,
     title: 'Pool Advances & Partial Splits',
     body: 'Track upfront pool cash alongside direct out-of-pocket bills. Lock partial rides or room splits strictly between 0 and each family’s headcount.',
   },
   {
     num: '03',
+    icon: FileSpreadsheet,
     title: 'Minimum Transfers & 5-Tab Excel',
     body: 'Settle balances with the fewest Who-Pays-Whom payments and export a formula-ready 5-tab Excel workbook or PDF report anytime.',
   },
@@ -87,11 +100,29 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const [importing, setImporting] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [sampleImgFailed, setSampleImgFailed] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [animateView, setAnimateView] = useState(false);
+  const [sampleTab, setSampleTab] = useState<SamplePreviewTab>('headcounts');
+  const [openStepNum, setOpenStepNum] = useState<string>('01');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const samplePreview = useMemo(() => {
+    const trip = createKonkanSampleTrip();
+    const analytics = computeTripAnalytics(trip);
+    const poolAdvanceByMember: Record<string, number> = {};
+    for (const dep of trip.poolDeposits) {
+      poolAdvanceByMember[dep.memberId] =
+        (poolAdvanceByMember[dep.memberId] ?? 0) + dep.amount;
+    }
+    const memberNameById: Record<string, string> = {
+      'Common Pool': 'Common Pool',
+    };
+    for (const m of trip.members) {
+      memberNameById[m.id] = m.name;
+    }
+    return { trip, analytics, poolAdvanceByMember, memberNameById };
+  }, []);
 
   const navigateSetupView = (nextView: SetupView) => {
     setAnimateView(true);
@@ -286,85 +317,79 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 <span>TripLedger</span>
               </a>
 
-              {/* Right Group: Navigation Shortcuts + Theme Toggle + Primary CTA */}
-              <div className="flex items-center gap-4 lg:gap-5 shrink-0">
-                <nav
-                  aria-label="Landing sections"
-                  className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-slate-600 dark:text-slate-300 md:pr-4 md:border-r md:border-slate-200/80 dark:md:border-white/[0.10]"
+              {/* Center: Navigation Shortcuts (Clean single-line typography) */}
+              <nav
+                aria-label="Landing sections"
+                className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
+              >
+                {savedTrips.length > 0 && (
+                  <a
+                    href="#saved-trips"
+                    className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Saved Trips
+                  </a>
+                )}
+                <a
+                  href="#how-it-works"
+                  className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
                 >
-                  {savedTrips.length > 0 && (
-                    <a
-                      href="#saved-trips"
-                      className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
-                    >
-                      Saved Trips
-                    </a>
-                  )}
-                  <a
-                    href="#how-it-works"
-                    className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    How It Works
-                  </a>
-                  <a
-                    href="#sample-trip"
-                    className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Sample Trip
-                  </a>
-                  <button
-                    type="button"
-                    onClick={onOpenHelp}
-                    className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Field Guide
-                  </button>
-                </nav>
+                  How It Works
+                </a>
+                <a
+                  href="#sample-trip"
+                  className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Sample Trip
+                </a>
+                <button
+                  type="button"
+                  onClick={onOpenHelp}
+                  className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Field Guide
+                </button>
+              </nav>
 
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onToggleTheme()}
-                    aria-label={
-                      theme === 'dark'
-                        ? 'Switch to light mode'
-                        : 'Switch to dark mode'
-                    }
-                    title={
-                      theme === 'dark'
-                        ? 'Switch to light mode'
-                        : 'Switch to dark mode'
-                    }
-                    className="min-h-[40px] min-w-[40px] px-2.5 sm:px-3 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-slate-50/90 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors whitespace-nowrap"
-                  >
-                    {theme === 'dark' ? (
-                      <>
-                        <Sun className="w-4 h-4 text-amber-400 shrink-0" />
-                        <span className="hidden sm:inline">Light</span>
-                      </>
-                    ) : (
-                      <>
-                        <Moon className="w-4 h-4 text-slate-700 shrink-0" />
-                        <span className="hidden sm:inline">Dark</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenHelp}
-                    aria-label="Open help guide"
-                    className="md:hidden min-h-[42px] min-w-[42px] rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192231] flex items-center justify-center transition-colors"
-                  >
-                    <HelpCircle className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={startNewTripWizard}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm"
-                  >
-                    New Trip
-                  </button>
-                </div>
+              {/* Right Group: Theme Toggle + Primary CTA */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onToggleTheme()}
+                  aria-label={
+                    theme === 'dark'
+                      ? 'Switch to light mode'
+                      : 'Switch to dark mode'
+                  }
+                  title={
+                    theme === 'dark'
+                      ? 'Switch to light mode'
+                      : 'Switch to dark mode'
+                  }
+                  className="h-10 w-10 rounded-full border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors shrink-0"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="w-4 h-4 text-amber-400" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-slate-700" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenHelp}
+                  aria-label="Open help guide"
+                  className="md:hidden h-10 w-10 rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192231] flex items-center justify-center transition-colors shrink-0"
+                >
+                  <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                </button>
+                <button
+                  type="button"
+                  onClick={startNewTripWizard}
+                  className="min-h-[40px] px-4 py-2 rounded-full bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-sm"
+                >
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
+                  <span>New Trip</span>
+                </button>
               </div>
             </>
           ) : (
@@ -429,377 +454,620 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
         {/* VIEW 1: EDITORIAL WELCOME & LANDING PAGE */}
         {view === 'welcome' && (
-          <div className={`space-y-10 sm:space-y-14 ${animateView ? 'animate-panel-enter' : ''}`}>
-            {/* Hero + Saved Trips Grid: Saved Trips sits directly below Create Trip on both mobile & desktop */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
-              {/* Left Narrative & Primary Create Trip Actions (1st on all viewports) */}
-              <div className="lg:col-span-7 order-1 bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.09)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_20px_44px_-20px_rgba(0,0,0,0.65)] p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-7">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-50/90 dark:bg-teal-500/10 border border-teal-200/70 dark:border-teal-400/20 text-xs font-semibold tracking-wide text-teal-800 dark:text-teal-300 w-fit">
-                    <span className="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
-                    <span>Offline Group &amp; Family Expense Ledger</span>
-                  </div>
-                  <h1 className="font-display text-[clamp(1.9rem,3.6vw,3.1rem)] font-bold tracking-tight text-slate-950 dark:text-white text-balance leading-[1.08]">
-                    Split group travel bills fairly by family headcount
-                  </h1>
-                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-                    Track common pool advances, full-group or partial rider bills, and live Who-Pays-Whom settlements—saved privately on your device with 5-tab formula Excel and PDF reports.
-                  </p>
-
-                  <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={startNewTripWizard}
-                      className="min-h-[50px] px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm shadow-teal-900/15 whitespace-nowrap"
-                    >
-                      <PlusCircle className="w-4 h-4 shrink-0" />
-                      <span>Create a New Trip</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={importing}
-                      className="min-h-[50px] px-5 py-3 rounded-xl border border-slate-300/90 dark:border-white/[0.12] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                    >
-                      <FileSpreadsheet className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                      <span>
-                        {importing ? 'Reading Workbook...' : 'Import Excel (.xlsx)'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Quantitative Proof Strip */}
-                <div className="pt-5 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-3 gap-4">
-                  <div>
-                    <p className="font-display text-lg sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
-                      Up to 20
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Family leads &amp; riders
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-display text-lg sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
-                      5-Tab
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Live Excel &amp; PDF export
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-display text-lg sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
-                      100%
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Offline on-device vault
-                    </p>
-                  </div>
-                </div>
+          <div
+            className={`space-y-12 sm:space-y-16 ${
+              animateView ? 'animate-panel-enter' : ''
+            }`}
+          >
+            {/* Centered Hero Section */}
+            <section className="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6 pt-1 sm:pt-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white dark:bg-[#131A26] border border-slate-200/90 dark:border-white/[0.10] shadow-xs text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-300">
+                <Compass className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                <span className="sm:hidden">Offline Family Expense Ledger</span>
+                <span className="hidden sm:inline">
+                  Offline Group &amp; Family Expense Ledger · Zero account setup
+                </span>
               </div>
 
-              {/* Right Scenic Editorial Media Card (2nd column on desktop, 3rd on mobile so Saved Trips sits directly below Create Trip) */}
-              <div className="lg:col-span-5 order-3 lg:order-2 relative rounded-3xl overflow-hidden border border-slate-200/90 dark:border-white/[0.10] shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_-20px_rgba(0,0,0,0.75)] min-h-[270px] sm:min-h-[300px] lg:min-h-full bg-[#0E141E]">
-                {!heroImgFailed ? (
-                  <img
-                    src={heroCoastalImg}
-                    alt="Sunlit coastal highway overlooking turquoise sea during a family road trip"
-                    width={900}
-                    height={672}
-                    fetchPriority="high"
-                    loading="eager"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover lg:absolute lg:inset-0"
-                  />
-                ) : (
-                  <div className="w-full h-full lg:absolute lg:inset-0 bg-gradient-to-br from-teal-900 via-[#0E141E] to-[#0B0F17] flex items-center justify-center">
-                    <Compass className="w-14 h-14 text-teal-400/50" />
-                  </div>
-                )}
+              <h1 className="font-display text-[clamp(2rem,4.6vw,3.35rem)] font-bold tracking-tight text-slate-950 dark:text-white text-balance leading-[1.08]">
+                Split Group Travel Bills Fairly By Family Headcount
+              </h1>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+                Track common pool advances, full-group or partial rider bills, and live Who-Pays-Whom settlements—saved privately on your device with 5-tab formula Excel and PDF reports.
+              </p>
 
-                <div className="absolute top-4 left-4 sm:top-5 sm:left-5">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold tracking-wide text-teal-200">
-                    Live Sample Preview
+              {/* Hero CTAs */}
+              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={startNewTripWizard}
+                  className="min-h-[48px] px-6 py-3 rounded-full bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors shadow-sm shadow-teal-900/15 whitespace-nowrap"
+                >
+                  <PlusCircle className="w-4 h-4 shrink-0" />
+                  <span>Create a New Trip</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importing}
+                  className="min-h-[48px] px-5 py-3 rounded-full border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#131A26] hover:bg-slate-50 dark:hover:bg-[#192231] text-slate-800 dark:text-slate-100 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                  <span>
+                    {importing ? 'Reading Workbook...' : 'Import Excel (.xlsx)'}
                   </span>
+                </button>
+
+                <a
+                  href="#sample-trip"
+                  className="hidden sm:inline-flex min-h-[44px] px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <span>Explore Konkan Sample</span>
+                  <ArrowDown className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </div>
+
+              {/* Quantitative Metrics Strip */}
+              <div className="pt-3 max-w-xl mx-auto grid grid-cols-3 gap-4 sm:gap-8">
+                <div>
+                  <p className="font-display text-lg sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
+                    Up to 20
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Family leads &amp; riders
+                  </p>
+                </div>
+                <div>
+                  <p className="font-display text-lg sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
+                    5-Tab
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Live Excel &amp; PDF export
+                  </p>
+                </div>
+                <div>
+                  <p className="font-display text-lg sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
+                    100%
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Offline on-device vault
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Saved Trips Vault (Shown immediately for returning users) */}
+            {savedTrips.length > 0 && (
+              <section id="saved-trips" className="space-y-4 scroll-mt-20">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
+                      Your Saved Trips
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                      Stored locally on this device · {savedTrips.length}{' '}
+                      {savedTrips.length === 1 ? 'trip' : 'trips'} available
+                    </p>
+                  </div>
                 </div>
 
-                <div className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 p-4 sm:p-5 rounded-2xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-white space-y-3">
-                  <div className="space-y-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {savedTrips.map((saved) => {
+                    const stats = computeTripAnalytics(saved);
+                    const updatedDate = saved.updatedAt
+                      ? new Date(saved.updatedAt).toLocaleDateString(undefined, {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : '';
+                    const confirming = confirmDeleteId === saved.id;
+
+                    return (
+                      <div
+                        key={saved.id}
+                        className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between gap-5 hover:border-teal-500/40 dark:hover:border-teal-400/30 transition-colors"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0 space-y-1.5">
+                            <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white truncate">
+                              {saved.tripName}
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                              <span>
+                                {stats.activeLeadsCount}{' '}
+                                {stats.activeLeadsCount === 1 ? 'lead' : 'leads'}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{stats.defaultTotalTravellers} heads</span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {saved.expenses.length}{' '}
+                                {saved.expenses.length === 1 ? 'bill' : 'bills'}
+                              </span>
+                              {updatedDate && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{updatedDate}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                              Total Spend
+                            </span>
+                            <span className="text-lg font-bold font-display tabular-nums text-slate-950 dark:text-white">
+                              {formatAmount(stats.totalTripExpense, saved.currency)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-3.5 border-t border-slate-100 dark:border-white/[0.06]">
+                          {confirming ? (
+                            <div className="flex items-center gap-2 w-full animate-pop-in">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="flex-1 min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-xs font-semibold text-slate-700 dark:text-slate-200"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setConfirmDeleteId(null);
+                                  onDeleteSavedTrip(saved.id);
+                                }}
+                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                              >
+                                Confirm Delete
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onOpenTrip(saved.id)}
+                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                              >
+                                <FolderOpen className="w-4 h-4 shrink-0" />
+                                <span>Open Trip</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(saved.id)}
+                                aria-label={`Delete ${saved.tripName}`}
+                                className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Interactive Konkan Centerpiece Showcase Card */}
+            <section
+              id="sample-trip"
+              aria-label="Live Sample Preview"
+              className="scroll-mt-20"
+            >
+              <div className="bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-[0_12px_36px_-18px_rgba(15,23,42,0.12)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_20px_44px_-20px_rgba(0,0,0,0.75)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                {/* Left Scenic Media Panel */}
+                <div className="lg:col-span-5 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[470px] bg-[#0E141E] overflow-hidden">
+                  {!heroImgFailed ? (
+                    <img
+                      src={heroCoastalImg}
+                      alt="Sunlit coastal highway overlooking turquoise sea during a family road trip"
+                      width={900}
+                      height={672}
+                      fetchPriority="high"
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroImgFailed(true)}
+                      className="w-full h-full object-cover lg:absolute lg:inset-0"
+                    />
+                  ) : (
+                    <div className="w-full h-full lg:absolute lg:inset-0 bg-gradient-to-br from-teal-900 via-[#0E141E] to-[#0B0F17] flex items-center justify-center">
+                      <Compass className="w-14 h-14 text-teal-400/50" />
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/25" />
+
+                  {/* Top Badges */}
+                  <div className="absolute top-3.5 inset-x-3.5 sm:top-4 sm:inset-x-4 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">
+                      <Compass className="w-3 h-3 text-teal-300 shrink-0" />
+                      <span className="sm:hidden">Live Sample</span>
+                      <span className="hidden sm:inline">Live Sample Preview</span>
+                    </span>
+
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-300/35 text-[11px] font-semibold text-emerald-200">
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
+                      <span>Auto-Balanced</span>
+                    </span>
+                  </div>
+
+                  {/* Bottom Title + Desktop Summary Bar */}
+                  <div className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5 text-white">
                     <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
                       Konkan Coastal Road Trip
                     </h2>
-                    <p className="text-xs text-slate-100 tabular-nums">
-                      5 family leads · 15 travellers · 14 shared &amp; partial bills
+                    <p className="text-xs text-slate-200 tabular-nums mt-0.5">
+                      {samplePreview.analytics.activeLeadsCount} family leads ·{' '}
+                      {samplePreview.analytics.defaultTotalTravellers}{' '}
+                      travellers · {samplePreview.trip.expenses.length} shared
+                      &amp; partial bills
                     </p>
-                  </div>
 
-                  <div className="pt-3 border-t border-white/15 grid grid-cols-3 gap-3 text-xs">
-                    <div>
-                      <span className="block text-[11px] text-slate-300">
-                        Pool Fund
-                      </span>
-                      <span className="font-display font-semibold tabular-nums">
-                        ₹45,000
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[11px] text-slate-300">
-                        Direct Paid
-                      </span>
-                      <span className="font-display font-semibold tabular-nums">
-                        ₹23,800
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="block text-[11px] text-slate-300">
-                        Settlement
-                      </span>
-                      <span className="font-semibold text-emerald-300">
-                        Auto-Balanced
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Saved Trips Vault (Immediately below Create Trip on both mobile & desktop) */}
-              {savedTrips.length > 0 && (
-                <div
-                  id="saved-trips"
-                  className="lg:col-span-12 order-2 lg:order-3 pt-2 space-y-4 scroll-mt-20"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-                        Your Saved Trips
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                        Stored locally on this device · {savedTrips.length}{' '}
-                        {savedTrips.length === 1 ? 'trip' : 'trips'} available
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {savedTrips.map((saved) => {
-                      const stats = computeTripAnalytics(saved);
-                      const updatedDate = saved.updatedAt
-                        ? new Date(saved.updatedAt).toLocaleDateString(undefined, {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          })
-                        : '';
-                      const confirming = confirmDeleteId === saved.id;
-
-                      return (
-                        <div
-                          key={saved.id}
-                          className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between gap-5 hover:border-teal-500/40 dark:hover:border-teal-400/30 transition-colors"
-                        >
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="min-w-0 space-y-1.5">
-                              <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white truncate">
-                                {saved.tripName}
-                              </h3>
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                                <span>
-                                  {stats.activeLeadsCount}{' '}
-                                  {stats.activeLeadsCount === 1 ? 'lead' : 'leads'}
-                                </span>
-                                <span aria-hidden="true">·</span>
-                                <span>{stats.defaultTotalTravellers} heads</span>
-                                <span aria-hidden="true">·</span>
-                                <span>
-                                  {saved.expenses.length}{' '}
-                                  {saved.expenses.length === 1 ? 'bill' : 'bills'}
-                                </span>
-                                {updatedDate && (
-                                  <>
-                                    <span aria-hidden="true">·</span>
-                                    <span>{updatedDate}</span>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="text-right shrink-0">
-                              <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                                Total Spend
-                              </span>
-                              <span className="text-lg font-bold font-display tabular-nums text-slate-950 dark:text-white">
-                                {formatAmount(stats.totalTripExpense, saved.currency)}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 pt-3.5 border-t border-slate-100 dark:border-white/[0.06]">
-                            {confirming ? (
-                              <div className="flex items-center gap-2 w-full animate-pop-in">
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(null)}
-                                  className="flex-1 min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-xs font-semibold text-slate-700 dark:text-slate-200"
-                                >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setConfirmDeleteId(null);
-                                    onDeleteSavedTrip(saved.id);
-                                  }}
-                                  className="flex-1 min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
-                                >
-                                  Confirm Delete
-                                </button>
-                              </div>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenTrip(saved.id)}
-                                  className="flex-1 min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                                >
-                                  <FolderOpen className="w-4 h-4 shrink-0" />
-                                  <span>Open Trip</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(saved.id)}
-                                  aria-label={`Delete ${saved.tripName}`}
-                                  className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* Editorial Workflow + Interactive Sample Trip Showcase */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* Numbered Editorial Mechanism */}
-              <div
-                id="how-it-works"
-                className="lg:col-span-7 bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-6 sm:p-8 flex flex-col justify-between gap-6 scroll-mt-20"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
-                    Workflow Architecture
-                  </p>
-                  <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-white mt-1 text-balance">
-                    Built for multi-family trips from day one to final settlement
-                  </h2>
-                </div>
-
-                <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-                  {WORKFLOW_STEPS.map((step) => (
-                    <div
-                      key={step.num}
-                      className="py-4 first:pt-1 last:pb-1 flex items-start gap-4"
-                    >
-                      <span className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/12 border border-teal-200/70 dark:border-teal-400/20 flex items-center justify-center font-mono text-xs font-bold text-teal-700 dark:text-teal-300 tabular-nums shrink-0 mt-0.5">
-                        {step.num}
-                      </span>
-                      <div className="space-y-1 min-w-0">
-                        <h3 className="text-sm sm:text-base font-semibold text-slate-950 dark:text-slate-100">
-                          {step.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                          {step.body}
-                        </p>
+                    <div className="hidden lg:grid grid-cols-2 gap-4 pt-3.5 mt-3.5 border-t border-white/20 text-xs">
+                      <div>
+                        <span className="block text-[11px] text-slate-300">
+                          Pool Fund
+                        </span>
+                        <span className="font-display text-sm font-bold tabular-nums text-white">
+                          {formatAmount(
+                            samplePreview.analytics.totalPoolCollected,
+                            samplePreview.trip.currency,
+                          )}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-slate-300">
+                          Direct Paid
+                        </span>
+                        <span className="font-display text-sm font-bold tabular-nums text-white">
+                          {formatAmount(
+                            samplePreview.analytics.directOutOfPocket,
+                            samplePreview.trip.currency,
+                          )}
+                        </span>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                </div>
+
+                {/* Right Interactive Sample Ledger & Actions */}
+                <div className="lg:col-span-7 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 sm:gap-5">
+                  {/* Mobile Compact Summary Strip */}
+                  <div className="grid grid-cols-2 gap-3 lg:hidden">
+                    <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200/80 dark:border-white/[0.08] p-3">
+                      <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                        Pool Fund
+                      </span>
+                      <span className="font-display text-base font-bold tabular-nums text-slate-950 dark:text-white mt-0.5 block">
+                        {formatAmount(
+                          samplePreview.analytics.totalPoolCollected,
+                          samplePreview.trip.currency,
+                        )}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200/80 dark:border-white/[0.08] p-3">
+                      <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                        Direct Paid
+                      </span>
+                      <span className="font-display text-base font-bold tabular-nums text-slate-950 dark:text-white mt-0.5 block">
+                        {formatAmount(
+                          samplePreview.analytics.directOutOfPocket,
+                          samplePreview.trip.currency,
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Tablet / Desktop Interactive Tabbed Sample Ledger */}
+                  <div className="hidden md:flex flex-col gap-3.5 flex-1">
+                    <SlidingSegmentedControl
+                      ariaLabel="Konkan sample data preview tabs"
+                      value={sampleTab}
+                      onChange={setSampleTab}
+                      variant="sheet"
+                      className="w-fit"
+                      buttonClassName="px-3.5 py-1.5 min-h-[36px] gap-1.5"
+                      options={[
+                        {
+                          value: 'headcounts',
+                          label: (
+                            <>
+                              <Users className="w-3.5 h-3.5 shrink-0" />
+                              <span>Family Headcounts</span>
+                            </>
+                          ),
+                        },
+                        {
+                          value: 'splits',
+                          label: (
+                            <>
+                              <Receipt className="w-3.5 h-3.5 shrink-0" />
+                              <span>Pool &amp; Splits</span>
+                            </>
+                          ),
+                        },
+                        {
+                          value: 'transfers',
+                          label: (
+                            <>
+                              <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                              <span>Who-Pays-Whom</span>
+                            </>
+                          ),
+                        },
+                      ]}
+                    />
+
+                    <div
+                      key={sampleTab}
+                      className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#0E141E]/70 overflow-hidden animate-panel-enter"
+                    >
+                      {sampleTab === 'headcounts' && (
+                        <>
+                          <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-slate-200/70 dark:border-white/[0.07] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="col-span-6">Family Lead</span>
+                            <span className="col-span-3 text-center">
+                              Headcount
+                            </span>
+                            <span className="col-span-3 text-right">
+                              Pool Advance
+                            </span>
+                          </div>
+                          <div className="divide-y divide-slate-200/60 dark:divide-white/[0.06] bg-white dark:bg-[#131A26]">
+                            {samplePreview.trip.members.map((m) => {
+                              const under = Math.max(0, m.defaultHeadcount - 1);
+                              const advance =
+                                samplePreview.poolAdvanceByMember[m.id] ?? 0;
+                              return (
+                                <div
+                                  key={m.id}
+                                  className="grid grid-cols-12 gap-2 items-center px-4 py-2.5"
+                                >
+                                  <div className="col-span-6 min-w-0">
+                                    <p className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate">
+                                      {m.name}
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                                      {under === 0
+                                        ? '1 solo head'
+                                        : `1 lead + ${under} under`}
+                                    </p>
+                                  </div>
+                                  <div className="col-span-3 flex justify-center">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/20 text-[11px] font-semibold text-teal-800 dark:text-teal-300 tabular-nums">
+                                      {m.defaultHeadcount}{' '}
+                                      {m.defaultHeadcount === 1
+                                        ? 'head'
+                                        : 'heads'}
+                                    </span>
+                                  </div>
+                                  <div className="col-span-3 text-right font-display text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                                    {formatAmount(
+                                      advance,
+                                      samplePreview.trip.currency,
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </>
+                      )}
+
+                      {sampleTab === 'splits' && (
+                        <>
+                          <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-slate-200/70 dark:border-white/[0.07] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="col-span-6">Expense &amp; Payer</span>
+                            <span className="col-span-3 text-center">
+                              Split Scope
+                            </span>
+                            <span className="col-span-3 text-right">Amount</span>
+                          </div>
+                          <div className="divide-y divide-slate-200/60 dark:divide-white/[0.06] bg-white dark:bg-[#131A26]">
+                            {samplePreview.analytics.expensesComputed
+                              .slice(0, 5)
+                              .map(({ expense, totalHeads }) => (
+                                <div
+                                  key={expense.id}
+                                  className="grid grid-cols-12 gap-2 items-center px-4 py-2.5"
+                                >
+                                  <div className="col-span-6 min-w-0">
+                                    <p className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate">
+                                      {expense.description}
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                      Paid by{' '}
+                                      {samplePreview.memberNameById[
+                                        expense.paidBy
+                                      ] ?? 'Common Pool'}
+                                    </p>
+                                  </div>
+                                  <div className="col-span-3 flex justify-center">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.07] text-[11px] font-medium text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap">
+                                      {expense.isPartialSplit
+                                        ? `Partial · ${totalHeads}h`
+                                        : `All · ${totalHeads}h`}
+                                    </span>
+                                  </div>
+                                  <div className="col-span-3 text-right font-display text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                                    {formatAmount(
+                                      expense.amount,
+                                      samplePreview.trip.currency,
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                          </div>
+                        </>
+                      )}
+
+                      {sampleTab === 'transfers' && (
+                        <>
+                          <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-slate-200/70 dark:border-white/[0.07] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="col-span-7">
+                              Minimum Transfer Plan
+                            </span>
+                            <span className="col-span-2 text-center">Status</span>
+                            <span className="col-span-3 text-right">Amount</span>
+                          </div>
+                          <div className="divide-y divide-slate-200/60 dark:divide-white/[0.06] bg-white dark:bg-[#131A26]">
+                            {samplePreview.analytics.allTransfers
+                              .slice(0, 5)
+                              .map((t) => (
+                                <div
+                                  key={t.key}
+                                  className="grid grid-cols-12 gap-2 items-center px-4 py-2.5"
+                                >
+                                  <div className="col-span-7 min-w-0 flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-950 dark:text-white">
+                                    <span className="truncate">{t.fromName}</span>
+                                    <ArrowRight className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                                    <span className="truncate">{t.toName}</span>
+                                  </div>
+                                  <div className="col-span-2 flex justify-center">
+                                    {t.status === 'Paid / Settled' ? (
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                        <CheckCircle2 className="w-3 h-3 shrink-0" />
+                                        <span>Paid</span>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                                        <Clock className="w-3 h-3 shrink-0" />
+                                        <span>Due</span>
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="col-span-3 text-right font-display text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                                    {formatAmount(
+                                      t.amount,
+                                      samplePreview.trip.currency,
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Helper Text + Sample Action Buttons */}
+                  <div className="space-y-3">
+                    <p className="hidden md:block text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                      Test partial splits, pool deductions, and 5-tab Excel formulas without affecting your own saved trips.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onImportTrip(createKonkanSampleTrip())}
+                        className="min-h-[44px] px-5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                        <span>Load Konkan Sample</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const { exportTripExcel } = await import(
+                            '../utils/excelWorkbook'
+                          );
+                          const sample = createKonkanSampleTrip();
+                          await exportTripExcel(sample, 'download');
+                        }}
+                        className="min-h-[44px] px-4 py-2.5 rounded-full border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                        <span>Sample .xlsx</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
+            </section>
 
-              {/* Konkan Sample Trip Visual Showcase */}
-              <div
-                id="sample-trip"
-                className="lg:col-span-5 bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] overflow-hidden flex flex-col justify-between scroll-mt-20"
-              >
-                <div className="relative aspect-[16/9] bg-[#0E141E] overflow-hidden shrink-0">
-                  {!sampleImgFailed ? (
-                    <img
-                      src={konkanSampleImg}
-                      alt="Konkan coastal road fringed with coconut palms beside a sandy bay"
-                      width={800}
-                      height={446}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={() => setSampleImgFailed(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-teal-800 to-[#0B0F17] flex items-center justify-center">
-                      <Compass className="w-10 h-10 text-teal-300/60" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                    <p className="text-[11px] font-medium text-teal-300">
-                      Ready-to-Explore Dataset
-                    </p>
-                    <h2 className="font-display text-lg font-bold">
-                      Konkan Sample Trip
-                    </h2>
-                  </div>
+            {/* Workflow Architecture Two-Column Accordion Section */}
+            <section
+              id="how-it-works"
+              className="pt-2 sm:pt-4 border-t border-slate-200/75 dark:border-white/[0.07] scroll-mt-20"
+            >
+              <div className="pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
+                <div className="lg:col-span-5 space-y-2.5">
+                  <p className="text-[11px] font-semibold tracking-wider uppercase text-teal-700 dark:text-teal-400">
+                    Workflow Architecture
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold text-slate-950 dark:text-white leading-tight text-balance">
+                    Built for multi-family trips from day one to final settlement
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Every family travels with different headcounts, shared pool cash, and occasional side activities. TripLedger keeps the math transparent for everyone.
+                  </p>
                 </div>
 
-                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                  <div className="space-y-2">
-                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      5 family leads · 15 total heads · {DEFAULT_CATEGORIES.length}{' '}
-                      categories
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Load our pre-built Konkan Road Trip ledger to test partial splits, pool deductions, PDF reports, and 5-tab Excel formulas without affecting your own saved trips.
-                    </p>
-                  </div>
+                <div className="lg:col-span-7 space-y-3">
+                  {WORKFLOW_STEPS.map((step) => {
+                    const Icon = step.icon;
+                    const isOpen = openStepNum === step.num;
+                    return (
+                      <div
+                        key={step.num}
+                        className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] overflow-hidden transition-colors"
+                      >
+                        <button
+                          type="button"
+                          data-press="subtle"
+                          aria-expanded={isOpen}
+                          onClick={() =>
+                            setOpenStepNum((prev) =>
+                              prev === step.num ? '' : step.num,
+                            )
+                          }
+                          className="w-full text-left px-4 sm:px-5 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <span className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/20 flex items-center justify-center text-teal-700 dark:text-teal-300 shrink-0">
+                              <Icon className="w-4 h-4" />
+                            </span>
+                            <span className="font-display text-sm sm:text-base font-bold text-slate-950 dark:text-white truncate">
+                              {step.title}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={`hidden md:block w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180 text-teal-700 dark:text-teal-400' : ''
+                            }`}
+                          />
+                        </button>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onImportTrip(createKonkanSampleTrip())}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                    >
-                      <span>Load Konkan Sample</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const { exportTripExcel } = await import('../utils/excelWorkbook');
-                        const sample = createKonkanSampleTrip();
-                        await exportTripExcel(sample, 'download');
-                      }}
-                      className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                    >
-                      <Download className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
-                      <span>Sample .xlsx</span>
-                    </button>
-                  </div>
+                        <div
+                          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                            isOpen
+                              ? 'grid-rows-[1fr] opacity-100'
+                              : 'grid-rows-[1fr] opacity-100 md:grid-rows-[0fr] md:opacity-0'
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <p className="px-4 sm:px-5 pb-4 pl-[4.15rem] sm:pl-[4.4rem] text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {step.body}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </section>
 
             {/* Quiet Footer */}
             <footer className="pt-6 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <BrandLogo size={22} className="rounded-md" />
                 <span className="font-display font-semibold text-slate-700 dark:text-slate-200">
                   TripLedger
@@ -812,13 +1080,13 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
                 <a
                   href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
                   target="_blank"
                   rel="noopener noreferrer"
                   data-press="button"
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                 >
                   <MessageSquarePlus className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
                   <span>Send Feedback</span>
@@ -827,7 +1095,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 <button
                   type="button"
                   onClick={handleShareSite}
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                 >
                   {shareFeedback ? (
                     <>
@@ -839,7 +1107,8 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   ) : (
                     <>
                       <Share2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
-                      <span>Share TripLedger</span>
+                      <span className="sm:hidden">Share</span>
+                      <span className="hidden sm:inline">Share TripLedger</span>
                     </>
                   )}
                 </button>

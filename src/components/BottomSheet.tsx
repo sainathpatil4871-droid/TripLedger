@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface BottomSheetProps {
@@ -31,9 +32,9 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-slate-950/65 dark:bg-black/75 backdrop-blur-[4px] p-0 lg:p-4 animate-backdrop-enter"
       role="dialog"
@@ -76,11 +77,12 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 
         {/* Optional Fixed Footer */}
         {footer && (
-          <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#0E141E] pb-safe shrink-0">
+          <div className="px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#0E141E] shrink-0">
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
