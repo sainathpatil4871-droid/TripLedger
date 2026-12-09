@@ -86,7 +86,7 @@
 @keyframes sheet-enter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.99);
+    transform: translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -94,15 +94,112 @@
   }
 }
 
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .animate-sheet-enter {
-  animation: sheet-enter 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sheet-enter 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-enter {
+  animation: backdrop-enter 160ms ease-out both;
+}
+
+.animate-panel-enter {
+  animation: panel-enter 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pop-in {
+  animation: pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sliding-indicator {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Tactile physical button press physics across the whole app */
+button:not(:disabled),
+a[data-press="button"] {
+  transition-property: scale, translate, filter, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+button:not(:disabled):active,
+a[data-press="button"]:active {
+  transition-duration: 75ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  scale: 0.94;
+  translate: 0 1px;
+  filter: brightness(0.96);
+}
+
+/* Slightly gentler compression for wide interactive cards & list rows */
+button[data-press="subtle"]:not(:disabled):active {
+  scale: 0.985;
+  translate: 0 1px;
+  filter: brightness(0.98);
+}
+
+/* Crisp compression for segmented controls & sidebar nav items */
+button[data-press="segment"]:not(:disabled):active,
+button[data-press="sidebar"]:not(:disabled):active {
+  scale: 0.965;
+  translate: 0 0.5px;
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-sheet-enter {
+  .animate-sheet-enter,
+  .animate-backdrop-enter,
+  .animate-panel-enter,
+  .animate-pop-in {
     animation: none;
+  }
+  .sliding-indicator,
+  button:not(:disabled),
+  a[data-press="button"] {
+    transition-duration: 0.01ms !important;
+  }
+  button:not(:disabled):active,
+  a[data-press="button"]:active {
+    scale: 1;
+    translate: 0 0;
+    filter: none;
   }
 }

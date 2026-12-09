@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import {
@@ -90,6 +90,16 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
 
+  const sidebarNavRef = useRef<HTMLElement>(null);
+  const sidebarBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const sidebarMeasuredTripRef = useRef<string | null>(null);
+  const [enableSidebarMotion, setEnableSidebarMotion] = useState(false);
+  const [sidebarIndicator, setSidebarIndicator] = useState<{
+    top: number;
+    height: number;
+    ready: boolean;
+  }>({ top: 0, height: 44, ready: false });
+
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
@@ -142,6 +152,52 @@ export default function App() {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [activeTab, trip?.id]);
+
+  const updateSidebarIndicator = useCallback(() => {
+    const navEl = sidebarNavRef.current;
+    const activeEl = sidebarBtnRefs.current[activeTab];
+    if (!navEl || !activeEl) return;
+
+    const nextTop = activeEl.offsetTop;
+    const nextHeight = activeEl.offsetHeight;
+
+    setSidebarIndicator((prev) => {
+      if (prev.ready && prev.top === nextTop && prev.height === nextHeight) {
+        return prev;
+      }
+      return { top: nextTop, height: nextHeight, ready: true };
+    });
+
+    if (sidebarMeasuredTripRef.current !== (trip?.id ?? null)) {
+      sidebarMeasuredTripRef.current = trip?.id ?? null;
+      setEnableSidebarMotion(false);
+      requestAnimationFrame(() => {
+        setEnableSidebarMotion(true);
+      });
+    }
+  }, [activeTab, trip?.id]);
+
+  const useIsomorphicLayoutEffect =
+    typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+  useIsomorphicLayoutEffect(() => {
+    if (!trip) {
+      sidebarMeasuredTripRef.current = null;
+      setEnableSidebarMotion(false);
+      return;
+    }
+    updateSidebarIndicator();
+  }, [trip, updateSidebarIndicator]);
+
+  useEffect(() => {
+    const navEl = sidebarNavRef.current;
+    if (!trip || !navEl || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      updateSidebarIndicator();
+    });
+    observer.observe(navEl);
+    return () => observer.disconnect();
+  }, [trip, updateSidebarIndicator]);
 
   const backNavRef = useRef({
     helpOpen: false,
@@ -390,7 +446,11 @@ export default function App() {
     );
   }
 
-  const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
+  const activeNavIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((n) => n.id === activeTab),
+  );
+  const activeNav = NAV_ITEMS[activeNavIndex] ?? NAV_ITEMS[0];
 
   return (
     <div className="min-h-dvh bg-[#F5F7F8] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
@@ -422,23 +482,46 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Main navigation">
+        <nav
+          ref={sidebarNavRef}
+          className="relative flex-1 px-3 py-4 space-y-1"
+          aria-label="Main navigation"
+        >
+          {/* Sliding Active Sidebar Highlight */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute left-3 right-3 top-0 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/60 dark:border-teal-400/20 flex items-center ${
+              enableSidebarMotion ? 'sliding-indicator' : ''
+            }`}
+            style={{
+              height: `${sidebarIndicator.height}px`,
+              transform: `translate3d(0, ${sidebarIndicator.top}px, 0)`,
+              opacity: sidebarIndicator.ready ? 1 : 0,
+            }}
+          >
+            <span className="w-[3px] h-5 rounded-r-full bg-teal-700 dark:bg-teal-400" />
+          </span>
+
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                ref={(el) => {
+                  sidebarBtnRefs.current[item.id] = el;
+                }}
                 type="button"
+                data-press="sidebar"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors whitespace-nowrap ${
+                className={`relative z-10 w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors duration-200 whitespace-nowrap ${
                   active
-                    ? 'bg-teal-50 dark:bg-teal-500/15 dark:border dark:border-teal-400/20 text-teal-800 dark:text-teal-300'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.04] hover:text-slate-950 dark:hover:text-slate-100'
+                    ? 'text-teal-800 dark:text-teal-300'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-white/[0.04] hover:text-slate-950 dark:hover:text-slate-100'
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 transition-colors duration-200 ${
                     active ? 'text-teal-700 dark:text-teal-300' : 'text-slate-400 dark:text-slate-500'
                   }`}
                 />
@@ -461,6 +544,7 @@ export default function App() {
             href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
             target="_blank"
             rel="noopener noreferrer"
+            data-press="button"
             className="w-full min-h-[40px] px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:text-slate-950 dark:hover:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
             <MessageSquarePlus className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
@@ -548,74 +632,76 @@ export default function App() {
 
         {/* Export Feedback Toast */}
         {exportNotice && (
-          <div className="fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#192231] border border-slate-700/60 dark:border-teal-400/30 text-white text-xs font-semibold shadow-lg">
+          <div className="fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#192231] border border-slate-700/60 dark:border-teal-400/30 text-white text-xs font-semibold shadow-lg animate-pop-in">
             {exportNotice}
           </div>
         )}
 
         {/* Scrollable Workspace Content */}
         <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-5 lg:px-8 py-5 sm:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-12">
-          {activeTab === 'overview' && (
-            <CreatorOverviewTab
-              trip={trip}
-              analytics={analytics}
-              onAddSettledTransfer={handleAddSettledTransfer}
-              onRemoveSettledTransfer={handleRemoveSettledTransfer}
-              onSelectMemberView={(memberId) => {
-                setSelectedMemberId(memberId);
-                setActiveTab('myview');
-              }}
-              onQuickAddExpense={() => {
-                setActiveTab('expenses');
-                setOpenAddExpenseRequest(true);
-              }}
-            />
-          )}
+          <div key={activeTab} className="animate-panel-enter">
+            {activeTab === 'overview' && (
+              <CreatorOverviewTab
+                trip={trip}
+                analytics={analytics}
+                onAddSettledTransfer={handleAddSettledTransfer}
+                onRemoveSettledTransfer={handleRemoveSettledTransfer}
+                onSelectMemberView={(memberId) => {
+                  setSelectedMemberId(memberId);
+                  setActiveTab('myview');
+                }}
+                onQuickAddExpense={() => {
+                  setActiveTab('expenses');
+                  setOpenAddExpenseRequest(true);
+                }}
+              />
+            )}
 
-          {activeTab === 'myview' && (
-            <MyViewTab
-              trip={trip}
-              analytics={analytics}
-              selectedMemberId={effectiveSelectedMemberId}
-              onSelectMemberId={setSelectedMemberId}
-              onAddSettledTransfer={handleAddSettledTransfer}
-            />
-          )}
+            {activeTab === 'myview' && (
+              <MyViewTab
+                trip={trip}
+                analytics={analytics}
+                selectedMemberId={effectiveSelectedMemberId}
+                onSelectMemberId={setSelectedMemberId}
+                onAddSettledTransfer={handleAddSettledTransfer}
+              />
+            )}
 
-          {activeTab === 'expenses' && (
-            <ExpensesTab
-              trip={trip}
-              analytics={analytics}
-              onSaveExpense={handleSaveExpense}
-              onDeleteExpense={handleDeleteExpense}
-              onAddCategory={handleAddCategory}
-              openAddRequest={openAddExpenseRequest}
-              onConsumeAddRequest={() => setOpenAddExpenseRequest(false)}
-            />
-          )}
+            {activeTab === 'expenses' && (
+              <ExpensesTab
+                trip={trip}
+                analytics={analytics}
+                onSaveExpense={handleSaveExpense}
+                onDeleteExpense={handleDeleteExpense}
+                onAddCategory={handleAddCategory}
+                openAddRequest={openAddExpenseRequest}
+                onConsumeAddRequest={() => setOpenAddExpenseRequest(false)}
+              />
+            )}
 
-          {activeTab === 'pool' && (
-            <PoolDepositsTab
-              trip={trip}
-              analytics={analytics}
-              onSaveDeposit={handleSaveDeposit}
-              onDeleteDeposit={handleDeleteDeposit}
-            />
-          )}
+            {activeTab === 'pool' && (
+              <PoolDepositsTab
+                trip={trip}
+                analytics={analytics}
+                onSaveDeposit={handleSaveDeposit}
+                onDeleteDeposit={handleDeleteDeposit}
+              />
+            )}
 
-          {activeTab === 'settings' && (
-            <SettingsSyncTab
-              trip={trip}
-              analytics={analytics}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onUpdateTrip={updateTrip}
-              onReplaceTrip={handleCreateOrImportTrip}
-              onBackToAllTrips={handleBackToWelcome}
-              onDeleteTrip={handleDeleteActiveTrip}
-              onOpenHelp={() => setHelpOpen(true)}
-            />
-          )}
+            {activeTab === 'settings' && (
+              <SettingsSyncTab
+                trip={trip}
+                analytics={analytics}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+                onUpdateTrip={updateTrip}
+                onReplaceTrip={handleCreateOrImportTrip}
+                onBackToAllTrips={handleBackToWelcome}
+                onDeleteTrip={handleDeleteActiveTrip}
+                onOpenHelp={() => setHelpOpen(true)}
+              />
+            )}
+          </div>
         </main>
       </div>
 
@@ -641,7 +727,27 @@ export default function App() {
         aria-label="Mobile bottom navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111824]/95 backdrop-blur-md border-t border-slate-200/90 dark:border-white/[0.08] pb-safe select-none"
       >
-        <div className="grid grid-cols-5 h-[60px] items-center">
+        <div className="relative grid grid-cols-5 h-[60px] items-center">
+          {/* Sliding Mobile Active Highlight & Top Bar */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-1.5 left-0 w-1/5 px-1.5 sliding-indicator"
+            style={{
+              transform: `translate3d(${activeNavIndex * 100}%, 0, 0)`,
+            }}
+          >
+            <span className="block w-full h-full rounded-xl bg-teal-50/85 dark:bg-teal-500/12" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 w-1/5 flex justify-center sliding-indicator"
+            style={{
+              transform: `translate3d(${activeNavIndex * 100}%, 0, 0)`,
+            }}
+          >
+            <span className="w-8 h-[2.5px] rounded-b-full bg-teal-700 dark:bg-teal-400" />
+          </span>
+
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -649,18 +755,16 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
+                data-press="segment"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative h-full min-w-[44px] flex flex-col items-center justify-center transition-colors active:bg-slate-100/70 dark:active:bg-slate-800/70 ${
+                className={`relative z-10 h-full min-w-[44px] flex flex-col items-center justify-center transition-colors duration-200 ${
                   active
                     ? 'text-teal-700 dark:text-teal-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                {active && (
-                  <span className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-teal-700 dark:bg-teal-400" />
-                )}
                 <Icon
-                  className="w-5 h-5"
+                  className="w-5 h-5 transition-transform duration-200"
                   strokeWidth={active ? 2.4 : 1.9}
                 />
                 <span

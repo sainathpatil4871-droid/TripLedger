@@ -136,7 +136,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
             <div className="w-28 sm:w-full sm:mt-2.5 space-y-1 shrink-0">
               <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/[0.07] overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${
+                  className={`h-full rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     round2(analytics.remainingPoolCash) < 0
                       ? 'bg-rose-600 dark:bg-rose-500'
                       : 'bg-teal-600 dark:bg-teal-400'
@@ -198,6 +198,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
             <button
               key={dep.id}
               type="button"
+              data-press="subtle"
               onClick={() => openEditDeposit(dep)}
               className="w-full text-left p-4 sm:px-5 hover:bg-slate-50 dark:hover:bg-white/[0.04] active:bg-slate-100/70 dark:active:bg-white/[0.07] transition-colors flex items-center justify-between gap-3"
             >
@@ -247,7 +248,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               </button>
             )}
             {editingId && confirmDelete ? (
-              <div className="flex items-center gap-2 w-full">
+              <div className="flex items-center gap-2 w-full animate-pop-in">
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}

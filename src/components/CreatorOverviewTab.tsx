@@ -20,6 +20,7 @@ import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
 import { BottomSheet } from './BottomSheet';
 import { CombinedReportView } from './CombinedReportView';
+import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface CreatorOverviewTabProps {
   trip: TripState;
@@ -86,35 +87,22 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Mode Switch: Live Dashboard vs Combined Report of All */}
-      <div className="flex items-center gap-1 p-1 bg-slate-200/75 dark:bg-[#131A26] dark:border dark:border-white/[0.08] rounded-xl w-full sm:w-fit">
-        <button
-          type="button"
-          onClick={() => setViewMode('dashboard')}
-          className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-            viewMode === 'dashboard'
-              ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-          }`}
-        >
-          Live Dashboard
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('combined')}
-          className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-            viewMode === 'combined'
-              ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-          }`}
-        >
-          Combined Report of All
-        </button>
-      </div>
+      <SlidingSegmentedControl
+        ariaLabel="Overview display mode"
+        value={viewMode}
+        onChange={setViewMode}
+        className="w-full sm:w-fit"
+        options={[
+          { value: 'dashboard', label: 'Live Dashboard' },
+          { value: 'combined', label: 'Combined Report of All' },
+        ]}
+      />
 
-      {viewMode === 'combined' ? (
-        <CombinedReportView trip={trip} analytics={analytics} />
-      ) : (
-        <>
+      <div key={viewMode} className="animate-panel-enter space-y-6">
+        {viewMode === 'combined' ? (
+          <CombinedReportView trip={trip} analytics={analytics} />
+        ) : (
+          <>
           {/* 4-Column Financial Summary Strip (with rich focal anchor on Total Spend) */}
           <section aria-label="Trip summary metrics">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -247,8 +235,9 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                     <button
                       key={ms.member.id}
                       type="button"
+                      data-press="subtle"
                       onClick={() => onSelectMemberView(ms.member.id)}
-                      className="text-left bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] hover:border-teal-600/60 dark:hover:border-teal-400/40 dark:hover:bg-[#172030] p-4 sm:p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
+                      className="text-left bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] hover:border-teal-600/60 dark:hover:border-teal-400/40 dark:hover:bg-[#172030] hover:-translate-y-[1px] p-4 sm:p-5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -337,6 +326,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                         <button
                           key={t.key}
                           type="button"
+                          data-press="subtle"
                           onClick={() => openSettleSheet(t)}
                           className="w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-white/[0.04] active:bg-slate-100/70 dark:active:bg-white/[0.07] transition-colors flex items-center justify-between gap-3"
                         >
@@ -426,7 +416,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                           </div>
                           <div className="h-2 rounded-full bg-slate-100 dark:bg-white/[0.07] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-teal-600 dark:bg-teal-400"
+                              className="h-full rounded-full bg-teal-600 dark:bg-teal-400 transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                               style={{
                                 width: `${Math.min(100, Math.max(2, cs.percentOfTotal * 100))}%`,
                               }}
@@ -439,8 +429,9 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
               )}
             </div>
           </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
 
       {/* Mark Transfer Paid Bottom Sheet */}
       <BottomSheet

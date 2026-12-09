@@ -89,8 +89,14 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [sampleImgFailed, setSampleImgFailed] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [animateView, setAnimateView] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const navigateSetupView = (nextView: SetupView) => {
+    setAnimateView(true);
+    setView(nextView);
+  };
 
   const handleShareSite = async () => {
     try {
@@ -120,7 +126,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
     setNewMemberName('');
     setUnderHeads(0);
     setErrorMsg('');
-    setView('basics');
+    navigateSetupView('basics');
   };
 
   const handleContinueToMembers = (e: React.FormEvent) => {
@@ -130,7 +136,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       return;
     }
     setErrorMsg('');
-    setView('members');
+    navigateSetupView('members');
   };
 
   const handleAddMember = () => {
@@ -367,7 +373,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 type="button"
                 onClick={() => {
                   setErrorMsg('');
-                  setView(view === 'members' ? 'basics' : 'welcome');
+                  navigateSetupView(view === 'members' ? 'basics' : 'welcome');
                 }}
                 className="min-h-[42px] -ml-2 px-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192231] flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
@@ -423,7 +429,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
         {/* VIEW 1: EDITORIAL WELCOME & LANDING PAGE */}
         {view === 'welcome' && (
-          <div className="space-y-10 sm:space-y-14">
+          <div className={`space-y-10 sm:space-y-14 ${animateView ? 'animate-panel-enter' : ''}`}>
             {/* Hero + Saved Trips Grid: Saved Trips sits directly below Create Trip on both mobile & desktop */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
               {/* Left Narrative & Primary Create Trip Actions (1st on all viewports) */}
@@ -635,7 +641,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
                           <div className="flex items-center gap-2 pt-3.5 border-t border-slate-100 dark:border-white/[0.06]">
                             {confirming ? (
-                              <>
+                              <div className="flex items-center gap-2 w-full animate-pop-in">
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
@@ -653,7 +659,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                                 >
                                   Confirm Delete
                                 </button>
-                              </>
+                              </div>
                             ) : (
                               <>
                                 <button
@@ -811,6 +817,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-press="button"
                   className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                 >
                   <MessageSquarePlus className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
@@ -846,7 +853,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
           <form
             onSubmit={handleContinueToMembers}
             autoComplete="off"
-            className="max-w-xl mx-auto bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-6 sm:p-8 space-y-6"
+            className="max-w-xl mx-auto bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-6 sm:p-8 space-y-6 animate-panel-enter"
           >
             <div>
               <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 tabular-nums">
@@ -950,7 +957,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
           <form
             onSubmit={handleStartTrip}
             autoComplete="off"
-            className="max-w-2xl mx-auto bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-6 sm:p-8 space-y-6"
+            className="max-w-2xl mx-auto bg-white dark:bg-[#131A26] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-6 sm:p-8 space-y-6 animate-panel-enter"
           >
             {/* Trip Summary Bar */}
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-white/[0.06]">
@@ -966,7 +973,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 type="button"
                 onClick={() => {
                   setErrorMsg('');
-                  setView('basics');
+                  navigateSetupView('basics');
                 }}
                 className="min-h-[40px] px-3.5 rounded-xl bg-slate-100 dark:bg-[#192231] hover:bg-slate-200/70 dark:hover:bg-[#222D40] border border-transparent dark:border-white/[0.08] text-xs font-semibold text-slate-800 dark:text-slate-200 shrink-0 transition-colors"
               >

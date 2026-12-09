@@ -16,6 +16,7 @@ import {
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
 import { BottomSheet } from './BottomSheet';
+import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface ExpensesTabProps {
   trip: TripState;
@@ -309,6 +310,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               <button
                 key={expense.id}
                 type="button"
+                data-press="subtle"
                 onClick={() => openEditExpense(expense)}
                 className="w-full text-left p-4 sm:px-5 hover:bg-slate-50/90 dark:hover:bg-white/[0.04] active:bg-slate-100/70 dark:active:bg-white/[0.07] transition-colors flex items-start justify-between gap-3"
               >
@@ -360,7 +362,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               </button>
             )}
             {editingId && confirmDelete ? (
-              <div className="flex items-center gap-2 w-full">
+              <div className="flex items-center gap-2 w-full animate-pop-in">
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
@@ -589,33 +591,21 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0B0F17] dark:border dark:border-white/[0.07] rounded-xl">
-              <button
-                type="button"
-                onClick={() => setIsPartialSplit(false)}
-                className={`min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  !isPartialSplit
-                    ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-                }`}
-              >
-                Split by Default Family Count
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPartialSplit(true)}
-                className={`min-h-[40px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  isPartialSplit
-                    ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-                }`}
-              >
-                Custom Partial Riders
-              </button>
-            </div>
+            <SlidingSegmentedControl
+              ariaLabel="Split Method"
+              equalWidth
+              variant="sheet"
+              value={isPartialSplit ? 'partial' : 'default'}
+              onChange={(mode) => setIsPartialSplit(mode === 'partial')}
+              buttonClassName="px-2"
+              options={[
+                { value: 'default', label: 'Split by Default Family Count' },
+                { value: 'partial', label: 'Custom Partial Riders' },
+              ]}
+            />
 
             {isPartialSplit && (
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 animate-panel-enter">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Locked to each family&apos;s headcount (0 to max)

@@ -18,6 +18,7 @@ import {
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
 import { BottomSheet } from './BottomSheet';
+import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface MyViewTabProps {
   trip: TripState;
@@ -165,7 +166,10 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
       </div>
 
       {/* Personal Balance Card + Transfers Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div
+        key={memberId}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-panel-enter"
+      >
         <div className="lg:col-span-5 space-y-5">
           {/* Rich Obsidian/Teal Personal Balance Card */}
           <section className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 dark:shadow-[0_12px_32px_-14px_rgba(20,184,166,0.22)] text-white rounded-3xl p-6 space-y-5">
@@ -319,31 +323,24 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
         {/* Itemized Bills Column */}
         <div className="lg:col-span-7 space-y-3.5">
           {/* Segmented Control */}
-          <div className="flex items-center gap-1 p-1 bg-slate-200/75 dark:bg-[#131A26] dark:border dark:border-white/[0.08] rounded-xl w-full sm:w-fit">
-            <button
-              type="button"
-              onClick={() => setSubTab('participated')}
-              className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                subTab === 'participated'
-                  ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              Bills Participated ({participatedBills.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('paid')}
-              className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                subTab === 'paid'
-                  ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              Paid by Me ({directPaidBills.length + myPoolDeposits.length})
-            </button>
-          </div>
+          <SlidingSegmentedControl
+            ariaLabel="Member ledger view"
+            value={subTab}
+            onChange={setSubTab}
+            className="w-full sm:w-fit"
+            options={[
+              {
+                value: 'participated',
+                label: `Bills Participated (${participatedBills.length})`,
+              },
+              {
+                value: 'paid',
+                label: `Paid by Me (${directPaidBills.length + myPoolDeposits.length})`,
+              },
+            ]}
+          />
 
+          <div key={subTab} className="animate-panel-enter">
           {subTab === 'participated' ? (
             <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
               {participatedBills.length === 0 ? (
@@ -473,6 +470,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
 

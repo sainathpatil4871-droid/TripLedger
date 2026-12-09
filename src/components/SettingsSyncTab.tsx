@@ -35,6 +35,7 @@ import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
 import { BottomSheet } from './BottomSheet';
+import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface SettingsSyncTabProps {
   trip: TripState;
@@ -530,7 +531,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     <div className="space-y-6">
       {statusNotice && (
         <div
-          className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium ${
+          className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium animate-pop-in ${
             statusNotice.type === 'success'
               ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
               : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
@@ -565,34 +566,35 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-[#0B0F17] dark:border dark:border-white/[0.07] rounded-xl w-full sm:w-auto shrink-0">
-          <button
-            type="button"
-            aria-pressed={theme === 'light'}
-            onClick={() => onToggleTheme('light')}
-            className={`min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-              theme === 'light'
-                ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-            }`}
-          >
-            <Sun className="w-4 h-4" />
-            <span>Light</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={theme === 'dark'}
-            onClick={() => onToggleTheme('dark')}
-            className={`min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-              theme === 'dark'
-                ? 'bg-white dark:bg-[#1E293B] text-slate-950 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-            }`}
-          >
-            <Moon className="w-4 h-4" />
-            <span>Dark</span>
-          </button>
-        </div>
+        <SlidingSegmentedControl
+          ariaLabel="Color theme"
+          equalWidth
+          variant="sheet"
+          value={theme}
+          onChange={(next) => onToggleTheme(next)}
+          className="w-full sm:w-auto shrink-0"
+          buttonClassName="min-h-[42px] px-4 py-2 gap-1.5"
+          options={[
+            {
+              value: 'light',
+              label: (
+                <>
+                  <Sun className="w-4 h-4 shrink-0" />
+                  <span>Light</span>
+                </>
+              ),
+            },
+            {
+              value: 'dark',
+              label: (
+                <>
+                  <Moon className="w-4 h-4 shrink-0" />
+                  <span>Dark</span>
+                </>
+              ),
+            },
+          ]}
+        />
       </section>
 
       {/* Direct Excel Sync Card */}
@@ -677,6 +679,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             href="https://forms.gle/Nnpv5G4ggEgiDK4Z9"
             target="_blank"
             rel="noopener noreferrer"
+            data-press="button"
             className="min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
             <MessageSquarePlus className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
@@ -693,7 +696,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               <span>Delete This Trip Permanently</span>
             </button>
           ) : (
-            <div className="sm:col-span-2 flex items-center gap-2">
+            <div className="sm:col-span-2 flex items-center gap-2 animate-pop-in">
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
