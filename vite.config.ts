@@ -33,6 +33,7 @@ export default defineConfig(() => {
         injectRegister: null,
         manifest: false,
         includeAssets: [
+          'manifest.webmanifest',
           'icon.svg',
           'og-share.jpg',
           'apple-touch-icon.png',
@@ -140,6 +141,10 @@ export default defineConfig(() => {
               React.createElement(OnboardingSetup, {
                 savedTrips: [],
                 theme: 'light',
+                googleSession: { user: null, accessToken: null, hasToken: false },
+                onGoogleSignIn: async () => ({ accessToken: '' }),
+                onGoogleSignOut: async () => {},
+                onLinkSavedTripSheet: () => {},
                 onToggleTheme: () => {},
                 onOpenTrip: () => {},
                 onDeleteSavedTrip: () => {},

@@ -3,10 +3,13 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import {
   ArrowLeft,
+  Cloud,
+  CloudAlert,
   Download,
   FolderOpen,
   HelpCircle,
   LayoutDashboard,
+  Loader2,
   MessageSquarePlus,
   Plus,
   Receipt,
@@ -23,14 +26,29 @@ import { OnboardingSetup } from './components/OnboardingSetup';
 import { PoolDepositsTab } from './components/PoolDepositsTab';
 import { SettingsSyncTab } from './components/SettingsSyncTab';
 import {
+  GoogleSheetLink,
   MAX_SLOTS,
   PoolDeposit,
   SettledTransfer,
   TabId,
   TripExpense,
+  TripSheetSyncStatus,
   TripState,
 } from './types/trip';
 import { computeTripAnalytics } from './utils/calculations';
+import {
+  formatGoogleAuthError,
+  getGoogleSessionSnapshot,
+  googleSignIn,
+  googleSignOut,
+  GoogleSessionSnapshot,
+  subscribeGoogleAuthState,
+} from './utils/googleAuth';
+import {
+  computeTripContentSignature,
+  GoogleAuthExpiredError,
+  syncTripToGoogleSheet,
+} from './utils/googleSheetsSync';
 import {
   loadTripsVault,
   saveTripsVault,
@@ -71,7 +89,7 @@ const NAV_ITEMS: Array<{
   },
   {
     id: 'settings',
-    label: 'Settings & Excel',
+    label: 'Settings & Sync',
     mobileLabel: 'Settings',
     icon: SlidersHorizontal,
   },
@@ -89,6 +107,18 @@ export default function App() {
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [googleSession, setGoogleSession] = useState<GoogleSessionSnapshot>(() =>
+    getGoogleSessionSnapshot(),
+  );
+  const [syncStatusByTrip, setSyncStatusByTrip] = useState<
+    Record<string, TripSheetSyncStatus>
+  >({});
+  const [syncRetryTick, setSyncRetryTick] = useState(0);
+
+  const lastSyncedSignatureRef = useRef<Record<string, string>>({});
+  const syncTimerRef = useRef<number | null>(null);
+  const syncInFlightRef = useRef<boolean>(false);
+  const pendingSyncRef = useRef<boolean>(false);
 
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -117,9 +147,20 @@ export default function App() {
   };
 
   useEffect(() => {
+    return subscribeGoogleAuthState((snapshot) => {
+      setGoogleSession(snapshot);
+    });
+  }, []);
+
+  useEffect(() => {
     let active = true;
     loadTripsVault().then((loaded) => {
       if (!active) return;
+      for (const t of loaded.trips) {
+        if (t.googleSheet?.spreadsheetId) {
+          lastSyncedSignatureRef.current[t.id] = computeTripContentSignature(t);
+        }
+      }
       setVault(loaded);
       const current = loaded.trips.find((t) => t.id === loaded.activeTripId);
       if (current) {
@@ -146,6 +187,174 @@ export default function App() {
     if (!trip) return null;
     return computeTripAnalytics(trip);
   }, [trip]);
+
+  const handleGoogleSignInAction = useCallback(async () => {
+    const res = await googleSignIn();
+    return {
+      accessToken: res.accessToken,
+      userEmail: res.user.email ?? undefined,
+    };
+  }, []);
+
+  const handleGoogleSignOutAction = useCallback(async () => {
+    await googleSignOut();
+  }, []);
+
+  const updateTripSheetTimestamp = useCallback(
+    (tripId: string, spreadsheetTitle: string, syncedAt: string) => {
+      commitVault((prev) => ({
+        ...prev,
+        trips: prev.trips.map((t) =>
+          t.id === tripId && t.googleSheet
+            ? {
+                ...t,
+                googleSheet: {
+                  ...t.googleSheet,
+                  spreadsheetTitle,
+                  lastSyncedAt: syncedAt,
+                },
+              }
+            : t,
+        ),
+      }));
+    },
+    [],
+  );
+
+  // Continuous live sync watcher for trips linked to Google Sheets
+  const activeTripSignature = useMemo(
+    () => (trip?.googleSheet?.spreadsheetId ? computeTripContentSignature(trip) : ''),
+    [trip],
+  );
+
+  useEffect(() => {
+    if (syncTimerRef.current !== null) {
+      window.clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+
+    if (!trip || !trip.googleSheet?.spreadsheetId) {
+      return;
+    }
+
+    const tripId = trip.id;
+    const spreadsheetId = trip.googleSheet.spreadsheetId;
+    const lastSyncedSig = lastSyncedSignatureRef.current[tripId];
+
+    // Nothing new to sync since initial load or last successful push
+    if (lastSyncedSig === activeTripSignature) {
+      setSyncStatusByTrip((prev) => {
+        const cur = prev[tripId];
+        if (!cur || cur.state === 'needs_auth' || cur.state === 'error') {
+          return {
+            ...prev,
+            [tripId]: {
+              state: googleSession.hasToken ? 'synced' : 'needs_auth',
+              lastSyncedAt: trip.googleSheet?.lastSyncedAt,
+              message: googleSession.hasToken
+                ? undefined
+                : 'Sign in with Google to keep live sync connected',
+            },
+          };
+        }
+        return prev;
+      });
+      return;
+    }
+
+    if (!googleSession.accessToken) {
+      setSyncStatusByTrip((prev) => ({
+        ...prev,
+        [tripId]: {
+          state: 'needs_auth',
+          lastSyncedAt: trip.googleSheet?.lastSyncedAt,
+          message: 'Changes waiting — sign in with Google to sync',
+        },
+      }));
+      return;
+    }
+
+    const token = googleSession.accessToken;
+    const snapshotTrip = trip;
+    const snapshotSig = activeTripSignature;
+
+    setSyncStatusByTrip((prev) => ({
+      ...prev,
+      [tripId]: {
+        state: 'syncing',
+        lastSyncedAt: prev[tripId]?.lastSyncedAt || snapshotTrip.googleSheet?.lastSyncedAt,
+      },
+    }));
+
+    syncTimerRef.current = window.setTimeout(async () => {
+      if (syncInFlightRef.current) {
+        pendingSyncRef.current = true;
+        return;
+      }
+      syncInFlightRef.current = true;
+      try {
+        const result = await syncTripToGoogleSheet(
+          snapshotTrip,
+          spreadsheetId,
+          token,
+          { updateTitle: true },
+        );
+        lastSyncedSignatureRef.current[tripId] = snapshotSig;
+        updateTripSheetTimestamp(
+          tripId,
+          result.spreadsheetTitle,
+          result.syncedAt,
+        );
+        setSyncStatusByTrip((prev) => ({
+          ...prev,
+          [tripId]: {
+            state: 'synced',
+            lastSyncedAt: result.syncedAt,
+          },
+        }));
+      } catch (err) {
+        if (err instanceof GoogleAuthExpiredError) {
+          setSyncStatusByTrip((prev) => ({
+            ...prev,
+            [tripId]: {
+              state: 'needs_auth',
+              lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
+              message: err.message,
+            },
+          }));
+        } else {
+          setSyncStatusByTrip((prev) => ({
+            ...prev,
+            [tripId]: {
+              state: 'error',
+              lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
+              message: formatGoogleAuthError(err),
+            },
+          }));
+        }
+      } finally {
+        syncInFlightRef.current = false;
+        if (pendingSyncRef.current) {
+          pendingSyncRef.current = false;
+          setSyncRetryTick((tick) => tick + 1);
+        }
+      }
+    }, 900);
+
+    return () => {
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+    };
+  }, [
+    trip,
+    activeTripSignature,
+    googleSession.accessToken,
+    googleSession.hasToken,
+    updateTripSheetTimestamp,
+    syncRetryTick,
+  ]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -277,6 +486,17 @@ export default function App() {
       ...nextTrip,
       updatedAt: new Date().toISOString(),
     };
+    if (stamped.googleSheet?.spreadsheetId) {
+      lastSyncedSignatureRef.current[stamped.id] =
+        computeTripContentSignature(stamped);
+      setSyncStatusByTrip((prev) => ({
+        ...prev,
+        [stamped.id]: {
+          state: 'synced',
+          lastSyncedAt: stamped.googleSheet?.lastSyncedAt || stamped.updatedAt,
+        },
+      }));
+    }
     commitVault((prev) => {
       const exists = prev.trips.some((t) => t.id === stamped.id);
       const updatedList = exists
@@ -289,6 +509,57 @@ export default function App() {
     });
     setSelectedMemberId(stamped.members[0]?.id ?? '');
     setActiveTab('overview');
+  };
+
+  const handleAttachGoogleSheetToTrip = (
+    tripId: string,
+    link: GoogleSheetLink,
+  ) => {
+    const target = vault.trips.find((t) => t.id === tripId);
+    if (target) {
+      lastSyncedSignatureRef.current[tripId] =
+        computeTripContentSignature(target);
+    }
+    setSyncStatusByTrip((prev) => ({
+      ...prev,
+      [tripId]: {
+        state: 'synced',
+        lastSyncedAt: link.lastSyncedAt || new Date().toISOString(),
+      },
+    }));
+    commitVault((prev) => ({
+      ...prev,
+      trips: prev.trips.map((t) =>
+        t.id === tripId
+          ? {
+              ...t,
+              googleSheet: link,
+              updatedAt: new Date().toISOString(),
+            }
+          : t,
+      ),
+    }));
+  };
+
+  const handleDetachGoogleSheetFromTrip = (tripId: string) => {
+    delete lastSyncedSignatureRef.current[tripId];
+    setSyncStatusByTrip((prev) => {
+      const next = { ...prev };
+      delete next[tripId];
+      return next;
+    });
+    commitVault((prev) => ({
+      ...prev,
+      trips: prev.trips.map((t) => {
+        if (t.id !== tripId) return t;
+        const { googleSheet: _removed, ...rest } = t;
+        return {
+          ...rest,
+          storageMode: 'local_and_sheet',
+          updatedAt: new Date().toISOString(),
+        };
+      }),
+    }));
   };
 
   const handleOpenSavedTrip = (tripId: string) => {
@@ -434,6 +705,10 @@ export default function App() {
         <OnboardingSetup
           savedTrips={vault.trips}
           theme={theme}
+          googleSession={googleSession}
+          onGoogleSignIn={handleGoogleSignInAction}
+          onGoogleSignOut={handleGoogleSignOutAction}
+          onLinkSavedTripSheet={handleAttachGoogleSheetToTrip}
           onToggleTheme={handleToggleTheme}
           onOpenTrip={handleOpenSavedTrip}
           onDeleteSavedTrip={handleDeleteSavedTrip}
@@ -445,6 +720,15 @@ export default function App() {
       </>
     );
   }
+
+  const activeSyncStatus: TripSheetSyncStatus = syncStatusByTrip[trip.id] ?? {
+    state: trip.googleSheet
+      ? googleSession.hasToken
+        ? 'synced'
+        : 'needs_auth'
+      : 'idle',
+    lastSyncedAt: trip.googleSheet?.lastSyncedAt,
+  };
 
   const activeNavIndex = Math.max(
     0,
@@ -577,8 +861,55 @@ export default function App() {
               </span>
             </div>
 
-            {/* Role / Member Quick Switcher + Quick Export */}
+            {/* Role / Member Quick Switcher + Live Sheet Indicator + Quick Export */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {trip.googleSheet && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (activeSyncStatus.state === 'needs_auth') {
+                      try {
+                        await handleGoogleSignInAction();
+                      } catch {
+                        setActiveTab('settings');
+                      }
+                    } else {
+                      setActiveTab('settings');
+                    }
+                  }}
+                  title={
+                    activeSyncStatus.message ||
+                    (activeSyncStatus.state === 'syncing'
+                      ? 'Syncing to Google Sheets...'
+                      : 'Google Sheets live sync active — open Settings & Sync')
+                  }
+                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                    activeSyncStatus.state === 'needs_auth' ||
+                    activeSyncStatus.state === 'error'
+                      ? 'border-amber-300 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                      : 'border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+                  }`}
+                >
+                  {activeSyncStatus.state === 'syncing' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  ) : activeSyncStatus.state === 'needs_auth' ||
+                    activeSyncStatus.state === 'error' ? (
+                    <CloudAlert className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <Cloud className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span className="hidden md:inline">
+                    {activeSyncStatus.state === 'syncing'
+                      ? 'Syncing...'
+                      : activeSyncStatus.state === 'needs_auth'
+                        ? 'Reconnect Sheets'
+                        : activeSyncStatus.state === 'error'
+                          ? 'Sync Issue'
+                          : 'Sheets Live'}
+                  </span>
+                </button>
+              )}
+
               <label htmlFor="top-role-switch" className="sr-only">
                 Switch view or member
               </label>
@@ -693,6 +1024,30 @@ export default function App() {
                 trip={trip}
                 analytics={analytics}
                 theme={theme}
+                googleSession={googleSession}
+                syncStatus={activeSyncStatus}
+                onGoogleSignIn={handleGoogleSignInAction}
+                onGoogleSignOut={handleGoogleSignOutAction}
+                onAttachGoogleSheet={(link) =>
+                  handleAttachGoogleSheetToTrip(trip.id, link)
+                }
+                onDetachGoogleSheet={() =>
+                  handleDetachGoogleSheetFromTrip(trip.id)
+                }
+                onSyncSheetSuccess={(syncedAt) => {
+                  lastSyncedSignatureRef.current[trip.id] =
+                    computeTripContentSignature(trip);
+                  updateTripSheetTimestamp(
+                    trip.id,
+                    trip.googleSheet?.spreadsheetTitle ||
+                      `${trip.tripName} — TripLedger`,
+                    syncedAt,
+                  );
+                  setSyncStatusByTrip((prev) => ({
+                    ...prev,
+                    [trip.id]: { state: 'synced', lastSyncedAt: syncedAt },
+                  }));
+                }}
                 onToggleTheme={handleToggleTheme}
                 onUpdateTrip={updateTrip}
                 onReplaceTrip={handleCreateOrImportTrip}

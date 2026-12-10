@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-Dk4YmnKc.js","assets/nativeBridge-DFCTrIeA.js","assets/excelWorkbook-iv4Q11Ui.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdfReport-C-o4MV3-.js","assets/nativeBridge-DMMsFbdb.js","assets/excelWorkbook-Cwj1C7uS.js","assets/fonts-Cj4NuxtQ.css"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12073,7 +12073,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-C1HDc-Lm.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-DDzyIHDV.js").then((m) => new m.AppWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12363,6 +12363,56 @@ var Clock = createLucideIcon("clock", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CloudAlert = createLucideIcon("cloud-alert", [
+	["path", {
+		d: "M12 12v4",
+		key: "tww15h"
+	}],
+	["path", {
+		d: "M12 20h.01",
+		key: "zekei9"
+	}],
+	["path", {
+		d: "M17 18h.5a1 1 0 0 0 0-9h-1.79A7 7 0 1 0 7 17.708",
+		key: "xsb5ju"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CloudOff = createLucideIcon("cloud-off", [
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}],
+	["path", {
+		d: "M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193",
+		key: "yfwify"
+	}],
+	["path", {
+		d: "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07",
+		key: "jlfiyv"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Cloud = createLucideIcon("cloud", [["path", {
+	d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z",
+	key: "p7xjir"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Compass = createLucideIcon("compass", [["path", {
 	d: "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
 	key: "9ktpf1"
@@ -12506,6 +12556,39 @@ var FolderOpen = createLucideIcon("folder-open", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var HardDrive = createLucideIcon("hard-drive", [
+	["line", {
+		x1: "22",
+		x2: "2",
+		y1: "12",
+		y2: "12",
+		key: "1y58io"
+	}],
+	["path", {
+		d: "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
+		key: "oot6mr"
+	}],
+	["line", {
+		x1: "6",
+		x2: "6.01",
+		y1: "16",
+		y2: "16",
+		key: "sgf278"
+	}],
+	["line", {
+		x1: "10",
+		x2: "10.01",
+		y1: "16",
+		y2: "16",
+		key: "1l4acy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var LayoutDashboard = createLucideIcon("layout-dashboard", [
 	["rect", {
 		width: "7",
@@ -12540,6 +12623,39 @@ var LayoutDashboard = createLucideIcon("layout-dashboard", [
 		key: "ldoo1y"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Link2 = createLucideIcon("link-2", [
+	["path", {
+		d: "M9 17H7A5 5 0 0 1 7 7h2",
+		key: "8i5ue5"
+	}],
+	["path", {
+		d: "M15 7h2a5 5 0 1 1 0 10h-2",
+		key: "1b9ql8"
+	}],
+	["line", {
+		x1: "8",
+		x2: "16",
+		y1: "12",
+		y2: "12",
+		key: "1jonct"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LoaderCircle = createLucideIcon("loader-circle", [["path", {
+	d: "M21 12a9 9 0 1 1-6.219-8.56",
+	key: "13zald"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12829,6 +12945,50 @@ var Undo2 = createLucideIcon("undo-2", [["path", {
 	d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11",
 	key: "f3b9sd"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Unlink = createLucideIcon("unlink", [
+	["path", {
+		d: "m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71",
+		key: "yqzxt4"
+	}],
+	["path", {
+		d: "m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71",
+		key: "4qinb0"
+	}],
+	["line", {
+		x1: "8",
+		x2: "8",
+		y1: "2",
+		y2: "5",
+		key: "1041cp"
+	}],
+	["line", {
+		x1: "2",
+		x2: "5",
+		y1: "8",
+		y2: "8",
+		key: "14m1p5"
+	}],
+	["line", {
+		x1: "16",
+		x2: "16",
+		y1: "19",
+		y2: "22",
+		key: "rzdirn"
+	}],
+	["line", {
+		x1: "19",
+		x2: "22",
+		y1: "16",
+		y2: "16",
+		key: "ox905f"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -13400,9 +13560,9 @@ function computeTripAnalytics(trip) {
 	};
 }
 // src/utils/storage.ts
-var DB_NAME = "TripLedgerOfflineDB";
-var DB_VERSION = 1;
-var STORE_NAME = "trips";
+var DB_NAME$2 = "TripLedgerOfflineDB";
+var DB_VERSION$2 = 1;
+var STORE_NAME$1 = "trips";
 var VAULT_KEY = "vault_v2";
 var LS_VAULT_KEY = "triplegder_trips_vault_v2";
 var LEGACY_ACTIVE_KEY = "active_trip";
@@ -13415,16 +13575,16 @@ function requestPersistentStorage() {
 		if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") navigator.storage.persist().catch(() => {});
 	} catch {}
 }
-function openDB() {
+function openDB$1() {
 	return new Promise((resolve, reject) => {
 		if (typeof indexedDB === "undefined") {
 			reject(/* @__PURE__ */ new Error("IndexedDB unavailable"));
 			return;
 		}
-		const req = indexedDB.open(DB_NAME, DB_VERSION);
+		const req = indexedDB.open(DB_NAME$2, DB_VERSION$2);
 		req.onupgradeneeded = () => {
 			const db = req.result;
-			if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+			if (!db.objectStoreNames.contains(STORE_NAME$1)) db.createObjectStore(STORE_NAME$1);
 		};
 		req.onsuccess = () => resolve(req.result);
 		req.onerror = () => reject(req.error);
@@ -13483,9 +13643,9 @@ async function loadTripsVault() {
 	let idbNormalized = null;
 	let lsNormalized = null;
 	try {
-		const db = await openDB();
+		const db = await openDB$1();
 		idbNormalized = normalizeVault(await new Promise((resolve, reject) => {
-			const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(VAULT_KEY);
+			const req = db.transaction(STORE_NAME$1, "readonly").objectStore(STORE_NAME$1).get(VAULT_KEY);
 			req.onsuccess = () => resolve(req.result ?? null);
 			req.onerror = () => reject(req.error);
 		}));
@@ -13498,9 +13658,9 @@ async function loadTripsVault() {
 	if (idbNormalized) return idbNormalized;
 	if (lsNormalized) return lsNormalized;
 	try {
-		const db = await openDB();
+		const db = await openDB$1();
 		const legacy = await new Promise((resolve, reject) => {
-			const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(LEGACY_ACTIVE_KEY);
+			const req = db.transaction(STORE_NAME$1, "readonly").objectStore(STORE_NAME$1).get(LEGACY_ACTIVE_KEY);
 			req.onsuccess = () => resolve(req.result ?? null);
 			req.onerror = () => reject(req.error);
 		});
@@ -13534,26 +13694,30 @@ async function loadTripsVault() {
 		activeTripId: null
 	};
 }
+function filterVaultForLocalPersistence(vault) {
+	const localTrips = vault.trips.filter((t) => t.storageMode !== "sheet_only");
+	return {
+		trips: localTrips,
+		activeTripId: vault.activeTripId && localTrips.some((t) => t.id === vault.activeTripId) ? vault.activeTripId : null,
+		savedAt: Date.now()
+	};
+}
 function saveTripsVaultSync(vault) {
 	try {
-		const stamped = {
-			...vault,
-			savedAt: Date.now()
-		};
+		const stamped = filterVaultForLocalPersistence(vault);
 		localStorage.setItem(LS_VAULT_KEY, JSON.stringify(stamped));
 	} catch {}
 }
 async function saveTripsVault(vault) {
 	requestPersistentStorage();
-	const stamped = {
-		...vault,
-		savedAt: Date.now()
-	};
-	saveTripsVaultSync(stamped);
+	const stamped = filterVaultForLocalPersistence(vault);
 	try {
-		const db = await openDB();
+		localStorage.setItem(LS_VAULT_KEY, JSON.stringify(stamped));
+	} catch {}
+	try {
+		const db = await openDB$1();
 		await new Promise((resolve, reject) => {
-			const req = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(stamped, VAULT_KEY);
+			const req = db.transaction(STORE_NAME$1, "readwrite").objectStore(STORE_NAME$1).put(stamped, VAULT_KEY);
 			req.onsuccess = () => resolve();
 			req.onerror = () => reject(req.error);
 		});
@@ -13699,7 +13863,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 		else setDownloadingPdf(true);
 		try {
 			const { exportTripPdf } = await __vitePreload(async () => {
-				const { exportTripPdf } = await import("./pdfReport-Dk4YmnKc.js");
+				const { exportTripPdf } = await import("./pdfReport-C-o4MV3-.js");
 				return { exportTripPdf };
 			}, __vite__mapDeps([0,1]));
 			await exportTripPdf(trip, analytics, mode);
@@ -13712,7 +13876,7 @@ var CombinedReportView = ({ trip, analytics }) => {
 		setDownloading(true);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+				const { exportTripExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			await exportTripExcel(trip, "download");
@@ -16199,6 +16363,11073 @@ var MyViewTab = ({ trip, analytics, selectedMemberId, onSelectMemberId, onAddSet
 };
 // src/assets/images/hero_road.webp
 var hero_road_default = "/assets/hero_road-C4c9JNdo.webp";
+// node_modules/@firebase/util/dist/postinstall.mjs
+/**
+* @license
+* Copyright 2025 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var getDefaultsFromPostinstall = () => void 0;
+// node_modules/@firebase/util/dist/index.esm.js
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var stringToByteArray$1 = function(str) {
+	const out = [];
+	let p = 0;
+	for (let i = 0; i < str.length; i++) {
+		let c = str.charCodeAt(i);
+		if (c < 128) out[p++] = c;
+		else if (c < 2048) {
+			out[p++] = c >> 6 | 192;
+			out[p++] = c & 63 | 128;
+		} else if ((c & 64512) === 55296 && i + 1 < str.length && (str.charCodeAt(i + 1) & 64512) === 56320) {
+			c = 65536 + ((c & 1023) << 10) + (str.charCodeAt(++i) & 1023);
+			out[p++] = c >> 18 | 240;
+			out[p++] = c >> 12 & 63 | 128;
+			out[p++] = c >> 6 & 63 | 128;
+			out[p++] = c & 63 | 128;
+		} else {
+			out[p++] = c >> 12 | 224;
+			out[p++] = c >> 6 & 63 | 128;
+			out[p++] = c & 63 | 128;
+		}
+	}
+	return out;
+};
+/**
+* Turns an array of numbers into the string given by the concatenation of the
+* characters to which the numbers correspond.
+* @param bytes Array of numbers representing characters.
+* @return Stringification of the array.
+*/
+var byteArrayToString = function(bytes) {
+	const out = [];
+	let pos = 0, c = 0;
+	while (pos < bytes.length) {
+		const c1 = bytes[pos++];
+		if (c1 < 128) out[c++] = String.fromCharCode(c1);
+		else if (c1 > 191 && c1 < 224) {
+			const c2 = bytes[pos++];
+			out[c++] = String.fromCharCode((c1 & 31) << 6 | c2 & 63);
+		} else if (c1 > 239 && c1 < 365) {
+			const c2 = bytes[pos++];
+			const c3 = bytes[pos++];
+			const c4 = bytes[pos++];
+			const u = ((c1 & 7) << 18 | (c2 & 63) << 12 | (c3 & 63) << 6 | c4 & 63) - 65536;
+			out[c++] = String.fromCharCode(55296 + (u >> 10));
+			out[c++] = String.fromCharCode(56320 + (u & 1023));
+		} else {
+			const c2 = bytes[pos++];
+			const c3 = bytes[pos++];
+			out[c++] = String.fromCharCode((c1 & 15) << 12 | (c2 & 63) << 6 | c3 & 63);
+		}
+	}
+	return out.join("");
+};
+var base64 = {
+	/**
+	* Maps bytes to characters.
+	*/
+	byteToCharMap_: null,
+	/**
+	* Maps characters to bytes.
+	*/
+	charToByteMap_: null,
+	/**
+	* Maps bytes to websafe characters.
+	* @private
+	*/
+	byteToCharMapWebSafe_: null,
+	/**
+	* Maps websafe characters to bytes.
+	* @private
+	*/
+	charToByteMapWebSafe_: null,
+	/**
+	* Our default alphabet, shared between
+	* ENCODED_VALS and ENCODED_VALS_WEBSAFE
+	*/
+	ENCODED_VALS_BASE: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+	/**
+	* Our default alphabet. Value 64 (=) is special; it means "nothing."
+	*/
+	get ENCODED_VALS() {
+		return this.ENCODED_VALS_BASE + "+/=";
+	},
+	/**
+	* Our websafe alphabet.
+	*/
+	get ENCODED_VALS_WEBSAFE() {
+		return this.ENCODED_VALS_BASE + "-_.";
+	},
+	/**
+	* Whether this browser supports the atob and btoa functions. This extension
+	* started at Mozilla but is now implemented by many browsers. We use the
+	* ASSUME_* variables to avoid pulling in the full useragent detection library
+	* but still allowing the standard per-browser compilations.
+	*
+	*/
+	HAS_NATIVE_SUPPORT: typeof atob === "function",
+	/**
+	* Base64-encode an array of bytes.
+	*
+	* @param input An array of bytes (numbers with
+	*     value in [0, 255]) to encode.
+	* @param webSafe Boolean indicating we should use the
+	*     alternative alphabet.
+	* @return The base64 encoded string.
+	*/
+	encodeByteArray(input, webSafe) {
+		if (!Array.isArray(input)) throw Error("encodeByteArray takes an array as a parameter");
+		this.init_();
+		const byteToCharMap = webSafe ? this.byteToCharMapWebSafe_ : this.byteToCharMap_;
+		const output = [];
+		for (let i = 0; i < input.length; i += 3) {
+			const byte1 = input[i];
+			const haveByte2 = i + 1 < input.length;
+			const byte2 = haveByte2 ? input[i + 1] : 0;
+			const haveByte3 = i + 2 < input.length;
+			const byte3 = haveByte3 ? input[i + 2] : 0;
+			const outByte1 = byte1 >> 2;
+			const outByte2 = (byte1 & 3) << 4 | byte2 >> 4;
+			let outByte3 = (byte2 & 15) << 2 | byte3 >> 6;
+			let outByte4 = byte3 & 63;
+			if (!haveByte3) {
+				outByte4 = 64;
+				if (!haveByte2) outByte3 = 64;
+			}
+			output.push(byteToCharMap[outByte1], byteToCharMap[outByte2], byteToCharMap[outByte3], byteToCharMap[outByte4]);
+		}
+		return output.join("");
+	},
+	/**
+	* Base64-encode a string.
+	*
+	* @param input A string to encode.
+	* @param webSafe If true, we should use the
+	*     alternative alphabet.
+	* @return The base64 encoded string.
+	*/
+	encodeString(input, webSafe) {
+		if (this.HAS_NATIVE_SUPPORT && !webSafe) return btoa(input);
+		return this.encodeByteArray(stringToByteArray$1(input), webSafe);
+	},
+	/**
+	* Base64-decode a string.
+	*
+	* @param input to decode.
+	* @param webSafe True if we should use the
+	*     alternative alphabet.
+	* @return string representing the decoded value.
+	*/
+	decodeString(input, webSafe) {
+		if (this.HAS_NATIVE_SUPPORT && !webSafe) return atob(input);
+		return byteArrayToString(this.decodeStringToByteArray(input, webSafe));
+	},
+	/**
+	* Base64-decode a string.
+	*
+	* In base-64 decoding, groups of four characters are converted into three
+	* bytes.  If the encoder did not apply padding, the input length may not
+	* be a multiple of 4.
+	*
+	* In this case, the last group will have fewer than 4 characters, and
+	* padding will be inferred.  If the group has one or two characters, it decodes
+	* to one byte.  If the group has three characters, it decodes to two bytes.
+	*
+	* @param input Input to decode.
+	* @param webSafe True if we should use the web-safe alphabet.
+	* @return bytes representing the decoded value.
+	*/
+	decodeStringToByteArray(input, webSafe) {
+		this.init_();
+		const charToByteMap = webSafe ? this.charToByteMapWebSafe_ : this.charToByteMap_;
+		const output = [];
+		for (let i = 0; i < input.length;) {
+			const byte1 = charToByteMap[input.charAt(i++)];
+			const byte2 = i < input.length ? charToByteMap[input.charAt(i)] : 0;
+			++i;
+			const byte3 = i < input.length ? charToByteMap[input.charAt(i)] : 64;
+			++i;
+			const byte4 = i < input.length ? charToByteMap[input.charAt(i)] : 64;
+			++i;
+			if (byte1 == null || byte2 == null || byte3 == null || byte4 == null) throw new DecodeBase64StringError();
+			const outByte1 = byte1 << 2 | byte2 >> 4;
+			output.push(outByte1);
+			if (byte3 !== 64) {
+				const outByte2 = byte2 << 4 & 240 | byte3 >> 2;
+				output.push(outByte2);
+				if (byte4 !== 64) {
+					const outByte3 = byte3 << 6 & 192 | byte4;
+					output.push(outByte3);
+				}
+			}
+		}
+		return output;
+	},
+	/**
+	* Lazy static initialization function. Called before
+	* accessing any of the static map variables.
+	* @private
+	*/
+	init_() {
+		if (!this.byteToCharMap_) {
+			this.byteToCharMap_ = {};
+			this.charToByteMap_ = {};
+			this.byteToCharMapWebSafe_ = {};
+			this.charToByteMapWebSafe_ = {};
+			for (let i = 0; i < this.ENCODED_VALS.length; i++) {
+				this.byteToCharMap_[i] = this.ENCODED_VALS.charAt(i);
+				this.charToByteMap_[this.byteToCharMap_[i]] = i;
+				this.byteToCharMapWebSafe_[i] = this.ENCODED_VALS_WEBSAFE.charAt(i);
+				this.charToByteMapWebSafe_[this.byteToCharMapWebSafe_[i]] = i;
+				if (i >= this.ENCODED_VALS_BASE.length) {
+					this.charToByteMap_[this.ENCODED_VALS_WEBSAFE.charAt(i)] = i;
+					this.charToByteMapWebSafe_[this.ENCODED_VALS.charAt(i)] = i;
+				}
+			}
+		}
+	}
+};
+/**
+* An error encountered while decoding base64 string.
+*/
+var DecodeBase64StringError = class extends Error {
+	constructor() {
+		super(...arguments);
+		this.name = "DecodeBase64StringError";
+	}
+};
+/**
+* URL-safe base64 encoding
+*/
+var base64Encode = function(str) {
+	const utf8Bytes = stringToByteArray$1(str);
+	return base64.encodeByteArray(utf8Bytes, true);
+};
+/**
+* URL-safe base64 encoding (without "." padding in the end).
+* e.g. Used in JSON Web Token (JWT) parts.
+*/
+var base64urlEncodeWithoutPadding = function(str) {
+	return base64Encode(str).replace(/\./g, "");
+};
+/**
+* URL-safe base64 decoding
+*
+* NOTE: DO NOT use the global atob() function - it does NOT support the
+* base64Url variant encoding.
+*
+* @param str To be decoded
+* @return Decoded result, if possible
+*/
+var base64Decode = function(str) {
+	try {
+		return base64.decodeString(str, true);
+	} catch (e) {
+		console.error("base64Decode failed: ", e);
+	}
+	return null;
+};
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2022 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Polyfill for `globalThis` object.
+* @returns the `globalThis` object for the given environment.
+* @public
+*/
+function getGlobal() {
+	if (typeof self !== "undefined") return self;
+	if (typeof window !== "undefined") return window;
+	if (typeof global !== "undefined") return global;
+	throw new Error("Unable to locate global object.");
+}
+/**
+* @license
+* Copyright 2022 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var getDefaultsFromGlobal = () => getGlobal().__FIREBASE_DEFAULTS__;
+/**
+* Attempt to read defaults from a JSON string provided to
+* process(.)env(.)__FIREBASE_DEFAULTS__ or a JSON file whose path is in
+* process(.)env(.)__FIREBASE_DEFAULTS_PATH__
+* The dots are in parens because certain compilers (Vite?) cannot
+* handle seeing that variable in comments.
+* See https://github.com/firebase/firebase-js-sdk/issues/6838
+*/
+var getDefaultsFromEnvVariable = () => {
+	if (typeof process === "undefined" || false) return;
+	const defaultsJsonString = {}.__FIREBASE_DEFAULTS__;
+	if (defaultsJsonString) return JSON.parse(defaultsJsonString);
+};
+var LOOPBACK_HOSTNAME_RE = /^(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*localhost|127\.0\.0\.1|\[::1\]|::1)$/i;
+var LOOPBACK_HOST_RE = /^(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*localhost|127\.0\.0\.1|\[::1\]):(\d{1,5})$/i;
+var loggedCookieWarnings = /* @__PURE__ */ new Set();
+function warnAboutCookieOnce(message) {
+	if (!loggedCookieWarnings.has(message)) {
+		loggedCookieWarnings.add(message);
+		console.warn(`[@firebase/util] ${message}`);
+	}
+}
+function isLoopbackHostWithPort(host) {
+	if (typeof host !== "string") return false;
+	const match = LOOPBACK_HOST_RE.exec(host);
+	if (!match) return false;
+	const port = Number(match[1]);
+	return port >= 1 && port <= 65535;
+}
+/**
+* Sanitize configuration loaded from the `__FIREBASE_DEFAULTS__` cookie.
+* Cookies can be set by sibling subdomains or on non-HSTS origins, so unlike
+* `globalThis` or environment-variable defaults they are not a trusted
+* same-origin source. Preserve `config` (and experimental settings such as
+* `_authTokenSyncURL`, which Auth restricts to same-origin) for deployed
+* Firebase Web Frameworks apps, strip `forceEnvironment`, and honor
+* `emulatorHosts` only when both the current page and each target emulator
+* host are loopback addresses.
+*/
+function sanitizeCookieDefaults(defaults) {
+	if (!defaults || typeof defaults !== "object" || Array.isArray(defaults)) return;
+	const sanitized = defaults;
+	if ("forceEnvironment" in sanitized) {
+		warnAboutCookieOnce("Ignoring `forceEnvironment` in the __FIREBASE_DEFAULTS__ cookie.");
+		delete sanitized.forceEnvironment;
+	}
+	if ("emulatorHosts" in sanitized) {
+		const pageHostname = typeof location !== "undefined" && location ? location.hostname : document.location?.hostname;
+		if (!pageHostname || !LOOPBACK_HOSTNAME_RE.test(pageHostname)) {
+			warnAboutCookieOnce(`Ignoring \`emulatorHosts\` in the __FIREBASE_DEFAULTS__ cookie because '${pageHostname || "unknown"}' is not a loopback address, so the SDK will connect to production services. Call connect*Emulator() to use the emulators here.`);
+			delete sanitized.emulatorHosts;
+		} else if (!sanitized.emulatorHosts || typeof sanitized.emulatorHosts !== "object" || Array.isArray(sanitized.emulatorHosts)) delete sanitized.emulatorHosts;
+		else {
+			for (const product of Object.keys(sanitized.emulatorHosts)) {
+				const host = sanitized.emulatorHosts[product];
+				if (!isLoopbackHostWithPort(host)) {
+					warnAboutCookieOnce(`Ignoring \`emulatorHosts.${product}\` in the __FIREBASE_DEFAULTS__ cookie because '${String(host)}' is not a loopback host, so '${product}' will connect to production. Call connect*Emulator() to use an emulator on another host.`);
+					delete sanitized.emulatorHosts[product];
+				}
+			}
+			if (Object.keys(sanitized.emulatorHosts).length === 0) delete sanitized.emulatorHosts;
+		}
+	}
+	return Object.keys(sanitized).length > 0 ? sanitized : void 0;
+}
+var getDefaultsFromCookie = () => {
+	if (typeof document === "undefined") return;
+	let match;
+	try {
+		match = document.cookie.match(/__FIREBASE_DEFAULTS__=([^;]+)/);
+	} catch (e) {
+		return;
+	}
+	const decoded = match && base64Decode(match[1]);
+	return decoded ? sanitizeCookieDefaults(JSON.parse(decoded)) : void 0;
+};
+/**
+* Get the __FIREBASE_DEFAULTS__ object. It checks in order:
+* (1) if such an object exists as a property of `globalThis`
+* (2) if such an object was provided on a shell environment variable
+* (3) if such an object exists in a cookie
+* @public
+*/
+var getDefaults = () => {
+	try {
+		return getDefaultsFromPostinstall() || getDefaultsFromGlobal() || getDefaultsFromEnvVariable() || getDefaultsFromCookie();
+	} catch (e) {
+		/**
+		* Catch-all for being unable to get __FIREBASE_DEFAULTS__ due
+		* to any environment case we have not accounted for. Log to
+		* info instead of swallowing so we can find these unknown cases
+		* and add paths for them if needed.
+		*/
+		console.info(`Unable to get __FIREBASE_DEFAULTS__ due to: ${e}`);
+		return;
+	}
+};
+/**
+* Returns emulator host stored in the __FIREBASE_DEFAULTS__ object
+* for the given product.
+* @returns a URL host formatted like `127.0.0.1:9999` or `[::1]:4000` if available
+* @public
+*/
+var getDefaultEmulatorHost = (productName) => getDefaults()?.emulatorHosts?.[productName];
+/**
+* Returns Firebase app config stored in the __FIREBASE_DEFAULTS__ object.
+* @public
+*/
+var getDefaultAppConfig = () => getDefaults()?.config;
+/**
+* Returns an experimental setting on the __FIREBASE_DEFAULTS__ object (properties
+* prefixed by "_")
+* @public
+*/
+var getExperimentalSetting = (name) => getDefaults()?.[`_${name}`];
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var Deferred = class {
+	constructor() {
+		this.reject = () => {};
+		this.resolve = () => {};
+		this.promise = new Promise((resolve, reject) => {
+			this.resolve = resolve;
+			this.reject = reject;
+		});
+	}
+	/**
+	* Our API internals are not promisified and cannot because our callback APIs have subtle expectations around
+	* invoking promises inline, which Promises are forbidden to do. This method accepts an optional node-style callback
+	* and returns a node-style callback which will resolve or reject the Deferred's promise.
+	*/
+	wrapCallback(callback) {
+		return (error, value) => {
+			if (error) this.reject(error);
+			else this.resolve(value);
+			if (typeof callback === "function") {
+				this.promise.catch(() => {});
+				if (callback.length === 1) callback(error);
+				else callback(error, value);
+			}
+		};
+	}
+};
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Returns navigator.userAgent string or '' if it's not defined.
+* @return user agent string
+*/
+function getUA() {
+	if (typeof navigator !== "undefined" && typeof navigator["userAgent"] === "string") return navigator["userAgent"];
+	else return "";
+}
+/**
+* Detect Cordova / PhoneGap / Ionic frameworks on a mobile device.
+*
+* Deliberately does not rely on checking `file://` URLs (as this fails PhoneGap
+* in the Ripple emulator) nor Cordova `onDeviceReady`, which would normally
+* wait for a callback.
+*/
+function isMobileCordova() {
+	return typeof window !== "undefined" && !!(window["cordova"] || window["phonegap"] || window["PhoneGap"]) && /ios|iphone|ipod|ipad|android|blackberry|iemobile/i.test(getUA());
+}
+/**
+* Detect Cloudflare Worker context.
+*/
+function isCloudflareWorker() {
+	return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+}
+function isBrowserExtension() {
+	const runtime = typeof chrome === "object" ? chrome.runtime : typeof browser === "object" ? browser.runtime : void 0;
+	return typeof runtime === "object" && runtime.id !== void 0;
+}
+/**
+* Detect React Native.
+*
+* @return true if ReactNative environment is detected.
+*/
+function isReactNative() {
+	return typeof navigator === "object" && navigator["product"] === "ReactNative";
+}
+/** Detects Internet Explorer. */
+function isIE() {
+	const ua = getUA();
+	return ua.indexOf("MSIE ") >= 0 || ua.indexOf("Trident/") >= 0;
+}
+/**
+* This method checks if indexedDB is supported by current browser/service worker context
+* @return true if indexedDB is supported by current browser/service worker context
+*/
+function isIndexedDBAvailable() {
+	try {
+		return typeof indexedDB === "object";
+	} catch (e) {
+		return false;
+	}
+}
+/**
+* This method validates browser/sw context for indexedDB by opening a dummy indexedDB database and reject
+* if errors occur during the database open operation.
+*
+* @throws exception if current browser/sw context can't run idb.open (ex: Safari iframe, Firefox
+* private browsing)
+*/
+function validateIndexedDBOpenable() {
+	return new Promise((resolve, reject) => {
+		try {
+			let preExist = true;
+			const DB_CHECK_NAME = "validate-browser-context-for-indexeddb-analytics-module";
+			const request = self.indexedDB.open(DB_CHECK_NAME);
+			request.onsuccess = () => {
+				request.result.close();
+				if (!preExist) self.indexedDB.deleteDatabase(DB_CHECK_NAME);
+				resolve(true);
+			};
+			request.onupgradeneeded = () => {
+				preExist = false;
+			};
+			request.onerror = () => {
+				reject(request.error?.message || "");
+			};
+		} catch (error) {
+			reject(error);
+		}
+	});
+}
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @fileoverview Standardized Firebase Error.
+*
+* Usage:
+*
+*   // TypeScript string literals for type-safe codes
+*   type Err =
+*     'unknown' |
+*     'object-not-found'
+*     ;
+*
+*   // Closure enum for type-safe error codes
+*   // at-enum {string}
+*   var Err = {
+*     UNKNOWN: 'unknown',
+*     OBJECT_NOT_FOUND: 'object-not-found',
+*   }
+*
+*   let errors: Map<Err, string> = {
+*     'generic-error': "Unknown error",
+*     'file-not-found': "Could not find file: {$file}",
+*   };
+*
+*   // Type-safe function - must pass a valid error code as param.
+*   let error = new ErrorFactory<Err>('service', 'Service', errors);
+*
+*   ...
+*   throw error.create(Err.GENERIC);
+*   ...
+*   throw error.create(Err.FILE_NOT_FOUND, {'file': fileName});
+*   ...
+*   // Service: Could not file file: foo.txt (service/file-not-found).
+*
+*   catch (e) {
+*     assert(e.message === "Could not find file: foo.txt.");
+*     if ((e as FirebaseError)?.code === 'service/file-not-found') {
+*       console.log("Could not read file: " + e['file']);
+*     }
+*   }
+*/
+var ERROR_NAME = "FirebaseError";
+var FirebaseError = class FirebaseError extends Error {
+	constructor(code, message, customData) {
+		super(message);
+		this.code = code;
+		this.customData = customData;
+		/** The custom name for all FirebaseErrors. */
+		this.name = ERROR_NAME;
+		Object.setPrototypeOf(this, FirebaseError.prototype);
+		if (Error.captureStackTrace) Error.captureStackTrace(this, ErrorFactory.prototype.create);
+	}
+};
+var ErrorFactory = class {
+	constructor(service, serviceName, errors) {
+		this.service = service;
+		this.serviceName = serviceName;
+		this.errors = errors;
+	}
+	create(code, ...data) {
+		const customData = data[0] || {};
+		const fullCode = `${this.service}/${code}`;
+		const template = this.errors[code];
+		const message = template ? replaceTemplate(template, customData) : "Error";
+		return new FirebaseError(fullCode, `${this.serviceName}: ${message} (${fullCode}).`, customData);
+	}
+};
+function replaceTemplate(template, data) {
+	try {
+		let ptr = 0;
+		let result = "";
+		while (ptr < template.length) {
+			const start = template.indexOf("{$", ptr);
+			if (start === -1) {
+				result += template.substring(ptr);
+				break;
+			}
+			const end = template.indexOf("}", start + 2);
+			if (end === -1) {
+				result += template.substring(ptr);
+				break;
+			}
+			const key = template.substring(start + 2, end);
+			const value = data[key];
+			result += template.substring(ptr, start) + (value != null ? String(value) : `<${key}?>`);
+			ptr = end + 1;
+		}
+		return result;
+	} catch (e) {
+		return template;
+	}
+}
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function isEmpty(obj) {
+	for (const key in obj) if (Object.prototype.hasOwnProperty.call(obj, key)) return false;
+	return true;
+}
+/**
+* Deep equal two objects. Support Arrays and Objects.
+*/
+function deepEqual(a, b) {
+	if (a === b) return true;
+	const aKeys = Object.keys(a);
+	const bKeys = Object.keys(b);
+	for (const k of aKeys) {
+		if (!bKeys.includes(k)) return false;
+		const aProp = a[k];
+		const bProp = b[k];
+		if (isObject(aProp) && isObject(bProp)) {
+			if (!deepEqual(aProp, bProp)) return false;
+		} else if (aProp !== bProp) return false;
+	}
+	for (const k of bKeys) if (!aKeys.includes(k)) return false;
+	return true;
+}
+function isObject(thing) {
+	return thing !== null && typeof thing === "object";
+}
+/**
+* @license
+* Copyright 2022 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Returns a querystring-formatted string (e.g. &arg=val&arg2=val2) from a
+* params object (e.g. {arg: 'val', arg2: 'val2'})
+* Note: You must prepend it with ? when adding it to a URL.
+*/
+function querystring(querystringParams) {
+	const params = [];
+	for (const [key, value] of Object.entries(querystringParams)) if (Array.isArray(value)) value.forEach((arrayVal) => {
+		params.push(encodeURIComponent(key) + "=" + encodeURIComponent(arrayVal));
+	});
+	else params.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
+	return params.length ? "&" + params.join("&") : "";
+}
+/**
+* Decodes a querystring (e.g. ?arg=val&arg2=val2) into a params object
+* (e.g. {arg: 'val', arg2: 'val2'})
+*/
+function querystringDecode(querystring) {
+	const obj = {};
+	querystring.replace(/^\?/, "").split("&").forEach((token) => {
+		if (token) {
+			const [key, value] = token.split("=");
+			obj[decodeURIComponent(key)] = decodeURIComponent(value);
+		}
+	});
+	return obj;
+}
+/**
+* Extract the query string part of a URL, including the leading question mark (if present).
+*/
+function extractQuerystring(url) {
+	const queryStart = url.indexOf("?");
+	if (!queryStart) return "";
+	const fragmentStart = url.indexOf("#", queryStart);
+	return url.substring(queryStart, fragmentStart > 0 ? fragmentStart : void 0);
+}
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Helper to make a Subscribe function (just like Promise helps make a
+* Thenable).
+*
+* @param executor Function which can make calls to a single Observer
+*     as a proxy.
+* @param onNoObservers Callback when count of Observers goes to zero.
+*/
+function createSubscribe(executor, onNoObservers) {
+	const proxy = new ObserverProxy(executor, onNoObservers);
+	return proxy.subscribe.bind(proxy);
+}
+/**
+* Implement fan-out for any number of Observers attached via a subscribe
+* function.
+*/
+var ObserverProxy = class {
+	/**
+	* @param executor Function which can make calls to a single Observer
+	*     as a proxy.
+	* @param onNoObservers Callback when count of Observers goes to zero.
+	*/
+	constructor(executor, onNoObservers) {
+		this.observers = [];
+		this.unsubscribes = [];
+		this.observerCount = 0;
+		this.task = Promise.resolve();
+		this.finalized = false;
+		this.onNoObservers = onNoObservers;
+		this.task.then(() => {
+			executor(this);
+		}).catch((e) => {
+			this.error(e);
+		});
+	}
+	next(value) {
+		this.forEachObserver((observer) => {
+			observer.next(value);
+		});
+	}
+	error(error) {
+		this.forEachObserver((observer) => {
+			observer.error(error);
+		});
+		this.close(error);
+	}
+	complete() {
+		this.forEachObserver((observer) => {
+			observer.complete();
+		});
+		this.close();
+	}
+	/**
+	* Subscribe function that can be used to add an Observer to the fan-out list.
+	*
+	* - We require that no event is sent to a subscriber synchronously to their
+	*   call to subscribe().
+	*/
+	subscribe(nextOrObserver, error, complete) {
+		let observer;
+		if (nextOrObserver === void 0 && error === void 0 && complete === void 0) throw new Error("Missing Observer.");
+		if (implementsAnyMethods(nextOrObserver, [
+			"next",
+			"error",
+			"complete"
+		])) observer = nextOrObserver;
+		else observer = {
+			next: nextOrObserver,
+			error,
+			complete
+		};
+		if (observer.next === void 0) observer.next = noop;
+		if (observer.error === void 0) observer.error = noop;
+		if (observer.complete === void 0) observer.complete = noop;
+		const unsub = this.unsubscribeOne.bind(this, this.observers.length);
+		if (this.finalized) this.task.then(() => {
+			try {
+				if (this.finalError) observer.error(this.finalError);
+				else observer.complete();
+			} catch (e) {}
+		});
+		this.observers.push(observer);
+		return unsub;
+	}
+	unsubscribeOne(i) {
+		if (this.observers === void 0 || this.observers[i] === void 0) return;
+		delete this.observers[i];
+		this.observerCount -= 1;
+		if (this.observerCount === 0 && this.onNoObservers !== void 0) this.onNoObservers(this);
+	}
+	forEachObserver(fn) {
+		if (this.finalized) return;
+		for (let i = 0; i < this.observers.length; i++) this.sendOne(i, fn);
+	}
+	sendOne(i, fn) {
+		this.task.then(() => {
+			if (this.observers !== void 0 && this.observers[i] !== void 0) try {
+				fn(this.observers[i]);
+			} catch (e) {
+				if (typeof console !== "undefined" && console.error) console.error(e);
+			}
+		});
+	}
+	close(err) {
+		if (this.finalized) return;
+		this.finalized = true;
+		if (err !== void 0) this.finalError = err;
+		this.task.then(() => {
+			this.observers = void 0;
+			this.onNoObservers = void 0;
+		});
+	}
+};
+/**
+* Return true if the object passed in implements any of the named methods.
+*/
+function implementsAnyMethods(obj, methods) {
+	if (typeof obj !== "object" || obj === null) return false;
+	for (const method of methods) if (method in obj && typeof obj[method] === "function") return true;
+	return false;
+}
+function noop() {}
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function getModularInstance(service) {
+	if (service && service._delegate) return service._delegate;
+	else return service;
+}
+/**
+* @license
+* Copyright 2025 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Checks whether host is a cloud workstation or not.
+* @public
+*/
+function isCloudWorkstation(url) {
+	try {
+		return (url.startsWith("http://") || url.startsWith("https://") ? new URL(url).hostname : url).endsWith(".cloudworkstations.dev");
+	} catch {
+		return false;
+	}
+}
+/**
+* Makes a fetch request to the given server.
+* Mostly used for forwarding cookies in Firebase Studio.
+* @public
+*/
+async function pingServer(endpoint) {
+	return (await fetch(endpoint, { credentials: "include" })).ok;
+}
+/**
+* @license
+* Copyright 2025 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+// node_modules/@firebase/component/dist/esm/index.esm.js
+/**
+* Component for service name T, e.g. `auth`, `auth-internal`
+*/
+var Component = class {
+	/**
+	*
+	* @param name The public service name, e.g. app, auth, firestore, database
+	* @param instanceFactory Service factory responsible for creating the public interface
+	* @param type whether the service provided by the component is public or private
+	*/
+	constructor(name, instanceFactory, type) {
+		this.name = name;
+		this.instanceFactory = instanceFactory;
+		this.type = type;
+		this.multipleInstances = false;
+		/**
+		* Properties to be added to the service namespace
+		*/
+		this.serviceProps = {};
+		this.instantiationMode = "LAZY";
+		this.onInstanceCreated = null;
+	}
+	setInstantiationMode(mode) {
+		this.instantiationMode = mode;
+		return this;
+	}
+	setMultipleInstances(multipleInstances) {
+		this.multipleInstances = multipleInstances;
+		return this;
+	}
+	setServiceProps(props) {
+		this.serviceProps = props;
+		return this;
+	}
+	setInstanceCreatedCallback(callback) {
+		this.onInstanceCreated = callback;
+		return this;
+	}
+};
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var DEFAULT_ENTRY_NAME$1 = "[DEFAULT]";
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for instance for service name T, e.g. 'auth', 'auth-internal'
+* NameServiceMapping[T] is an alias for the type of the instance
+*/
+var Provider = class {
+	constructor(name, container) {
+		this.name = name;
+		this.container = container;
+		this.component = null;
+		this.instances = /* @__PURE__ */ new Map();
+		this.instancesDeferred = /* @__PURE__ */ new Map();
+		this.instancesOptions = /* @__PURE__ */ new Map();
+		this.onInitCallbacks = /* @__PURE__ */ new Map();
+	}
+	/**
+	* @param identifier A provider can provide multiple instances of a service
+	* if this.component.multipleInstances is true.
+	*/
+	get(identifier) {
+		const normalizedIdentifier = this.normalizeInstanceIdentifier(identifier);
+		if (!this.instancesDeferred.has(normalizedIdentifier)) {
+			const deferred = new Deferred();
+			this.instancesDeferred.set(normalizedIdentifier, deferred);
+			if (this.isInitialized(normalizedIdentifier) || this.shouldAutoInitialize()) try {
+				const instance = this.getOrInitializeService({ instanceIdentifier: normalizedIdentifier });
+				if (instance) deferred.resolve(instance);
+			} catch (e) {}
+		}
+		return this.instancesDeferred.get(normalizedIdentifier).promise;
+	}
+	getImmediate(options) {
+		const normalizedIdentifier = this.normalizeInstanceIdentifier(options?.identifier);
+		const optional = options?.optional ?? false;
+		if (this.isInitialized(normalizedIdentifier) || this.shouldAutoInitialize()) try {
+			return this.getOrInitializeService({ instanceIdentifier: normalizedIdentifier });
+		} catch (e) {
+			if (optional) return null;
+			else throw e;
+		}
+		else if (optional) return null;
+		else throw Error(`Service ${this.name} is not available`);
+	}
+	getComponent() {
+		return this.component;
+	}
+	setComponent(component) {
+		if (component.name !== this.name) throw Error(`Mismatching Component ${component.name} for Provider ${this.name}.`);
+		if (this.component) throw Error(`Component for ${this.name} has already been provided`);
+		this.component = component;
+		if (!this.shouldAutoInitialize()) return;
+		if (isComponentEager(component)) try {
+			this.getOrInitializeService({ instanceIdentifier: DEFAULT_ENTRY_NAME$1 });
+		} catch (e) {}
+		for (const [instanceIdentifier, instanceDeferred] of this.instancesDeferred.entries()) {
+			const normalizedIdentifier = this.normalizeInstanceIdentifier(instanceIdentifier);
+			try {
+				const instance = this.getOrInitializeService({ instanceIdentifier: normalizedIdentifier });
+				instanceDeferred.resolve(instance);
+			} catch (e) {}
+		}
+	}
+	clearInstance(identifier = DEFAULT_ENTRY_NAME$1) {
+		this.instancesDeferred.delete(identifier);
+		this.instancesOptions.delete(identifier);
+		this.instances.delete(identifier);
+	}
+	async delete() {
+		const services = Array.from(this.instances.values());
+		await Promise.all([...services.filter((service) => "INTERNAL" in service).map((service) => service.INTERNAL.delete()), ...services.filter((service) => "_delete" in service).map((service) => service._delete())]);
+	}
+	isComponentSet() {
+		return this.component != null;
+	}
+	isInitialized(identifier = DEFAULT_ENTRY_NAME$1) {
+		return this.instances.has(identifier);
+	}
+	getOptions(identifier = DEFAULT_ENTRY_NAME$1) {
+		return this.instancesOptions.get(identifier) || {};
+	}
+	initialize(opts = {}) {
+		const { options = {} } = opts;
+		const normalizedIdentifier = this.normalizeInstanceIdentifier(opts.instanceIdentifier);
+		if (this.isInitialized(normalizedIdentifier)) throw Error(`${this.name}(${normalizedIdentifier}) has already been initialized`);
+		if (!this.isComponentSet()) throw Error(`Component ${this.name} has not been registered yet`);
+		const instance = this.getOrInitializeService({
+			instanceIdentifier: normalizedIdentifier,
+			options
+		});
+		for (const [instanceIdentifier, instanceDeferred] of this.instancesDeferred.entries()) if (normalizedIdentifier === this.normalizeInstanceIdentifier(instanceIdentifier)) instanceDeferred.resolve(instance);
+		return instance;
+	}
+	/**
+	*
+	* @param callback - a function that will be invoked  after the provider has been initialized by calling provider.initialize().
+	* The function is invoked SYNCHRONOUSLY, so it should not execute any longrunning tasks in order to not block the program.
+	*
+	* @param identifier An optional instance identifier
+	* @returns a function to unregister the callback
+	*/
+	onInit(callback, identifier) {
+		const normalizedIdentifier = this.normalizeInstanceIdentifier(identifier);
+		const existingCallbacks = this.onInitCallbacks.get(normalizedIdentifier) ?? /* @__PURE__ */ new Set();
+		existingCallbacks.add(callback);
+		this.onInitCallbacks.set(normalizedIdentifier, existingCallbacks);
+		const existingInstance = this.instances.get(normalizedIdentifier);
+		if (existingInstance) callback(existingInstance, normalizedIdentifier);
+		return () => {
+			existingCallbacks.delete(callback);
+		};
+	}
+	/**
+	* Invoke onInit callbacks synchronously
+	* @param instance the service instance`
+	*/
+	invokeOnInitCallbacks(instance, identifier) {
+		const callbacks = this.onInitCallbacks.get(identifier);
+		if (!callbacks) return;
+		for (const callback of callbacks) try {
+			callback(instance, identifier);
+		} catch {}
+	}
+	getOrInitializeService({ instanceIdentifier, options = {} }) {
+		let instance = this.instances.get(instanceIdentifier);
+		if (!instance && this.component) {
+			instance = this.component.instanceFactory(this.container, {
+				instanceIdentifier: normalizeIdentifierForFactory(instanceIdentifier),
+				options
+			});
+			this.instances.set(instanceIdentifier, instance);
+			this.instancesOptions.set(instanceIdentifier, options);
+			/**
+			* Invoke onInit listeners.
+			* Note this.component.onInstanceCreated is different, which is used by the component creator,
+			* while onInit listeners are registered by consumers of the provider.
+			*/
+			this.invokeOnInitCallbacks(instance, instanceIdentifier);
+			/**
+			* Order is important
+			* onInstanceCreated() should be called after this.instances.set(instanceIdentifier, instance); which
+			* makes `isInitialized()` return true.
+			*/
+			if (this.component.onInstanceCreated) try {
+				this.component.onInstanceCreated(this.container, instanceIdentifier, instance);
+			} catch {}
+		}
+		return instance || null;
+	}
+	normalizeInstanceIdentifier(identifier = DEFAULT_ENTRY_NAME$1) {
+		if (this.component) return this.component.multipleInstances ? identifier : DEFAULT_ENTRY_NAME$1;
+		else return identifier;
+	}
+	shouldAutoInitialize() {
+		return !!this.component && this.component.instantiationMode !== "EXPLICIT";
+	}
+};
+function normalizeIdentifierForFactory(identifier) {
+	return identifier === DEFAULT_ENTRY_NAME$1 ? void 0 : identifier;
+}
+function isComponentEager(component) {
+	return component.instantiationMode === "EAGER";
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* ComponentContainer that provides Providers for service name T, e.g. `auth`, `auth-internal`
+*/
+var ComponentContainer = class {
+	constructor(name) {
+		this.name = name;
+		this.providers = /* @__PURE__ */ new Map();
+	}
+	/**
+	*
+	* @param component Component being added
+	* @param overwrite When a component with the same name has already been registered,
+	* if overwrite is true: overwrite the existing component with the new component and create a new
+	* provider with the new component. It can be useful in tests where you want to use different mocks
+	* for different tests.
+	* if overwrite is false: throw an exception
+	*/
+	addComponent(component) {
+		const provider = this.getProvider(component.name);
+		if (provider.isComponentSet()) throw new Error(`Component ${component.name} has already been registered with ${this.name}`);
+		provider.setComponent(component);
+	}
+	addOrOverwriteComponent(component) {
+		if (this.getProvider(component.name).isComponentSet()) this.providers.delete(component.name);
+		this.addComponent(component);
+	}
+	/**
+	* getProvider provides a type safe interface where it can only be called with a field name
+	* present in NameServiceMapping interface.
+	*
+	* Firebase SDKs providing services should extend NameServiceMapping interface to register
+	* themselves.
+	*/
+	getProvider(name) {
+		if (this.providers.has(name)) return this.providers.get(name);
+		const provider = new Provider(name, this);
+		this.providers.set(name, provider);
+		return provider;
+	}
+	getProviders() {
+		return Array.from(this.providers.values());
+	}
+};
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var InstantiationMode;
+(function(InstantiationMode) {
+	InstantiationMode["LAZY"] = "LAZY";
+	InstantiationMode["EAGER"] = "EAGER";
+	InstantiationMode["EXPLICIT"] = "EXPLICIT";
+})(InstantiationMode || (InstantiationMode = {}));
+/**
+* PUBLIC: A public component provides a set of public APIs to customers. A service namespace will be patched
+* onto `firebase` namespace. Assume the component name is `test`, customers will be able
+* to get the service by calling `firebase.test()` or `app.test()` where `app` is a `FirebaseApp` instance.
+*
+* PRIVATE: A private component provides a set of private APIs that are used internally by other
+* Firebase SDKs. No service namespace is created in `firebase` namespace and customers have no way to get them.
+*/
+var ComponentType;
+(function(ComponentType) {
+	ComponentType["PUBLIC"] = "PUBLIC";
+	ComponentType["PRIVATE"] = "PRIVATE";
+	ComponentType["VERSION"] = "VERSION";
+})(ComponentType || (ComponentType = {}));
+// node_modules/@firebase/logger/dist/esm/index.esm.js
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* A container for all of the Logger instances
+*/
+var instances = [];
+/**
+* The JS SDK supports 5 log levels and also allows a user the ability to
+* silence the logs altogether.
+*
+* The order is a follows:
+* DEBUG < VERBOSE < INFO < WARN < ERROR
+*
+* All of the log types above the current log level will be captured (i.e. if
+* you set the log level to `INFO`, errors will still be logged, but `DEBUG` and
+* `VERBOSE` logs will not)
+*/
+var LogLevel;
+(function(LogLevel) {
+	LogLevel[LogLevel["DEBUG"] = 0] = "DEBUG";
+	LogLevel[LogLevel["VERBOSE"] = 1] = "VERBOSE";
+	LogLevel[LogLevel["INFO"] = 2] = "INFO";
+	LogLevel[LogLevel["WARN"] = 3] = "WARN";
+	LogLevel[LogLevel["ERROR"] = 4] = "ERROR";
+	LogLevel[LogLevel["SILENT"] = 5] = "SILENT";
+})(LogLevel || (LogLevel = {}));
+var levelStringToEnum = {
+	"debug": LogLevel.DEBUG,
+	"verbose": LogLevel.VERBOSE,
+	"info": LogLevel.INFO,
+	"warn": LogLevel.WARN,
+	"error": LogLevel.ERROR,
+	"silent": LogLevel.SILENT
+};
+/**
+* The default log level
+*/
+var defaultLogLevel = LogLevel.INFO;
+/**
+* By default, `console.debug` is not displayed in the developer console (in
+* chrome). To avoid forcing users to have to opt-in to these logs twice
+* (i.e. once for firebase, and once in the console), we are sending `DEBUG`
+* logs to the `console.log` function.
+*/
+var ConsoleMethod = {
+	[LogLevel.DEBUG]: "log",
+	[LogLevel.VERBOSE]: "log",
+	[LogLevel.INFO]: "info",
+	[LogLevel.WARN]: "warn",
+	[LogLevel.ERROR]: "error"
+};
+/**
+* The default log handler will forward DEBUG, VERBOSE, INFO, WARN, and ERROR
+* messages on to their corresponding console counterparts (if the log method
+* is supported by the current log level)
+*/
+var defaultLogHandler = (instance, logType, ...args) => {
+	if (logType < instance.logLevel) return;
+	const now = (/* @__PURE__ */ new Date()).toISOString();
+	const method = ConsoleMethod[logType];
+	if (method) console[method](`[${now}]  ${instance.name}:`, ...args);
+	else throw new Error(`Attempted to log a message with an invalid logType (value: ${logType})`);
+};
+var Logger = class {
+	/**
+	* Gives you an instance of a Logger to capture messages according to
+	* Firebase's logging scheme.
+	*
+	* @param name The name that the logs will be associated with
+	*/
+	constructor(name) {
+		this.name = name;
+		/**
+		* The log level of the given Logger instance.
+		*/
+		this._logLevel = defaultLogLevel;
+		/**
+		* The main (internal) log handler for the Logger instance.
+		* Can be set to a new function in internal package code but not by user.
+		*/
+		this._logHandler = defaultLogHandler;
+		/**
+		* The optional, additional, user-defined log handler for the Logger instance.
+		*/
+		this._userLogHandler = null;
+		/**
+		* Capture the current instance for later use
+		*/
+		instances.push(this);
+	}
+	get logLevel() {
+		return this._logLevel;
+	}
+	set logLevel(val) {
+		if (!(val in LogLevel)) throw new TypeError(`Invalid value "${val}" assigned to \`logLevel\``);
+		this._logLevel = val;
+	}
+	setLogLevel(val) {
+		this._logLevel = typeof val === "string" ? levelStringToEnum[val] : val;
+	}
+	get logHandler() {
+		return this._logHandler;
+	}
+	set logHandler(val) {
+		if (typeof val !== "function") throw new TypeError("Value assigned to `logHandler` must be a function");
+		this._logHandler = val;
+	}
+	get userLogHandler() {
+		return this._userLogHandler;
+	}
+	set userLogHandler(val) {
+		this._userLogHandler = val;
+	}
+	/**
+	* The functions below are all based on the `console` interface
+	*/
+	debug(...args) {
+		this._userLogHandler && this._userLogHandler(this, LogLevel.DEBUG, ...args);
+		this._logHandler(this, LogLevel.DEBUG, ...args);
+	}
+	log(...args) {
+		this._userLogHandler && this._userLogHandler(this, LogLevel.VERBOSE, ...args);
+		this._logHandler(this, LogLevel.VERBOSE, ...args);
+	}
+	info(...args) {
+		this._userLogHandler && this._userLogHandler(this, LogLevel.INFO, ...args);
+		this._logHandler(this, LogLevel.INFO, ...args);
+	}
+	warn(...args) {
+		this._userLogHandler && this._userLogHandler(this, LogLevel.WARN, ...args);
+		this._logHandler(this, LogLevel.WARN, ...args);
+	}
+	error(...args) {
+		this._userLogHandler && this._userLogHandler(this, LogLevel.ERROR, ...args);
+		this._logHandler(this, LogLevel.ERROR, ...args);
+	}
+};
+// node_modules/idb/build/wrap-idb-value.js
+var instanceOfAny = (object, constructors) => constructors.some((c) => object instanceof c);
+var idbProxyableTypes;
+var cursorAdvanceMethods;
+function getIdbProxyableTypes() {
+	return idbProxyableTypes || (idbProxyableTypes = [
+		IDBDatabase,
+		IDBObjectStore,
+		IDBIndex,
+		IDBCursor,
+		IDBTransaction
+	]);
+}
+function getCursorAdvanceMethods() {
+	return cursorAdvanceMethods || (cursorAdvanceMethods = [
+		IDBCursor.prototype.advance,
+		IDBCursor.prototype.continue,
+		IDBCursor.prototype.continuePrimaryKey
+	]);
+}
+var cursorRequestMap = /* @__PURE__ */ new WeakMap();
+var transactionDoneMap = /* @__PURE__ */ new WeakMap();
+var transactionStoreNamesMap = /* @__PURE__ */ new WeakMap();
+var transformCache = /* @__PURE__ */ new WeakMap();
+var reverseTransformCache = /* @__PURE__ */ new WeakMap();
+function promisifyRequest(request) {
+	const promise = new Promise((resolve, reject) => {
+		const unlisten = () => {
+			request.removeEventListener("success", success);
+			request.removeEventListener("error", error);
+		};
+		const success = () => {
+			resolve(wrap(request.result));
+			unlisten();
+		};
+		const error = () => {
+			reject(request.error);
+			unlisten();
+		};
+		request.addEventListener("success", success);
+		request.addEventListener("error", error);
+	});
+	promise.then((value) => {
+		if (value instanceof IDBCursor) cursorRequestMap.set(value, request);
+	}).catch(() => {});
+	reverseTransformCache.set(promise, request);
+	return promise;
+}
+function cacheDonePromiseForTransaction(tx) {
+	if (transactionDoneMap.has(tx)) return;
+	const done = new Promise((resolve, reject) => {
+		const unlisten = () => {
+			tx.removeEventListener("complete", complete);
+			tx.removeEventListener("error", error);
+			tx.removeEventListener("abort", error);
+		};
+		const complete = () => {
+			resolve();
+			unlisten();
+		};
+		const error = () => {
+			reject(tx.error || new DOMException("AbortError", "AbortError"));
+			unlisten();
+		};
+		tx.addEventListener("complete", complete);
+		tx.addEventListener("error", error);
+		tx.addEventListener("abort", error);
+	});
+	transactionDoneMap.set(tx, done);
+}
+var idbProxyTraps = {
+	get(target, prop, receiver) {
+		if (target instanceof IDBTransaction) {
+			if (prop === "done") return transactionDoneMap.get(target);
+			if (prop === "objectStoreNames") return target.objectStoreNames || transactionStoreNamesMap.get(target);
+			if (prop === "store") return receiver.objectStoreNames[1] ? void 0 : receiver.objectStore(receiver.objectStoreNames[0]);
+		}
+		return wrap(target[prop]);
+	},
+	set(target, prop, value) {
+		target[prop] = value;
+		return true;
+	},
+	has(target, prop) {
+		if (target instanceof IDBTransaction && (prop === "done" || prop === "store")) return true;
+		return prop in target;
+	}
+};
+function replaceTraps(callback) {
+	idbProxyTraps = callback(idbProxyTraps);
+}
+function wrapFunction(func) {
+	if (func === IDBDatabase.prototype.transaction && !("objectStoreNames" in IDBTransaction.prototype)) return function(storeNames, ...args) {
+		const tx = func.call(unwrap(this), storeNames, ...args);
+		transactionStoreNamesMap.set(tx, storeNames.sort ? storeNames.sort() : [storeNames]);
+		return wrap(tx);
+	};
+	if (getCursorAdvanceMethods().includes(func)) return function(...args) {
+		func.apply(unwrap(this), args);
+		return wrap(cursorRequestMap.get(this));
+	};
+	return function(...args) {
+		return wrap(func.apply(unwrap(this), args));
+	};
+}
+function transformCachableValue(value) {
+	if (typeof value === "function") return wrapFunction(value);
+	if (value instanceof IDBTransaction) cacheDonePromiseForTransaction(value);
+	if (instanceOfAny(value, getIdbProxyableTypes())) return new Proxy(value, idbProxyTraps);
+	return value;
+}
+function wrap(value) {
+	if (value instanceof IDBRequest) return promisifyRequest(value);
+	if (transformCache.has(value)) return transformCache.get(value);
+	const newValue = transformCachableValue(value);
+	if (newValue !== value) {
+		transformCache.set(value, newValue);
+		reverseTransformCache.set(newValue, value);
+	}
+	return newValue;
+}
+var unwrap = (value) => reverseTransformCache.get(value);
+// node_modules/idb/build/index.js
+/**
+* Open a database.
+*
+* @param name Name of the database.
+* @param version Schema version.
+* @param callbacks Additional callbacks.
+*/
+function openDB(name, version, { blocked, upgrade, blocking, terminated } = {}) {
+	const request = indexedDB.open(name, version);
+	const openPromise = wrap(request);
+	if (upgrade) request.addEventListener("upgradeneeded", (event) => {
+		upgrade(wrap(request.result), event.oldVersion, event.newVersion, wrap(request.transaction), event);
+	});
+	if (blocked) request.addEventListener("blocked", (event) => blocked(event.oldVersion, event.newVersion, event));
+	openPromise.then((db) => {
+		if (terminated) db.addEventListener("close", () => terminated());
+		if (blocking) db.addEventListener("versionchange", (event) => blocking(event.oldVersion, event.newVersion, event));
+	}).catch(() => {});
+	return openPromise;
+}
+var readMethods = [
+	"get",
+	"getKey",
+	"getAll",
+	"getAllKeys",
+	"count"
+];
+var writeMethods = [
+	"put",
+	"add",
+	"delete",
+	"clear"
+];
+var cachedMethods = /* @__PURE__ */ new Map();
+function getMethod(target, prop) {
+	if (!(target instanceof IDBDatabase && !(prop in target) && typeof prop === "string")) return;
+	if (cachedMethods.get(prop)) return cachedMethods.get(prop);
+	const targetFuncName = prop.replace(/FromIndex$/, "");
+	const useIndex = prop !== targetFuncName;
+	const isWrite = writeMethods.includes(targetFuncName);
+	if (!(targetFuncName in (useIndex ? IDBIndex : IDBObjectStore).prototype) || !(isWrite || readMethods.includes(targetFuncName))) return;
+	const method = async function(storeName, ...args) {
+		const tx = this.transaction(storeName, isWrite ? "readwrite" : "readonly");
+		let target = tx.store;
+		if (useIndex) target = target.index(args.shift());
+		return (await Promise.all([target[targetFuncName](...args), isWrite && tx.done]))[0];
+	};
+	cachedMethods.set(prop, method);
+	return method;
+}
+replaceTraps((oldTraps) => ({
+	...oldTraps,
+	get: (target, prop, receiver) => getMethod(target, prop) || oldTraps.get(target, prop, receiver),
+	has: (target, prop) => !!getMethod(target, prop) || oldTraps.has(target, prop)
+}));
+// node_modules/@firebase/app/dist/esm/index.esm.js
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var PlatformLoggerServiceImpl = class {
+	constructor(container) {
+		this.container = container;
+	}
+	getPlatformInfoString() {
+		return this.container.getProviders().map((provider) => {
+			if (isVersionServiceProvider(provider)) {
+				const service = provider.getImmediate();
+				return `${service.library}/${service.version}`;
+			} else return null;
+		}).filter((logString) => logString).join(" ");
+	}
+};
+/**
+*
+* @param provider check if this provider provides a VersionService
+*
+* NOTE: Using Provider<'app-version'> is a hack to indicate that the provider
+* provides VersionService. The provider is not necessarily a 'app-version'
+* provider.
+*/
+function isVersionServiceProvider(provider) {
+	return provider.getComponent()?.type === "VERSION";
+}
+var name$r = "@firebase/app";
+var version$1 = "0.16.8";
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var logger = new Logger("@firebase/app");
+var name$q = "@firebase/app-compat";
+var name$p = "@firebase/analytics-compat";
+var name$o = "@firebase/analytics";
+var name$n = "@firebase/app-check-compat";
+var name$m = "@firebase/app-check";
+var name$l = "@firebase/auth";
+var name$k = "@firebase/auth-compat";
+var name$j = "@firebase/crashlytics";
+var name$i = "@firebase/database";
+var name$h = "@firebase/data-connect";
+var name$g = "@firebase/database-compat";
+var name$f = "@firebase/functions";
+var name$e = "@firebase/functions-compat";
+var name$d = "@firebase/installations";
+var name$c = "@firebase/installations-compat";
+var name$b = "@firebase/messaging";
+var name$a = "@firebase/messaging-compat";
+var name$9 = "@firebase/performance";
+var name$8 = "@firebase/performance-compat";
+var name$7 = "@firebase/remote-config";
+var name$6 = "@firebase/remote-config-compat";
+var name$5 = "@firebase/storage";
+var name$4 = "@firebase/storage-compat";
+var name$3 = "@firebase/firestore";
+var name$2 = "@firebase/ai";
+var name$1 = "@firebase/firestore-compat";
+var name$10 = "firebase";
+var version$2 = "13.5.0";
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* The default app name
+*
+* @internal
+*/
+var DEFAULT_ENTRY_NAME = "[DEFAULT]";
+var PLATFORM_LOG_STRING = {
+	[name$r]: "fire-core",
+	[name$q]: "fire-core-compat",
+	[name$o]: "fire-analytics",
+	[name$p]: "fire-analytics-compat",
+	[name$m]: "fire-app-check",
+	[name$n]: "fire-app-check-compat",
+	[name$l]: "fire-auth",
+	[name$k]: "fire-auth-compat",
+	[name$j]: "fire-cls",
+	[name$i]: "fire-rtdb",
+	[name$h]: "fire-data-connect",
+	[name$g]: "fire-rtdb-compat",
+	[name$f]: "fire-fn",
+	[name$e]: "fire-fn-compat",
+	[name$d]: "fire-iid",
+	[name$c]: "fire-iid-compat",
+	[name$b]: "fire-fcm",
+	[name$a]: "fire-fcm-compat",
+	[name$9]: "fire-perf",
+	[name$8]: "fire-perf-compat",
+	[name$7]: "fire-rc",
+	[name$6]: "fire-rc-compat",
+	[name$5]: "fire-gcs",
+	[name$4]: "fire-gcs-compat",
+	[name$3]: "fire-fst",
+	[name$1]: "fire-fst-compat",
+	[name$2]: "fire-vertex",
+	"fire-js": "fire-js",
+	[name$10]: "fire-js-all"
+};
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @internal
+*/
+var _apps = /* @__PURE__ */ new Map();
+/**
+* @internal
+*/
+var _serverApps = /* @__PURE__ */ new Map();
+/**
+* Registered components.
+*
+* @internal
+*/
+var _components = /* @__PURE__ */ new Map();
+/**
+* @param component - the component being added to this app's container
+*
+* @internal
+*/
+function _addComponent(app, component) {
+	try {
+		app.container.addComponent(component);
+	} catch (e) {
+		logger.debug(`Component ${component.name} failed to register with FirebaseApp ${app.name}`, e);
+	}
+}
+/**
+*
+* @param component - the component to register
+* @returns whether or not the component is registered successfully
+*
+* @internal
+*/
+function _registerComponent(component) {
+	const componentName = component.name;
+	if (_components.has(componentName)) {
+		logger.debug(`There were multiple attempts to register component ${componentName}.`);
+		return false;
+	}
+	_components.set(componentName, component);
+	for (const app of _apps.values()) _addComponent(app, component);
+	for (const serverApp of _serverApps.values()) _addComponent(serverApp, component);
+	return true;
+}
+/**
+*
+* @param app - FirebaseApp instance
+* @param name - service name
+*
+* @returns the provider for the service with the matching name
+*
+* @internal
+*/
+function _getProvider(app, name) {
+	const heartbeatController = app.container.getProvider("heartbeat").getImmediate({ optional: true });
+	if (heartbeatController) heartbeatController.triggerHeartbeat();
+	return app.container.getProvider(name);
+}
+/**
+*
+* @param obj - an object of type FirebaseApp.
+*
+* @returns true if the provided object is of type FirebaseServerAppImpl.
+*
+* @internal
+*/
+function _isFirebaseServerApp(obj) {
+	if (obj === null || obj === void 0) return false;
+	return obj.settings !== void 0;
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var ERROR_FACTORY = new ErrorFactory("app", "Firebase", {
+	["no-app"]: "No Firebase App '{$appName}' has been created - call initializeApp() first",
+	["bad-app-name"]: "Illegal App name: '{$appName}'",
+	["duplicate-app"]: "Firebase App named '{$appName}' already exists with different {$mismatchedParam}. Existing: '{$oldValue}'. New: '{$newValue}'.",
+	["app-deleted"]: "Firebase App named '{$appName}' already deleted",
+	["server-app-deleted"]: "Firebase Server App has been deleted",
+	["no-options"]: "Need to provide options, when not being deployed to hosting via source.",
+	["invalid-app-argument"]: "firebase.{$appName}() takes either no argument or a Firebase App instance.",
+	["invalid-log-argument"]: "First argument to `onLog` must be null or a function.",
+	["idb-open"]: "Error thrown when opening IndexedDB. Original error: {$originalErrorMessage}.",
+	["idb-get"]: "Error thrown when reading from IndexedDB. Original error: {$originalErrorMessage}.",
+	["idb-set"]: "Error thrown when writing to IndexedDB. Original error: {$originalErrorMessage}.",
+	["idb-delete"]: "Error thrown when deleting from IndexedDB. Original error: {$originalErrorMessage}.",
+	["finalization-registry-not-supported"]: "FirebaseServerApp deleteOnDeref field defined but the JS runtime does not support FinalizationRegistry.",
+	["invalid-server-app-environment"]: "FirebaseServerApp is not for use in browser environments."
+});
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var FirebaseAppImpl = class {
+	constructor(options, config, container) {
+		this._isDeleted = false;
+		this._options = { ...options };
+		this._config = { ...config };
+		this._name = config.name;
+		this._automaticDataCollectionEnabled = config.automaticDataCollectionEnabled;
+		this._container = container;
+		this.container.addComponent(new Component("app", () => this, "PUBLIC"));
+	}
+	get automaticDataCollectionEnabled() {
+		this.checkDestroyed();
+		return this._automaticDataCollectionEnabled;
+	}
+	set automaticDataCollectionEnabled(val) {
+		this.checkDestroyed();
+		this._automaticDataCollectionEnabled = val;
+	}
+	get name() {
+		this.checkDestroyed();
+		return this._name;
+	}
+	get options() {
+		this.checkDestroyed();
+		return this._options;
+	}
+	get config() {
+		this.checkDestroyed();
+		return this._config;
+	}
+	get container() {
+		return this._container;
+	}
+	get isDeleted() {
+		return this._isDeleted;
+	}
+	set isDeleted(val) {
+		this._isDeleted = val;
+	}
+	/**
+	* This function will throw an Error if the App has already been deleted -
+	* use before performing API actions on the App.
+	*/
+	checkDestroyed() {
+		if (this.isDeleted) throw ERROR_FACTORY.create("app-deleted", { appName: this._name });
+	}
+};
+/**
+* @license
+* Copyright 2023 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* The current SDK version.
+*
+* @public
+*/
+var SDK_VERSION = version$2;
+function initializeApp(_options, rawConfig = {}) {
+	let options = _options;
+	if (typeof rawConfig !== "object") rawConfig = { name: rawConfig };
+	const config = {
+		name: DEFAULT_ENTRY_NAME,
+		automaticDataCollectionEnabled: true,
+		...rawConfig
+	};
+	const name = config.name;
+	if (typeof name !== "string" || !name) throw ERROR_FACTORY.create("bad-app-name", { appName: String(name) });
+	options || (options = getDefaultAppConfig());
+	if (!options) throw ERROR_FACTORY.create("no-options");
+	const existingApp = _apps.get(name);
+	if (existingApp) {
+		if (!deepEqual(options, existingApp.options)) throw ERROR_FACTORY.create("duplicate-app", {
+			appName: name,
+			mismatchedParam: "options",
+			oldValue: JSON.stringify(existingApp.options),
+			newValue: JSON.stringify(options)
+		});
+		else if (!deepEqual(config, existingApp.config)) throw ERROR_FACTORY.create("duplicate-app", {
+			appName: name,
+			mismatchedParam: "config",
+			oldValue: JSON.stringify(existingApp.config),
+			newValue: JSON.stringify(config)
+		});
+		else return existingApp;
+	}
+	const container = new ComponentContainer(name);
+	for (const component of _components.values()) container.addComponent(component);
+	const newApp = new FirebaseAppImpl(options, config, container);
+	_apps.set(name, newApp);
+	return newApp;
+}
+/**
+* Retrieves a {@link @firebase/app#FirebaseApp} instance.
+*
+* When called with no arguments, the default app is returned. When an app name
+* is provided, the app corresponding to that name is returned.
+*
+* An exception is thrown if the app being retrieved has not yet been
+* initialized.
+*
+* @example
+* ```javascript
+* // Return the default app
+* const app = getApp();
+* ```
+*
+* @example
+* ```javascript
+* // Return a named app
+* const otherApp = getApp("otherApp");
+* ```
+*
+* @param name - Optional name of the app to return. If no name is
+*   provided, the default is `"[DEFAULT]"`.
+*
+* @returns The app corresponding to the provided app name.
+*   If no app name is provided, the default app is returned.
+*
+* @public
+*/
+function getApp(name = DEFAULT_ENTRY_NAME) {
+	const app = _apps.get(name);
+	if (!app && name === "[DEFAULT]" && getDefaultAppConfig()) return initializeApp();
+	if (!app) throw ERROR_FACTORY.create("no-app", { appName: name });
+	return app;
+}
+/**
+* A (read-only) array of all initialized apps.
+* @public
+*/
+function getApps() {
+	return Array.from(_apps.values());
+}
+/**
+* Registers a library's name and version for platform logging purposes.
+* @param library - Name of 1p or 3p library (e.g. firestore, angularfire)
+* @param version - Current version of that library.
+* @param variant - Bundle variant, e.g., node, rn, etc.
+*
+* @public
+*/
+function registerVersion(libraryKeyOrName, version, variant) {
+	let library = PLATFORM_LOG_STRING[libraryKeyOrName] ?? libraryKeyOrName;
+	if (variant) library += `-${variant}`;
+	const libraryMismatch = library.match(/\s|\//);
+	const versionMismatch = version.match(/\s|\//);
+	if (libraryMismatch || versionMismatch) {
+		const warning = [`Unable to register library "${library}" with version "${version}":`];
+		if (libraryMismatch) warning.push(`library name "${library}" contains illegal characters (whitespace or "/")`);
+		if (libraryMismatch && versionMismatch) warning.push("and");
+		if (versionMismatch) warning.push(`version name "${version}" contains illegal characters (whitespace or "/")`);
+		logger.warn(warning.join(" "));
+		return;
+	}
+	_registerComponent(new Component(`${library}-version`, () => ({
+		library,
+		version
+	}), "VERSION"));
+}
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var DB_NAME$1 = "firebase-heartbeat-database";
+var DB_VERSION$1 = 1;
+var STORE_NAME = "firebase-heartbeat-store";
+var dbPromise = null;
+function getDbPromise() {
+	if (!dbPromise) dbPromise = openDB(DB_NAME$1, DB_VERSION$1, { upgrade: (db, oldVersion) => {
+		switch (oldVersion) {
+			case 0: try {
+				db.createObjectStore(STORE_NAME);
+			} catch (e) {
+				console.warn(e);
+			}
+		}
+	} }).catch((e) => {
+		throw ERROR_FACTORY.create("idb-open", { originalErrorMessage: e.message });
+	});
+	return dbPromise;
+}
+async function readHeartbeatsFromIndexedDB(app) {
+	try {
+		const tx = (await getDbPromise()).transaction(STORE_NAME);
+		const result = await tx.objectStore(STORE_NAME).get(computeKey(app));
+		await tx.done;
+		return result;
+	} catch (e) {
+		if (e instanceof FirebaseError) logger.warn(e.message);
+		else {
+			const idbGetError = ERROR_FACTORY.create("idb-get", { originalErrorMessage: e?.message });
+			logger.warn(idbGetError.message);
+		}
+	}
+}
+async function writeHeartbeatsToIndexedDB(app, heartbeatObject) {
+	try {
+		const tx = (await getDbPromise()).transaction(STORE_NAME, "readwrite");
+		await tx.objectStore(STORE_NAME).put(heartbeatObject, computeKey(app));
+		await tx.done;
+	} catch (e) {
+		if (e instanceof FirebaseError) logger.warn(e.message);
+		else {
+			const idbGetError = ERROR_FACTORY.create("idb-set", { originalErrorMessage: e?.message });
+			logger.warn(idbGetError.message);
+		}
+	}
+}
+function computeKey(app) {
+	return `${app.name}!${app.options.appId}`;
+}
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var MAX_HEADER_BYTES = 1024;
+var MAX_NUM_STORED_HEARTBEATS = 30;
+var HeartbeatServiceImpl = class {
+	constructor(container) {
+		this.container = container;
+		/**
+		* In-memory cache for heartbeats, used by getHeartbeatsHeader() to generate
+		* the header string.
+		* Stores one record per date. This will be consolidated into the standard
+		* format of one record per user agent string before being sent as a header.
+		* Populated from indexedDB when the controller is instantiated and should
+		* be kept in sync with indexedDB.
+		* Leave public for easier testing.
+		*/
+		this._heartbeatsCache = null;
+		const app = this.container.getProvider("app").getImmediate();
+		this._storage = new HeartbeatStorageImpl(app);
+		this._heartbeatsCachePromise = this._storage.read().then((result) => {
+			this._heartbeatsCache = result;
+			return result;
+		});
+	}
+	/**
+	* Called to report a heartbeat. The function will generate
+	* a HeartbeatsByUserAgent object, update heartbeatsCache, and persist it
+	* to IndexedDB.
+	* Note that we only store one heartbeat per day. So if a heartbeat for today is
+	* already logged, subsequent calls to this function in the same day will be ignored.
+	*/
+	async triggerHeartbeat() {
+		try {
+			const agent = this.container.getProvider("platform-logger").getImmediate().getPlatformInfoString();
+			const date = getUTCDateString();
+			if (this._heartbeatsCache?.heartbeats == null) {
+				this._heartbeatsCache = await this._heartbeatsCachePromise;
+				if (this._heartbeatsCache?.heartbeats == null) return;
+			}
+			if (this._heartbeatsCache.lastSentHeartbeatDate === date || this._heartbeatsCache.heartbeats.some((singleDateHeartbeat) => singleDateHeartbeat.date === date)) return;
+			else {
+				this._heartbeatsCache.heartbeats.push({
+					date,
+					agent
+				});
+				if (this._heartbeatsCache.heartbeats.length > MAX_NUM_STORED_HEARTBEATS) {
+					const earliestHeartbeatIdx = getEarliestHeartbeatIdx(this._heartbeatsCache.heartbeats);
+					this._heartbeatsCache.heartbeats.splice(earliestHeartbeatIdx, 1);
+				}
+			}
+			return this._storage.overwrite(this._heartbeatsCache);
+		} catch (e) {
+			logger.warn(e);
+		}
+	}
+	/**
+	* Returns a base64 encoded string which can be attached to the heartbeat-specific header directly.
+	* It also clears all heartbeats from memory as well as in IndexedDB.
+	*
+	* NOTE: Consuming product SDKs should not send the header if this method
+	* returns an empty string.
+	*/
+	async getHeartbeatsHeader() {
+		try {
+			if (this._heartbeatsCache === null) await this._heartbeatsCachePromise;
+			if (this._heartbeatsCache?.heartbeats == null || this._heartbeatsCache.heartbeats.length === 0) return "";
+			const date = getUTCDateString();
+			const { heartbeatsToSend, unsentEntries } = extractHeartbeatsForHeader(this._heartbeatsCache.heartbeats);
+			const headerString = base64urlEncodeWithoutPadding(JSON.stringify({
+				version: 2,
+				heartbeats: heartbeatsToSend
+			}));
+			this._heartbeatsCache.lastSentHeartbeatDate = date;
+			if (unsentEntries.length > 0) {
+				this._heartbeatsCache.heartbeats = unsentEntries;
+				await this._storage.overwrite(this._heartbeatsCache);
+			} else {
+				this._heartbeatsCache.heartbeats = [];
+				this._storage.overwrite(this._heartbeatsCache);
+			}
+			return headerString;
+		} catch (e) {
+			logger.warn(e);
+			return "";
+		}
+	}
+};
+function getUTCDateString() {
+	return (/* @__PURE__ */ new Date()).toISOString().substring(0, 10);
+}
+function extractHeartbeatsForHeader(heartbeatsCache, maxSize = MAX_HEADER_BYTES) {
+	const heartbeatsToSend = [];
+	let unsentEntries = heartbeatsCache.slice();
+	for (const singleDateHeartbeat of heartbeatsCache) {
+		const heartbeatEntry = heartbeatsToSend.find((hb) => hb.agent === singleDateHeartbeat.agent);
+		if (!heartbeatEntry) {
+			heartbeatsToSend.push({
+				agent: singleDateHeartbeat.agent,
+				dates: [singleDateHeartbeat.date]
+			});
+			if (countBytes(heartbeatsToSend) > maxSize) {
+				heartbeatsToSend.pop();
+				break;
+			}
+		} else {
+			heartbeatEntry.dates.push(singleDateHeartbeat.date);
+			if (countBytes(heartbeatsToSend) > maxSize) {
+				heartbeatEntry.dates.pop();
+				break;
+			}
+		}
+		unsentEntries = unsentEntries.slice(1);
+	}
+	return {
+		heartbeatsToSend,
+		unsentEntries
+	};
+}
+var HeartbeatStorageImpl = class {
+	constructor(app) {
+		this.app = app;
+		this._canUseIndexedDBPromise = this.runIndexedDBEnvironmentCheck();
+	}
+	async runIndexedDBEnvironmentCheck() {
+		if (!isIndexedDBAvailable()) return false;
+		else return validateIndexedDBOpenable().then(() => true).catch(() => false);
+	}
+	/**
+	* Read all heartbeats.
+	*/
+	async read() {
+		if (!await this._canUseIndexedDBPromise) return { heartbeats: [] };
+		else {
+			const idbHeartbeatObject = await readHeartbeatsFromIndexedDB(this.app);
+			if (idbHeartbeatObject?.heartbeats) return idbHeartbeatObject;
+			else return { heartbeats: [] };
+		}
+	}
+	async overwrite(heartbeatsObject) {
+		if (!await this._canUseIndexedDBPromise) return;
+		else {
+			const existingHeartbeatsObject = await this.read();
+			return writeHeartbeatsToIndexedDB(this.app, {
+				lastSentHeartbeatDate: heartbeatsObject.lastSentHeartbeatDate ?? existingHeartbeatsObject.lastSentHeartbeatDate,
+				heartbeats: heartbeatsObject.heartbeats
+			});
+		}
+	}
+	async add(heartbeatsObject) {
+		if (!await this._canUseIndexedDBPromise) return;
+		else {
+			const existingHeartbeatsObject = await this.read();
+			return writeHeartbeatsToIndexedDB(this.app, {
+				lastSentHeartbeatDate: heartbeatsObject.lastSentHeartbeatDate ?? existingHeartbeatsObject.lastSentHeartbeatDate,
+				heartbeats: [...existingHeartbeatsObject.heartbeats, ...heartbeatsObject.heartbeats]
+			});
+		}
+	}
+};
+/**
+* Calculate bytes of a HeartbeatsByUserAgent array after being wrapped
+* in a platform logging header JSON object, stringified, and converted
+* to base 64.
+*/
+function countBytes(heartbeatsCache) {
+	return base64urlEncodeWithoutPadding(JSON.stringify({
+		version: 2,
+		heartbeats: heartbeatsCache
+	})).length;
+}
+/**
+* Returns the index of the heartbeat with the earliest date.
+* If the heartbeats array is empty, -1 is returned.
+*/
+function getEarliestHeartbeatIdx(heartbeats) {
+	if (heartbeats.length === 0) return -1;
+	let earliestHeartbeatIdx = 0;
+	let earliestHeartbeatDate = heartbeats[0].date;
+	for (let i = 1; i < heartbeats.length; i++) if (heartbeats[i].date < earliestHeartbeatDate) {
+		earliestHeartbeatDate = heartbeats[i].date;
+		earliestHeartbeatIdx = i;
+	}
+	return earliestHeartbeatIdx;
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function registerCoreComponents(variant) {
+	_registerComponent(new Component("platform-logger", (container) => new PlatformLoggerServiceImpl(container), "PRIVATE"));
+	_registerComponent(new Component("heartbeat", (container) => new HeartbeatServiceImpl(container), "PRIVATE"));
+	registerVersion(name$r, version$1, variant);
+	registerVersion(name$r, version$1, "esm2020");
+	registerVersion("fire-js", "");
+}
+/**
+* @license
+* Copyright 2026 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Name of the Trusted Types policy that Firebase SDKs use to load external
+* scripts. Apps that restrict policy names with the `trusted-types` CSP
+* directive must allow this name.
+*
+* @internal
+*/
+var _TRUSTED_TYPES_POLICY_NAME = "firebase-js-sdk-policy";
+/**
+* External scripts that Firebase SDKs are allowed to load. A script URL is
+* allowed if it is one of these URLs, optionally followed by a query string.
+*
+* - Analytics: Google tag (gtag.js)
+* - Auth: Google API loader (gapi), reCAPTCHA v2 and reCAPTCHA Enterprise
+* - App Check: reCAPTCHA v3 and reCAPTCHA Enterprise
+*/
+var ALLOWED_SCRIPT_URLS = [
+	"https://www.googletagmanager.com/gtag/js",
+	"https://apis.google.com/js/api.js",
+	"https://www.google.com/recaptcha/api.js",
+	"https://www.google.com/recaptcha/enterprise.js"
+];
+var trustedTypesPolicy;
+var trustedTypesPolicyBlocked = false;
+/**
+* Returns `url` if it is one of the allowed external scripts, and throws
+* otherwise. Used as the `createScriptURL` implementation of the Trusted Types
+* policy.
+*
+* @internal
+*/
+function _createTrustedScriptURL(url) {
+	if (!ALLOWED_SCRIPT_URLS.some((allowedUrl) => url.startsWith(allowedUrl) && (url.length === allowedUrl.length || url.charAt(allowedUrl.length) === "?"))) throw new TypeError(`Firebase: Refusing to load untrusted script URL: ${url}`);
+	return url;
+}
+/**
+* Lazily creates the Trusted Types policy. The policy is only created the first
+* time a script is loaded, so that pages that load more than one copy of
+* `@firebase/app` (for example the compat and modular CDN builds) only run
+* into a policy name collision if more than one copy loads a script.
+*/
+function getTrustedTypesPolicy() {
+	if (trustedTypesPolicy === void 0) {
+		trustedTypesPolicy = null;
+		const trustedTypes = typeof window !== "undefined" ? window.trustedTypes : void 0;
+		if (trustedTypes?.createPolicy) try {
+			trustedTypesPolicy = trustedTypes.createPolicy(_TRUSTED_TYPES_POLICY_NAME, { createScriptURL: _createTrustedScriptURL });
+		} catch {
+			trustedTypesPolicyBlocked = true;
+		}
+	}
+	return trustedTypesPolicy;
+}
+/**
+* Sets the `src` of a script element through the Firebase Trusted Types policy
+* when Trusted Types are supported, so that Firebase SDKs can load external
+* scripts on pages that enforce Trusted Types.
+*
+* Throws if `url` is not an allowed Firebase script URL, or if the browser
+* rejects the assignment.
+*
+* @param script - The script element to update.
+* @param url - The script URL. Must be an allowed Firebase script URL.
+*
+* @internal
+*/
+function _setTrustedScriptSrc(script, url) {
+	_createTrustedScriptURL(url);
+	const policy = getTrustedTypesPolicy();
+	if (policy) {
+		script.src = policy.createScriptURL(url);
+		return;
+	}
+	try {
+		script.src = url;
+	} catch (e) {
+		if (trustedTypesPolicyBlocked) logger.error(`Unable to load ${url} because this page requires Trusted Types for scripts but does not allow the "${_TRUSTED_TYPES_POLICY_NAME}" Trusted Types policy. To fix this, add "${_TRUSTED_TYPES_POLICY_NAME}" to the trusted-types directive of the page's Content-Security-Policy.`);
+		throw e;
+	}
+}
+/**
+* Firebase App
+*
+* @remarks This package coordinates the communication between the different Firebase components
+* @packageDocumentation
+*/
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+registerCoreComponents("");
+// node_modules/firebase/app/dist/esm/index.esm.js
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+registerVersion("firebase", "13.5.0", "app");
+// node_modules/@firebase/auth/dist/esm/index-COyQkKJJ.js
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _prodErrorMap() {
+	return { ["dependent-sdk-initialized-before-auth"]: "Another Firebase SDK was initialized and is trying to use Auth before Auth is initialized. Please be sure to call `initializeAuth` or `getAuth` before starting any other Firebase SDK." };
+}
+/**
+* A minimal error map with all verbose error messages stripped.
+*
+* See discussion at {@link AuthErrorMap}
+*
+* @public
+*/
+var prodErrorMap = _prodErrorMap;
+var _DEFAULT_AUTH_ERROR_FACTORY = new ErrorFactory("auth", "Firebase", _prodErrorMap());
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var logClient = new Logger("@firebase/auth");
+function _logWarn(msg, ...args) {
+	if (logClient.logLevel <= LogLevel.WARN) logClient.warn(`Auth (${SDK_VERSION}): ${msg}`, ...args);
+}
+function _logError(msg, ...args) {
+	if (logClient.logLevel <= LogLevel.ERROR) logClient.error(`Auth (${SDK_VERSION}): ${msg}`, ...args);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _fail(authOrCode, ...rest) {
+	throw createErrorInternal(authOrCode, ...rest);
+}
+function _createError(authOrCode, ...rest) {
+	return createErrorInternal(authOrCode, ...rest);
+}
+function _errorWithCustomMessage(auth, code, message) {
+	return new ErrorFactory("auth", "Firebase", {
+		...prodErrorMap(),
+		[code]: message
+	}).create(code, { appName: auth.name });
+}
+function _serverAppCurrentUserOperationNotSupportedError(auth) {
+	return _errorWithCustomMessage(auth, "operation-not-supported-in-this-environment", "Operations that alter the current user are not supported in conjunction with FirebaseServerApp");
+}
+function _assertInstanceOf(auth, object, instance) {
+	const constructorInstance = instance;
+	if (!(object instanceof constructorInstance)) {
+		if (constructorInstance.name !== object.constructor.name) _fail(auth, "argument-error");
+		throw _errorWithCustomMessage(auth, "argument-error", `Type of ${object.constructor.name} does not match expected instance.Did you pass a reference from a different Auth SDK?`);
+	}
+}
+function createErrorInternal(authOrCode, ...rest) {
+	if (typeof authOrCode !== "string") {
+		const code = rest[0];
+		const fullParams = [...rest.slice(1)];
+		if (fullParams[0]) fullParams[0].appName = authOrCode.name;
+		return authOrCode._errorFactory.create(code, ...fullParams);
+	}
+	return _DEFAULT_AUTH_ERROR_FACTORY.create(authOrCode, ...rest);
+}
+function _assert(assertion, authOrCode, ...rest) {
+	if (!assertion) throw createErrorInternal(authOrCode, ...rest);
+}
+/**
+* Unconditionally fails, throwing an internal error with the given message.
+*
+* @param failure type of failure encountered
+* @throws Error
+*/
+function debugFail(failure) {
+	const message = `INTERNAL ASSERTION FAILED: ` + failure;
+	_logError(message);
+	throw new Error(message);
+}
+/**
+* Fails if the given assertion condition is false, throwing an Error with the
+* given message if it did.
+*
+* @param assertion
+* @param message
+*/
+function debugAssert(assertion, message) {
+	if (!assertion) debugFail(message);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _getCurrentUrl() {
+	return typeof self !== "undefined" && self.location?.href || "";
+}
+function _isHttpOrHttps() {
+	return _getCurrentScheme() === "http:" || _getCurrentScheme() === "https:";
+}
+function _getCurrentScheme() {
+	return typeof self !== "undefined" && self.location?.protocol || null;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Determine whether the browser is working online
+*/
+function _isOnline() {
+	if (typeof navigator !== "undefined" && navigator && "onLine" in navigator && typeof navigator.onLine === "boolean" && (_isHttpOrHttps() || isBrowserExtension() || "connection" in navigator)) return navigator.onLine;
+	return true;
+}
+function _getUserLanguage() {
+	if (typeof navigator === "undefined") return null;
+	const navigatorLanguage = navigator;
+	return navigatorLanguage.languages && navigatorLanguage.languages[0] || navigatorLanguage.language || null;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* A structure to help pick between a range of long and short delay durations
+* depending on the current environment. In general, the long delay is used for
+* mobile environments whereas short delays are used for desktop environments.
+*/
+var Delay = class {
+	constructor(shortDelay, longDelay) {
+		this.shortDelay = shortDelay;
+		this.longDelay = longDelay;
+		debugAssert(longDelay > shortDelay, "Short delay should be less than long delay!");
+		this.isMobile = isMobileCordova() || isReactNative();
+	}
+	get() {
+		if (!_isOnline()) return Math.min(5e3, this.shortDelay);
+		return this.isMobile ? this.longDelay : this.shortDelay;
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _emulatorUrl(config, path) {
+	debugAssert(config.emulator, "Emulator should always be set here");
+	const { url } = config.emulator;
+	if (!path) return url;
+	return `${url}${path.startsWith("/") ? path.slice(1) : path}`;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var FetchProvider = class {
+	static initialize(fetchImpl, headersImpl, responseImpl) {
+		this.fetchImpl = fetchImpl;
+		if (headersImpl) this.headersImpl = headersImpl;
+		if (responseImpl) this.responseImpl = responseImpl;
+	}
+	static fetch() {
+		if (this.fetchImpl) return this.fetchImpl;
+		if (typeof self !== "undefined" && "fetch" in self) return self.fetch;
+		if (typeof globalThis !== "undefined" && globalThis.fetch) return globalThis.fetch;
+		if (typeof fetch !== "undefined") return fetch;
+		debugFail("Could not find fetch implementation, make sure you call FetchProvider.initialize() with an appropriate polyfill");
+	}
+	static headers() {
+		if (this.headersImpl) return this.headersImpl;
+		if (typeof self !== "undefined" && "Headers" in self) return self.Headers;
+		if (typeof globalThis !== "undefined" && globalThis.Headers) return globalThis.Headers;
+		if (typeof Headers !== "undefined") return Headers;
+		debugFail("Could not find Headers implementation, make sure you call FetchProvider.initialize() with an appropriate polyfill");
+	}
+	static response() {
+		if (this.responseImpl) return this.responseImpl;
+		if (typeof self !== "undefined" && "Response" in self) return self.Response;
+		if (typeof globalThis !== "undefined" && globalThis.Response) return globalThis.Response;
+		if (typeof Response !== "undefined") return Response;
+		debugFail("Could not find Response implementation, make sure you call FetchProvider.initialize() with an appropriate polyfill");
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Map from errors returned by the server to errors to developer visible errors
+*/
+var SERVER_ERROR_MAP = {
+	["CREDENTIAL_MISMATCH"]: "custom-token-mismatch",
+	["MISSING_CUSTOM_TOKEN"]: "internal-error",
+	["INVALID_IDENTIFIER"]: "invalid-email",
+	["MISSING_CONTINUE_URI"]: "internal-error",
+	["INVALID_PASSWORD"]: "wrong-password",
+	["MISSING_PASSWORD"]: "missing-password",
+	["INVALID_LOGIN_CREDENTIALS"]: "invalid-credential",
+	["EMAIL_EXISTS"]: "email-already-in-use",
+	["PASSWORD_LOGIN_DISABLED"]: "operation-not-allowed",
+	["INVALID_IDP_RESPONSE"]: "invalid-credential",
+	["INVALID_PENDING_TOKEN"]: "invalid-credential",
+	["FEDERATED_USER_ID_ALREADY_LINKED"]: "credential-already-in-use",
+	["MISSING_REQ_TYPE"]: "internal-error",
+	["EMAIL_NOT_FOUND"]: "user-not-found",
+	["RESET_PASSWORD_EXCEED_LIMIT"]: "too-many-requests",
+	["EXPIRED_OOB_CODE"]: "expired-action-code",
+	["INVALID_OOB_CODE"]: "invalid-action-code",
+	["MISSING_OOB_CODE"]: "internal-error",
+	["CREDENTIAL_TOO_OLD_LOGIN_AGAIN"]: "requires-recent-login",
+	["INVALID_ID_TOKEN"]: "invalid-user-token",
+	["TOKEN_EXPIRED"]: "user-token-expired",
+	["USER_NOT_FOUND"]: "user-token-expired",
+	["TOO_MANY_ATTEMPTS_TRY_LATER"]: "too-many-requests",
+	["PASSWORD_DOES_NOT_MEET_REQUIREMENTS"]: "password-does-not-meet-requirements",
+	["INVALID_CODE"]: "invalid-verification-code",
+	["INVALID_SESSION_INFO"]: "invalid-verification-id",
+	["INVALID_TEMPORARY_PROOF"]: "invalid-credential",
+	["MISSING_SESSION_INFO"]: "missing-verification-id",
+	["SESSION_EXPIRED"]: "code-expired",
+	["MISSING_ANDROID_PACKAGE_NAME"]: "missing-android-pkg-name",
+	["UNAUTHORIZED_DOMAIN"]: "unauthorized-continue-uri",
+	["INVALID_OAUTH_CLIENT_ID"]: "invalid-oauth-client-id",
+	["ADMIN_ONLY_OPERATION"]: "admin-restricted-operation",
+	["INVALID_MFA_PENDING_CREDENTIAL"]: "invalid-multi-factor-session",
+	["MFA_ENROLLMENT_NOT_FOUND"]: "multi-factor-info-not-found",
+	["MISSING_MFA_ENROLLMENT_ID"]: "missing-multi-factor-info",
+	["MISSING_MFA_PENDING_CREDENTIAL"]: "missing-multi-factor-session",
+	["SECOND_FACTOR_EXISTS"]: "second-factor-already-in-use",
+	["SECOND_FACTOR_LIMIT_EXCEEDED"]: "maximum-second-factor-count-exceeded",
+	["BLOCKING_FUNCTION_ERROR_RESPONSE"]: "internal-error",
+	["RECAPTCHA_NOT_ENABLED"]: "recaptcha-not-enabled",
+	["MISSING_RECAPTCHA_TOKEN"]: "missing-recaptcha-token",
+	["INVALID_RECAPTCHA_TOKEN"]: "invalid-recaptcha-token",
+	["INVALID_RECAPTCHA_ACTION"]: "invalid-recaptcha-action",
+	["MISSING_CLIENT_TYPE"]: "missing-client-type",
+	["MISSING_RECAPTCHA_VERSION"]: "missing-recaptcha-version",
+	["INVALID_RECAPTCHA_VERSION"]: "invalid-recaptcha-version",
+	["INVALID_REQ_TYPE"]: "invalid-req-type"
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var CookieAuthProxiedEndpoints = [
+	"/v1/accounts:signInWithCustomToken",
+	"/v1/accounts:signInWithEmailLink",
+	"/v1/accounts:signInWithIdp",
+	"/v1/accounts:signInWithPassword",
+	"/v1/accounts:signInWithPhoneNumber",
+	"/v1/token"
+];
+var DEFAULT_API_TIMEOUT_MS = new Delay(3e4, 6e4);
+function _addTidIfNecessary(auth, request) {
+	if (auth.tenantId && !request.tenantId) return {
+		...request,
+		tenantId: auth.tenantId
+	};
+	return request;
+}
+async function _performApiRequest(auth, method, path, request, customErrorMap = {}) {
+	return _performFetchWithErrorHandling(auth, customErrorMap, async () => {
+		let body = {};
+		let params = {};
+		if (request) {
+			if (method === "GET") params = request;
+			else body = { body: JSON.stringify(request) };
+		}
+		const query = querystring({
+			...params,
+			key: auth.config.apiKey
+		}).slice(1);
+		const headers = await auth._getAdditionalHeaders();
+		headers["Content-Type"] = "application/json";
+		if (auth.languageCode) headers["X-Firebase-Locale"] = auth.languageCode;
+		const fetchArgs = {
+			method,
+			headers,
+			...body
+		};
+		if (!isCloudflareWorker()) fetchArgs.referrerPolicy = "strict-origin-when-cross-origin";
+		if (auth.emulatorConfig && isCloudWorkstation(auth.emulatorConfig.host)) fetchArgs.credentials = "include";
+		return FetchProvider.fetch()(await _getFinalTarget(auth, auth.config.apiHost, path, query), fetchArgs);
+	});
+}
+async function _performFetchWithErrorHandling(auth, customErrorMap, fetchFn) {
+	auth._canInitEmulator = false;
+	const errorMap = {
+		...SERVER_ERROR_MAP,
+		...customErrorMap
+	};
+	try {
+		const networkTimeout = new NetworkTimeout(auth);
+		const response = await Promise.race([fetchFn(), networkTimeout.promise]);
+		networkTimeout.clearNetworkTimeout();
+		const json = await response.json();
+		if ("needConfirmation" in json) throw _makeTaggedError(auth, "account-exists-with-different-credential", json);
+		if (response.ok && !("errorMessage" in json)) return json;
+		else {
+			const [serverErrorCode, serverErrorMessage] = (response.ok ? json.errorMessage : json.error.message).split(" : ");
+			if (serverErrorCode === "FEDERATED_USER_ID_ALREADY_LINKED") throw _makeTaggedError(auth, "credential-already-in-use", json);
+			else if (serverErrorCode === "EMAIL_EXISTS") throw _makeTaggedError(auth, "email-already-in-use", json);
+			else if (serverErrorCode === "USER_DISABLED") throw _makeTaggedError(auth, "user-disabled", json);
+			const authError = errorMap[serverErrorCode] || serverErrorCode.toLowerCase().replace(/[_\s]+/g, "-");
+			if (serverErrorMessage) throw _errorWithCustomMessage(auth, authError, serverErrorMessage);
+			else _fail(auth, authError);
+		}
+	} catch (e) {
+		if (e instanceof FirebaseError) throw e;
+		_fail(auth, "network-request-failed", { "message": String(e) });
+	}
+}
+async function _performSignInRequest(auth, method, path, request, customErrorMap = {}) {
+	const serverResponse = await _performApiRequest(auth, method, path, request, customErrorMap);
+	if ("mfaPendingCredential" in serverResponse) _fail(auth, "multi-factor-auth-required", { _serverResponse: serverResponse });
+	return serverResponse;
+}
+async function _getFinalTarget(auth, host, path, query) {
+	const base = `${host}${path}?${query}`;
+	const authInternal = auth;
+	const finalTarget = authInternal.config.emulator ? _emulatorUrl(auth.config, base) : `${auth.config.apiScheme}://${base}`;
+	if (CookieAuthProxiedEndpoints.includes(path)) {
+		await authInternal._persistenceManagerAvailable;
+		if (authInternal._getPersistenceType() === "COOKIE") return authInternal._getPersistence()._getFinalTarget(finalTarget).toString();
+	}
+	return finalTarget;
+}
+function _parseEnforcementState(enforcementStateStr) {
+	switch (enforcementStateStr) {
+		case "ENFORCE": return "ENFORCE";
+		case "AUDIT": return "AUDIT";
+		case "OFF": return "OFF";
+		default: return "ENFORCEMENT_STATE_UNSPECIFIED";
+	}
+}
+var NetworkTimeout = class {
+	clearNetworkTimeout() {
+		clearTimeout(this.timer);
+	}
+	constructor(auth) {
+		this.auth = auth;
+		this.timer = null;
+		this.promise = new Promise((_, reject) => {
+			this.timer = setTimeout(() => {
+				return reject(_createError(this.auth, "network-request-failed"));
+			}, DEFAULT_API_TIMEOUT_MS.get());
+		});
+	}
+};
+function _makeTaggedError(auth, code, response) {
+	const errorParams = { appName: auth.name };
+	if (response.email) errorParams.email = response.email;
+	if (response.phoneNumber) errorParams.phoneNumber = response.phoneNumber;
+	const error = _createError(auth, code, errorParams);
+	error.customData._tokenResponse = response;
+	return error;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function isEnterprise(grecaptcha) {
+	return grecaptcha !== void 0 && grecaptcha.enterprise !== void 0;
+}
+var RecaptchaConfig = class {
+	constructor(response) {
+		/**
+		* The reCAPTCHA site key.
+		*/
+		this.siteKey = "";
+		/**
+		* The list of providers and their enablement status for reCAPTCHA Enterprise.
+		*/
+		this.recaptchaEnforcementState = [];
+		if (response.recaptchaKey === void 0) throw new Error("recaptchaKey undefined");
+		this.siteKey = response.recaptchaKey.split("/")[3];
+		this.recaptchaEnforcementState = response.recaptchaEnforcementState;
+	}
+	/**
+	* Returns the reCAPTCHA Enterprise enforcement state for the given provider.
+	*
+	* @param providerStr - The provider whose enforcement state is to be returned.
+	* @returns The reCAPTCHA Enterprise enforcement state for the given provider.
+	*/
+	getProviderEnforcementState(providerStr) {
+		if (!this.recaptchaEnforcementState || this.recaptchaEnforcementState.length === 0) return null;
+		for (const recaptchaEnforcementState of this.recaptchaEnforcementState) if (recaptchaEnforcementState.provider && recaptchaEnforcementState.provider === providerStr) return _parseEnforcementState(recaptchaEnforcementState.enforcementState);
+		return null;
+	}
+	/**
+	* Returns true if the reCAPTCHA Enterprise enforcement state for the provider is set to ENFORCE or AUDIT.
+	*
+	* @param providerStr - The provider whose enablement state is to be returned.
+	* @returns Whether or not reCAPTCHA Enterprise protection is enabled for the given provider.
+	*/
+	isProviderEnabled(providerStr) {
+		return this.getProviderEnforcementState(providerStr) === "ENFORCE" || this.getProviderEnforcementState(providerStr) === "AUDIT";
+	}
+	/**
+	* Returns true if reCAPTCHA Enterprise protection is enabled in at least one provider, otherwise
+	* returns false.
+	*
+	* @returns Whether or not reCAPTCHA Enterprise protection is enabled for at least one provider.
+	*/
+	isAnyProviderEnabled() {
+		return this.isProviderEnabled("EMAIL_PASSWORD_PROVIDER") || this.isProviderEnabled("PHONE_PROVIDER");
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function getRecaptchaConfig(auth, request) {
+	return _performApiRequest(auth, "GET", "/v2/recaptchaConfig", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function deleteAccount(auth, request) {
+	return _performApiRequest(auth, "POST", "/v1/accounts:delete", request);
+}
+async function getAccountInfo(auth, request) {
+	return _performApiRequest(auth, "POST", "/v1/accounts:lookup", request);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function utcTimestampToDateString(utcTimestamp) {
+	if (!utcTimestamp) return;
+	try {
+		const date = new Date(Number(utcTimestamp));
+		if (!isNaN(date.getTime())) return date.toUTCString();
+	} catch (e) {}
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Returns a deserialized JSON Web Token (JWT) used to identify the user to a Firebase service.
+*
+* @remarks
+* Returns the current token if it has not expired or if it will not expire in the next five
+* minutes. Otherwise, this will refresh the token and return a new one.
+*
+* @param user - The user.
+* @param forceRefresh - Force refresh regardless of token expiration.
+*
+* @public
+*/
+async function getIdTokenResult(user, forceRefresh = false) {
+	const userInternal = getModularInstance(user);
+	const token = await userInternal.getIdToken(forceRefresh);
+	const claims = _parseToken(token);
+	_assert(claims && claims.exp && claims.auth_time && claims.iat, userInternal.auth, "internal-error");
+	const firebase = typeof claims.firebase === "object" ? claims.firebase : void 0;
+	const signInProvider = firebase?.["sign_in_provider"];
+	return {
+		claims,
+		token,
+		authTime: utcTimestampToDateString(secondsStringToMilliseconds(claims.auth_time)),
+		issuedAtTime: utcTimestampToDateString(secondsStringToMilliseconds(claims.iat)),
+		expirationTime: utcTimestampToDateString(secondsStringToMilliseconds(claims.exp)),
+		signInProvider: signInProvider || null,
+		signInSecondFactor: firebase?.["sign_in_second_factor"] || null
+	};
+}
+function secondsStringToMilliseconds(seconds) {
+	return Number(seconds) * 1e3;
+}
+function _parseToken(token) {
+	const [algorithm, payload, signature] = token.split(".");
+	if (algorithm === void 0 || payload === void 0 || signature === void 0) {
+		_logError("JWT malformed, contained fewer than 3 sections");
+		return null;
+	}
+	try {
+		const decoded = base64Decode(payload);
+		if (!decoded) {
+			_logError("Failed to decode base64 JWT payload");
+			return null;
+		}
+		return JSON.parse(decoded);
+	} catch (e) {
+		_logError("Caught error parsing JWT payload as JSON", e?.toString());
+		return null;
+	}
+}
+/**
+* Extract expiresIn TTL from a token by subtracting the expiration from the issuance.
+*/
+function _tokenExpiresIn(token) {
+	const parsedToken = _parseToken(token);
+	_assert(parsedToken, "internal-error");
+	_assert(typeof parsedToken.exp !== "undefined", "internal-error");
+	_assert(typeof parsedToken.iat !== "undefined", "internal-error");
+	return Number(parsedToken.exp) - Number(parsedToken.iat);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _logoutIfInvalidated(user, promise, bypassAuthState = false) {
+	if (bypassAuthState) return promise;
+	try {
+		return await promise;
+	} catch (e) {
+		if (_isUserInvalidated(e)) {
+			if (user.auth.currentUser === user) await user.auth.signOut();
+		}
+		throw e;
+	}
+}
+function _isUserInvalidated(error) {
+	if (error instanceof FirebaseError) return error.code === `auth/user-disabled` || error.code === `auth/user-token-expired`;
+	return false;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var ProactiveRefresh = class {
+	constructor(user) {
+		this.user = user;
+		this.isRunning = false;
+		this.timerId = null;
+		this.errorBackoff = 3e4;
+	}
+	_start() {
+		if (this.isRunning) return;
+		this.isRunning = true;
+		this.schedule();
+	}
+	_stop() {
+		if (!this.isRunning) return;
+		this.isRunning = false;
+		if (this.timerId !== null) clearTimeout(this.timerId);
+	}
+	getInterval(wasError) {
+		if (wasError) {
+			const interval = this.errorBackoff;
+			this.errorBackoff = Math.min(this.errorBackoff * 2, 96e4);
+			return interval;
+		} else {
+			this.errorBackoff = 3e4;
+			const interval = (this.user.stsTokenManager.expirationTime ?? 0) - Date.now() - 3e5;
+			return Math.max(0, interval);
+		}
+	}
+	schedule(wasError = false) {
+		if (!this.isRunning) return;
+		const interval = this.getInterval(wasError);
+		this.timerId = setTimeout(async () => {
+			await this.iteration();
+		}, interval);
+	}
+	async iteration() {
+		try {
+			await this.user.getIdToken(true);
+		} catch (e) {
+			if (e?.code === `auth/network-request-failed`) this.schedule(true);
+			return;
+		}
+		this.schedule();
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var UserMetadata = class {
+	constructor(createdAt, lastLoginAt) {
+		this.createdAt = createdAt;
+		this.lastLoginAt = lastLoginAt;
+		this._initializeTime();
+	}
+	_initializeTime() {
+		this.lastSignInTime = utcTimestampToDateString(this.lastLoginAt);
+		this.creationTime = utcTimestampToDateString(this.createdAt);
+	}
+	_copy(metadata) {
+		this.createdAt = metadata.createdAt;
+		this.lastLoginAt = metadata.lastLoginAt;
+		this._initializeTime();
+	}
+	toJSON() {
+		return {
+			createdAt: this.createdAt,
+			lastLoginAt: this.lastLoginAt
+		};
+	}
+};
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _reloadWithoutSaving(user) {
+	const auth = user.auth;
+	const response = await _logoutIfInvalidated(user, getAccountInfo(auth, { idToken: await user.getIdToken() }));
+	_assert(response?.users.length, auth, "internal-error");
+	const coreAccount = response.users[0];
+	user._notifyReloadListener(coreAccount);
+	const newProviderData = coreAccount.providerUserInfo?.length ? extractProviderData(coreAccount.providerUserInfo) : [];
+	const providerData = mergeProviderData(user.providerData, newProviderData);
+	const oldIsAnonymous = user.isAnonymous;
+	const newIsAnonymous = !(user.email && coreAccount.passwordHash) && !providerData?.length;
+	const isAnonymous = !oldIsAnonymous ? false : newIsAnonymous;
+	const updates = {
+		uid: coreAccount.localId,
+		displayName: coreAccount.displayName || null,
+		photoURL: coreAccount.photoUrl || null,
+		email: coreAccount.email || null,
+		emailVerified: coreAccount.emailVerified || false,
+		phoneNumber: coreAccount.phoneNumber || null,
+		tenantId: coreAccount.tenantId || null,
+		providerData,
+		metadata: new UserMetadata(coreAccount.createdAt, coreAccount.lastLoginAt),
+		isAnonymous
+	};
+	Object.assign(user, updates);
+}
+/**
+* Reloads user account data, if signed in.
+*
+* @param user - The user.
+*
+* @public
+*/
+async function reload(user) {
+	const userInternal = getModularInstance(user);
+	await _reloadWithoutSaving(userInternal);
+	await userInternal.auth._persistUserIfCurrent(userInternal);
+	userInternal.auth._notifyListenersIfCurrent(userInternal);
+}
+function mergeProviderData(original, newData) {
+	return [...original.filter((o) => !newData.some((n) => n.providerId === o.providerId)), ...newData];
+}
+function extractProviderData(providers) {
+	return providers.map(({ providerId, ...provider }) => {
+		return {
+			providerId,
+			uid: provider.rawId || "",
+			displayName: provider.displayName || null,
+			email: provider.email || null,
+			phoneNumber: provider.phoneNumber || null,
+			photoURL: provider.photoUrl || null
+		};
+	});
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function requestStsToken(auth, refreshToken) {
+	const response = await _performFetchWithErrorHandling(auth, {}, async () => {
+		const body = querystring({
+			"grant_type": "refresh_token",
+			"refresh_token": refreshToken
+		}).slice(1);
+		const { tokenApiHost, apiKey } = auth.config;
+		const url = await _getFinalTarget(auth, tokenApiHost, "/v1/token", `key=${apiKey}`);
+		const headers = await auth._getAdditionalHeaders();
+		headers["Content-Type"] = "application/x-www-form-urlencoded";
+		const options = {
+			method: "POST",
+			headers,
+			body
+		};
+		if (auth.emulatorConfig && isCloudWorkstation(auth.emulatorConfig.host)) options.credentials = "include";
+		return FetchProvider.fetch()(url, options);
+	});
+	return {
+		accessToken: response.access_token,
+		expiresIn: response.expires_in,
+		refreshToken: response.refresh_token
+	};
+}
+async function revokeToken(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts:revokeToken", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* We need to mark this class as internal explicitly to exclude it in the public typings, because
+* it references AuthInternal which has a circular dependency with UserInternal.
+*
+* @internal
+*/
+var StsTokenManager = class StsTokenManager {
+	constructor() {
+		this.refreshToken = null;
+		this.accessToken = null;
+		this.expirationTime = null;
+	}
+	get isExpired() {
+		return !this.expirationTime || Date.now() > this.expirationTime - 3e5;
+	}
+	updateFromServerResponse(response) {
+		_assert(response.idToken, "internal-error");
+		_assert(typeof response.idToken !== "undefined", "internal-error");
+		_assert(typeof response.refreshToken !== "undefined", "internal-error");
+		const expiresIn = "expiresIn" in response && typeof response.expiresIn !== "undefined" ? Number(response.expiresIn) : _tokenExpiresIn(response.idToken);
+		this.updateTokensAndExpiration(response.idToken, response.refreshToken, expiresIn);
+	}
+	updateFromIdToken(idToken) {
+		_assert(idToken.length !== 0, "internal-error");
+		const expiresIn = _tokenExpiresIn(idToken);
+		this.updateTokensAndExpiration(idToken, null, expiresIn);
+	}
+	async getToken(auth, forceRefresh = false) {
+		if (!forceRefresh && this.accessToken && !this.isExpired) return this.accessToken;
+		_assert(this.refreshToken, auth, "user-token-expired");
+		if (this.refreshToken) {
+			await this.refresh(auth, this.refreshToken);
+			return this.accessToken;
+		}
+		return null;
+	}
+	clearRefreshToken() {
+		this.refreshToken = null;
+	}
+	async refresh(auth, oldToken) {
+		const { accessToken, refreshToken, expiresIn } = await requestStsToken(auth, oldToken);
+		this.updateTokensAndExpiration(accessToken, refreshToken, Number(expiresIn));
+	}
+	updateTokensAndExpiration(accessToken, refreshToken, expiresInSec) {
+		this.refreshToken = refreshToken || null;
+		this.accessToken = accessToken || null;
+		this.expirationTime = Date.now() + expiresInSec * 1e3;
+	}
+	static fromJSON(appName, object) {
+		const { refreshToken, accessToken, expirationTime } = object;
+		const manager = new StsTokenManager();
+		if (refreshToken) {
+			_assert(typeof refreshToken === "string", "internal-error", { appName });
+			manager.refreshToken = refreshToken;
+		}
+		if (accessToken) {
+			_assert(typeof accessToken === "string", "internal-error", { appName });
+			manager.accessToken = accessToken;
+		}
+		if (expirationTime) {
+			_assert(typeof expirationTime === "number", "internal-error", { appName });
+			manager.expirationTime = expirationTime;
+		}
+		return manager;
+	}
+	toJSON() {
+		return {
+			refreshToken: this.refreshToken,
+			accessToken: this.accessToken,
+			expirationTime: this.expirationTime
+		};
+	}
+	_assign(stsTokenManager) {
+		this.accessToken = stsTokenManager.accessToken;
+		this.refreshToken = stsTokenManager.refreshToken;
+		this.expirationTime = stsTokenManager.expirationTime;
+	}
+	_clone() {
+		return Object.assign(new StsTokenManager(), this.toJSON());
+	}
+	_performRefresh() {
+		return debugFail("not implemented");
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function assertStringOrUndefined(assertion, appName) {
+	_assert(typeof assertion === "string" || typeof assertion === "undefined", "internal-error", { appName });
+}
+var UserImpl = class UserImpl {
+	constructor({ uid, auth, stsTokenManager, ...opt }) {
+		this.providerId = "firebase";
+		this.proactiveRefresh = new ProactiveRefresh(this);
+		this.reloadUserInfo = null;
+		this.reloadListener = null;
+		this.uid = uid;
+		this.auth = auth;
+		this.stsTokenManager = stsTokenManager;
+		this.accessToken = stsTokenManager.accessToken;
+		this.displayName = opt.displayName || null;
+		this.email = opt.email || null;
+		this.emailVerified = opt.emailVerified || false;
+		this.phoneNumber = opt.phoneNumber || null;
+		this.photoURL = opt.photoURL || null;
+		this.isAnonymous = opt.isAnonymous || false;
+		this.tenantId = opt.tenantId || null;
+		this.providerData = opt.providerData ? [...opt.providerData] : [];
+		this.metadata = new UserMetadata(opt.createdAt || void 0, opt.lastLoginAt || void 0);
+	}
+	async getIdToken(forceRefresh) {
+		const accessToken = await _logoutIfInvalidated(this, this.stsTokenManager.getToken(this.auth, forceRefresh));
+		_assert(accessToken, this.auth, "internal-error");
+		if (this.accessToken !== accessToken) {
+			this.accessToken = accessToken;
+			try {
+				await this.auth._persistUserIfCurrent(this);
+			} catch (e) {
+				_logWarn(`Failed to persist refreshed token: ${e}`);
+			}
+			this.auth._notifyListenersIfCurrent(this);
+		}
+		return accessToken;
+	}
+	getIdTokenResult(forceRefresh) {
+		return getIdTokenResult(this, forceRefresh);
+	}
+	reload() {
+		return reload(this);
+	}
+	_assign(user) {
+		if (this === user) return;
+		_assert(this.uid === user.uid, this.auth, "internal-error");
+		this.displayName = user.displayName;
+		this.photoURL = user.photoURL;
+		this.email = user.email;
+		this.emailVerified = user.emailVerified;
+		this.phoneNumber = user.phoneNumber;
+		this.isAnonymous = user.isAnonymous;
+		this.tenantId = user.tenantId;
+		this.providerData = user.providerData.map((userInfo) => ({ ...userInfo }));
+		this.metadata._copy(user.metadata);
+		this.stsTokenManager._assign(user.stsTokenManager);
+		this.accessToken = this.stsTokenManager.accessToken;
+	}
+	_clone(auth) {
+		const newUser = new UserImpl({
+			...this,
+			auth,
+			stsTokenManager: this.stsTokenManager._clone()
+		});
+		newUser.metadata._copy(this.metadata);
+		return newUser;
+	}
+	_onReload(callback) {
+		_assert(!this.reloadListener, this.auth, "internal-error");
+		this.reloadListener = callback;
+		if (this.reloadUserInfo) {
+			this._notifyReloadListener(this.reloadUserInfo);
+			this.reloadUserInfo = null;
+		}
+	}
+	_notifyReloadListener(userInfo) {
+		if (this.reloadListener) this.reloadListener(userInfo);
+		else this.reloadUserInfo = userInfo;
+	}
+	_startProactiveRefresh() {
+		this.proactiveRefresh._start();
+	}
+	_stopProactiveRefresh() {
+		this.proactiveRefresh._stop();
+	}
+	async _updateTokensIfNecessary(response, reload = false) {
+		let tokensRefreshed = false;
+		if (response.idToken && response.idToken !== this.stsTokenManager.accessToken) {
+			this.stsTokenManager.updateFromServerResponse(response);
+			tokensRefreshed = true;
+		}
+		if (reload) await _reloadWithoutSaving(this);
+		await this.auth._persistUserIfCurrent(this);
+		if (tokensRefreshed) this.auth._notifyListenersIfCurrent(this);
+	}
+	async delete() {
+		if (_isFirebaseServerApp(this.auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(this.auth));
+		const idToken = await this.getIdToken();
+		await _logoutIfInvalidated(this, deleteAccount(this.auth, { idToken }));
+		this.stsTokenManager.clearRefreshToken();
+		return this.auth.signOut();
+	}
+	toJSON() {
+		return {
+			uid: this.uid,
+			email: this.email || void 0,
+			emailVerified: this.emailVerified,
+			displayName: this.displayName || void 0,
+			isAnonymous: this.isAnonymous,
+			photoURL: this.photoURL || void 0,
+			phoneNumber: this.phoneNumber || void 0,
+			tenantId: this.tenantId || void 0,
+			providerData: this.providerData.map((userInfo) => ({ ...userInfo })),
+			stsTokenManager: this.stsTokenManager.toJSON(),
+			_redirectEventId: this._redirectEventId,
+			...this.metadata.toJSON(),
+			apiKey: this.auth.config.apiKey,
+			appName: this.auth.name
+		};
+	}
+	get refreshToken() {
+		return this.stsTokenManager.refreshToken || "";
+	}
+	static _fromJSON(auth, object) {
+		const displayName = object.displayName ?? void 0;
+		const email = object.email ?? void 0;
+		const phoneNumber = object.phoneNumber ?? void 0;
+		const photoURL = object.photoURL ?? void 0;
+		const tenantId = object.tenantId ?? void 0;
+		const _redirectEventId = object._redirectEventId ?? void 0;
+		const createdAt = object.createdAt ?? void 0;
+		const lastLoginAt = object.lastLoginAt ?? void 0;
+		const { uid, emailVerified, isAnonymous, providerData, stsTokenManager: plainObjectTokenManager } = object;
+		_assert(uid && plainObjectTokenManager, auth, "internal-error");
+		const stsTokenManager = StsTokenManager.fromJSON(this.name, plainObjectTokenManager);
+		_assert(typeof uid === "string", auth, "internal-error");
+		assertStringOrUndefined(displayName, auth.name);
+		assertStringOrUndefined(email, auth.name);
+		_assert(typeof emailVerified === "boolean", auth, "internal-error");
+		_assert(typeof isAnonymous === "boolean", auth, "internal-error");
+		assertStringOrUndefined(phoneNumber, auth.name);
+		assertStringOrUndefined(photoURL, auth.name);
+		assertStringOrUndefined(tenantId, auth.name);
+		assertStringOrUndefined(_redirectEventId, auth.name);
+		assertStringOrUndefined(createdAt, auth.name);
+		assertStringOrUndefined(lastLoginAt, auth.name);
+		const user = new UserImpl({
+			uid,
+			auth,
+			email,
+			emailVerified,
+			displayName,
+			isAnonymous,
+			photoURL,
+			phoneNumber,
+			tenantId,
+			stsTokenManager,
+			createdAt,
+			lastLoginAt
+		});
+		if (providerData && Array.isArray(providerData)) user.providerData = providerData.map((userInfo) => ({ ...userInfo }));
+		if (_redirectEventId) user._redirectEventId = _redirectEventId;
+		return user;
+	}
+	/**
+	* Initialize a User from an idToken server response
+	* @param auth
+	* @param idTokenResponse
+	*/
+	static async _fromIdTokenResponse(auth, idTokenResponse, isAnonymous = false) {
+		const stsTokenManager = new StsTokenManager();
+		stsTokenManager.updateFromServerResponse(idTokenResponse);
+		const user = new UserImpl({
+			uid: idTokenResponse.localId,
+			auth,
+			stsTokenManager,
+			isAnonymous
+		});
+		await _reloadWithoutSaving(user);
+		return user;
+	}
+	/**
+	* Initialize a User from an idToken server response
+	* @param auth
+	* @param idTokenResponse
+	*/
+	static async _fromGetAccountInfoResponse(auth, response, idToken) {
+		const coreAccount = response.users[0];
+		_assert(coreAccount.localId !== void 0, "internal-error");
+		const providerData = coreAccount.providerUserInfo !== void 0 ? extractProviderData(coreAccount.providerUserInfo) : [];
+		const isAnonymous = !(coreAccount.email && coreAccount.passwordHash) && !providerData?.length;
+		const stsTokenManager = new StsTokenManager();
+		stsTokenManager.updateFromIdToken(idToken);
+		const user = new UserImpl({
+			uid: coreAccount.localId,
+			auth,
+			stsTokenManager,
+			isAnonymous
+		});
+		const updates = {
+			uid: coreAccount.localId,
+			displayName: coreAccount.displayName || null,
+			photoURL: coreAccount.photoUrl || null,
+			email: coreAccount.email || null,
+			emailVerified: coreAccount.emailVerified || false,
+			phoneNumber: coreAccount.phoneNumber || null,
+			tenantId: coreAccount.tenantId || null,
+			providerData,
+			metadata: new UserMetadata(coreAccount.createdAt, coreAccount.lastLoginAt),
+			isAnonymous: !(coreAccount.email && coreAccount.passwordHash) && !providerData?.length
+		};
+		Object.assign(user, updates);
+		return user;
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var instanceCache = /* @__PURE__ */ new Map();
+function _getInstance(cls) {
+	debugAssert(cls instanceof Function, "Expected a class definition");
+	let instance = instanceCache.get(cls);
+	if (instance) {
+		debugAssert(instance instanceof cls, "Instance stored in cache mismatched with class");
+		return instance;
+	}
+	instance = new cls();
+	instanceCache.set(cls, instance);
+	return instance;
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var InMemoryPersistence = class {
+	constructor() {
+		this.type = "NONE";
+		this.storage = {};
+	}
+	async _isAvailable() {
+		return true;
+	}
+	async _set(key, value) {
+		this.storage[key] = value;
+	}
+	async _get(key) {
+		const value = this.storage[key];
+		return value === void 0 ? null : value;
+	}
+	async _remove(key) {
+		delete this.storage[key];
+	}
+	_addListener(_key, _listener) {}
+	_removeListener(_key, _listener) {}
+};
+InMemoryPersistence.type = "NONE";
+/**
+* An implementation of {@link Persistence} of type 'NONE'.
+*
+* @public
+*/
+var inMemoryPersistence = InMemoryPersistence;
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _persistenceKeyName(key, apiKey, appName) {
+	return `firebase:${key}:${apiKey}:${appName}`;
+}
+var PersistenceUserManager = class PersistenceUserManager {
+	constructor(persistence, auth, userKey, initialUser = null) {
+		this.persistence = persistence;
+		this.auth = auth;
+		this.userKey = userKey;
+		const { config, name } = this.auth;
+		this.fullUserKey = _persistenceKeyName(this.userKey, config.apiKey, name);
+		this.fullPersistenceKey = _persistenceKeyName("persistence", config.apiKey, name);
+		this.initialUser = initialUser;
+		this.boundEventHandler = () => {
+			Promise.resolve(auth._onStorageEvent()).catch(() => {});
+		};
+		try {
+			this.persistence._addListener(this.fullUserKey, this.boundEventHandler);
+		} catch {}
+	}
+	clearInitialUser() {
+		this.initialUser = null;
+	}
+	_consumeInitialUser() {
+		const user = this.initialUser;
+		this.clearInitialUser();
+		return user;
+	}
+	setCurrentUser(user) {
+		this.clearInitialUser();
+		return this.persistence._set(this.fullUserKey, user.toJSON());
+	}
+	async setCurrentUserIfSameUid(user) {
+		this.clearInitialUser();
+		if (!this.persistence._setIf) {
+			await this.persistence._set(this.fullUserKey, user.toJSON());
+			return { persisted: true };
+		}
+		const result = await this.persistence._setIf(this.fullUserKey, user.toJSON(), (existing) => typeof existing === "object" && existing !== null && existing.uid === user.uid);
+		if (result.persisted) return { persisted: true };
+		const existingValue = result.existingValue ?? null;
+		if (!existingValue || typeof existingValue !== "object") return {
+			persisted: false,
+			storedUser: null
+		};
+		try {
+			return {
+				persisted: false,
+				storedUser: UserImpl._fromJSON(this.auth, existingValue)
+			};
+		} catch {
+			return {
+				persisted: false,
+				storedUser: null
+			};
+		}
+	}
+	async getCurrentUser() {
+		this.clearInitialUser();
+		const blob = await this.persistence._get(this.fullUserKey);
+		if (!blob) return null;
+		if (typeof blob === "string") {
+			const response = await getAccountInfo(this.auth, { idToken: blob }).catch(() => void 0);
+			if (!response) return null;
+			return UserImpl._fromGetAccountInfoResponse(this.auth, response, blob);
+		}
+		return UserImpl._fromJSON(this.auth, blob);
+	}
+	removeCurrentUser() {
+		this.clearInitialUser();
+		return this.persistence._remove(this.fullUserKey);
+	}
+	savePersistenceForRedirect() {
+		return this.persistence._set(this.fullPersistenceKey, this.persistence.type);
+	}
+	async setPersistence(newPersistence) {
+		if (this.persistence === newPersistence) return;
+		this.clearInitialUser();
+		const currentUser = await this.getCurrentUser();
+		await this.removeCurrentUser();
+		this.persistence = newPersistence;
+		if (currentUser) return this.setCurrentUser(currentUser);
+	}
+	delete() {
+		this.clearInitialUser();
+		try {
+			this.persistence._removeListener(this.fullUserKey, this.boundEventHandler);
+		} catch {}
+	}
+	static async create(auth, persistenceHierarchy, userKey = "authUser") {
+		if (!persistenceHierarchy.length) return new PersistenceUserManager(_getInstance(inMemoryPersistence), auth, userKey);
+		const key = _persistenceKeyName(userKey, auth.config.apiKey, auth.name);
+		let foundUser = null;
+		let foundPersistence = null;
+		const unreadablePersistences = /* @__PURE__ */ new Set();
+		for (const persistence of persistenceHierarchy) {
+			let blob = null;
+			try {
+				blob = await persistence._get(key);
+			} catch {
+				unreadablePersistences.add(persistence);
+				continue;
+			}
+			if (!blob) continue;
+			try {
+				let user;
+				if (typeof blob === "string") {
+					const response = await getAccountInfo(auth, { idToken: blob }).catch(() => void 0);
+					if (!response) break;
+					user = await UserImpl._fromGetAccountInfoResponse(auth, response, blob);
+				} else user = UserImpl._fromJSON(auth, blob);
+				foundUser = user;
+				foundPersistence = persistence;
+				break;
+			} catch {}
+		}
+		const timedOutPersistences = /* @__PURE__ */ new Set();
+		const availablePersistences = (await Promise.all(persistenceHierarchy.map(async (persistence) => {
+			try {
+				if (persistence._probeAvailability) {
+					const { available, timedOut } = await persistence._probeAvailability();
+					if (available) return persistence;
+					if (timedOut) {
+						unreadablePersistences.add(persistence);
+						timedOutPersistences.add(persistence);
+					}
+					return;
+				}
+				if (await persistence._isAvailable()) return persistence;
+			} catch {
+				return;
+			}
+		}))).filter((persistence) => persistence);
+		let selectedPersistence = availablePersistences[0] || _getInstance(inMemoryPersistence);
+		let userToMigrate = null;
+		if (foundPersistence && foundUser) {
+			if (foundPersistence !== selectedPersistence) userToMigrate = foundUser;
+			selectedPersistence = foundPersistence;
+		}
+		const initialUser = timedOutPersistences.has(selectedPersistence) ? foundUser : null;
+		const migrationHierarchy = availablePersistences.filter((p) => p._shouldAllowMigration);
+		if (!selectedPersistence._shouldAllowMigration || !migrationHierarchy.length && !timedOutPersistences.has(selectedPersistence)) return new PersistenceUserManager(selectedPersistence, auth, userKey, initialUser);
+		if (!timedOutPersistences.has(selectedPersistence)) {
+			selectedPersistence = migrationHierarchy[0];
+			if (userToMigrate) await selectedPersistence._set(key, userToMigrate.toJSON());
+		}
+		await Promise.all(persistenceHierarchy.map(async (persistence) => {
+			if (persistence !== selectedPersistence && !unreadablePersistences.has(persistence)) try {
+				await persistence._remove(key);
+			} catch {}
+		}));
+		return new PersistenceUserManager(selectedPersistence, auth, userKey, initialUser);
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Determine the browser for the purposes of reporting usage to the API
+*/
+function _getBrowserName(userAgent) {
+	const ua = userAgent.toLowerCase();
+	if (ua.includes("opera/") || ua.includes("opr/") || ua.includes("opios/")) return "Opera";
+	else if (_isIEMobile(ua)) return "IEMobile";
+	else if (ua.includes("msie") || ua.includes("trident/")) return "IE";
+	else if (ua.includes("edge/")) return "Edge";
+	else if (_isFirefox(ua)) return "Firefox";
+	else if (ua.includes("silk/")) return "Silk";
+	else if (_isBlackBerry(ua)) return "Blackberry";
+	else if (_isWebOS(ua)) return "Webos";
+	else if (_isSafari(ua)) return "Safari";
+	else if ((ua.includes("chrome/") || _isChromeIOS(ua)) && !ua.includes("edge/")) return "Chrome";
+	else if (_isAndroid(ua)) return "Android";
+	else {
+		const matches = userAgent.match(/([a-zA-Z\d\.]+)\/[a-zA-Z\d\.]*$/);
+		if (matches?.length === 2) return matches[1];
+	}
+	return "Other";
+}
+function _isFirefox(ua = getUA()) {
+	return /firefox\//i.test(ua);
+}
+function _isSafari(userAgent = getUA()) {
+	const ua = userAgent.toLowerCase();
+	return ua.includes("safari/") && !ua.includes("chrome/") && !ua.includes("crios/") && !ua.includes("android");
+}
+function _isChromeIOS(ua = getUA()) {
+	return /crios\//i.test(ua);
+}
+function _isIEMobile(ua = getUA()) {
+	return /iemobile/i.test(ua);
+}
+function _isAndroid(ua = getUA()) {
+	return /android/i.test(ua);
+}
+function _isBlackBerry(ua = getUA()) {
+	return /blackberry/i.test(ua);
+}
+function _isWebOS(ua = getUA()) {
+	return /webos/i.test(ua);
+}
+function _isIOS(ua = getUA()) {
+	return /iphone|ipad|ipod/i.test(ua) || /macintosh/i.test(ua) && /mobile/i.test(ua);
+}
+function _isIOSStandalone(ua = getUA()) {
+	return _isIOS(ua) && !!window.navigator?.standalone;
+}
+function _isIE10() {
+	return isIE() && document.documentMode === 10;
+}
+function _isMobileBrowser(ua = getUA()) {
+	return _isIOS(ua) || _isAndroid(ua) || _isWebOS(ua) || _isBlackBerry(ua) || /windows phone/i.test(ua) || _isIEMobile(ua);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _getClientVersion(clientPlatform, frameworks = []) {
+	let reportedPlatform;
+	switch (clientPlatform) {
+		case "Browser":
+			reportedPlatform = _getBrowserName(getUA());
+			break;
+		case "Worker":
+			reportedPlatform = `${_getBrowserName(getUA())}-${clientPlatform}`;
+			break;
+		default: reportedPlatform = clientPlatform;
+	}
+	const reportedFrameworks = frameworks.length ? frameworks.join(",") : "FirebaseCore-web";
+	return `${reportedPlatform}/JsCore/${SDK_VERSION}/${reportedFrameworks}`;
+}
+/**
+* @license
+* Copyright 2022 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var AuthMiddlewareQueue = class {
+	constructor(auth) {
+		this.auth = auth;
+		this.queue = [];
+	}
+	pushCallback(callback, onAbort) {
+		const wrappedCallback = (user) => new Promise((resolve, reject) => {
+			try {
+				resolve(callback(user));
+			} catch (e) {
+				reject(e);
+			}
+		});
+		wrappedCallback.onAbort = onAbort;
+		this.queue.push(wrappedCallback);
+		const index = this.queue.length - 1;
+		return () => {
+			this.queue[index] = () => Promise.resolve();
+		};
+	}
+	async runMiddleware(nextUser) {
+		if (this.auth.currentUser === nextUser) return;
+		const onAbortStack = [];
+		try {
+			for (const beforeStateCallback of this.queue) {
+				await beforeStateCallback(nextUser);
+				if (beforeStateCallback.onAbort) onAbortStack.push(beforeStateCallback.onAbort);
+			}
+		} catch (e) {
+			onAbortStack.reverse();
+			for (const onAbort of onAbortStack) try {
+				onAbort();
+			} catch (_) {}
+			throw this.auth._errorFactory.create("login-blocked", { originalMessage: e?.message });
+		}
+	}
+};
+/**
+* @license
+* Copyright 2023 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Fetches the password policy for the currently set tenant or the project if no tenant is set.
+*
+* @param auth Auth object.
+* @param request Password policy request.
+* @returns Password policy response.
+*/
+async function _getPasswordPolicy(auth, request = {}) {
+	return _performApiRequest(auth, "GET", "/v2/passwordPolicy", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2023 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var MINIMUM_MIN_PASSWORD_LENGTH = 6;
+/**
+* Stores password policy requirements and provides password validation against the policy.
+*
+* @internal
+*/
+var PasswordPolicyImpl = class {
+	constructor(response) {
+		const responseOptions = response.customStrengthOptions;
+		this.customStrengthOptions = {};
+		this.customStrengthOptions.minPasswordLength = responseOptions.minPasswordLength ?? MINIMUM_MIN_PASSWORD_LENGTH;
+		if (responseOptions.maxPasswordLength) this.customStrengthOptions.maxPasswordLength = responseOptions.maxPasswordLength;
+		if (responseOptions.containsLowercaseCharacter !== void 0) this.customStrengthOptions.containsLowercaseLetter = responseOptions.containsLowercaseCharacter;
+		if (responseOptions.containsUppercaseCharacter !== void 0) this.customStrengthOptions.containsUppercaseLetter = responseOptions.containsUppercaseCharacter;
+		if (responseOptions.containsNumericCharacter !== void 0) this.customStrengthOptions.containsNumericCharacter = responseOptions.containsNumericCharacter;
+		if (responseOptions.containsNonAlphanumericCharacter !== void 0) this.customStrengthOptions.containsNonAlphanumericCharacter = responseOptions.containsNonAlphanumericCharacter;
+		this.enforcementState = response.enforcementState;
+		if (this.enforcementState === "ENFORCEMENT_STATE_UNSPECIFIED") this.enforcementState = "OFF";
+		this.allowedNonAlphanumericCharacters = response.allowedNonAlphanumericCharacters?.join("") ?? "";
+		this.forceUpgradeOnSignin = response.forceUpgradeOnSignin ?? false;
+		this.schemaVersion = response.schemaVersion;
+	}
+	validatePassword(password) {
+		const status = {
+			isValid: true,
+			passwordPolicy: this
+		};
+		this.validatePasswordLengthOptions(password, status);
+		this.validatePasswordCharacterOptions(password, status);
+		status.isValid && (status.isValid = status.meetsMinPasswordLength ?? true);
+		status.isValid && (status.isValid = status.meetsMaxPasswordLength ?? true);
+		status.isValid && (status.isValid = status.containsLowercaseLetter ?? true);
+		status.isValid && (status.isValid = status.containsUppercaseLetter ?? true);
+		status.isValid && (status.isValid = status.containsNumericCharacter ?? true);
+		status.isValid && (status.isValid = status.containsNonAlphanumericCharacter ?? true);
+		return status;
+	}
+	/**
+	* Validates that the password meets the length options for the policy.
+	*
+	* @param password Password to validate.
+	* @param status Validation status.
+	*/
+	validatePasswordLengthOptions(password, status) {
+		const minPasswordLength = this.customStrengthOptions.minPasswordLength;
+		const maxPasswordLength = this.customStrengthOptions.maxPasswordLength;
+		if (minPasswordLength) status.meetsMinPasswordLength = password.length >= minPasswordLength;
+		if (maxPasswordLength) status.meetsMaxPasswordLength = password.length <= maxPasswordLength;
+	}
+	/**
+	* Validates that the password meets the character options for the policy.
+	*
+	* @param password Password to validate.
+	* @param status Validation status.
+	*/
+	validatePasswordCharacterOptions(password, status) {
+		this.updatePasswordCharacterOptionsStatuses(status, false, false, false, false);
+		let passwordChar;
+		for (let i = 0; i < password.length; i++) {
+			passwordChar = password.charAt(i);
+			this.updatePasswordCharacterOptionsStatuses(status, passwordChar >= "a" && passwordChar <= "z", passwordChar >= "A" && passwordChar <= "Z", passwordChar >= "0" && passwordChar <= "9", this.allowedNonAlphanumericCharacters.includes(passwordChar));
+		}
+	}
+	/**
+	* Updates the running validation status with the statuses for the character options.
+	* Expected to be called each time a character is processed to update each option status
+	* based on the current character.
+	*
+	* @param status Validation status.
+	* @param containsLowercaseCharacter Whether the character is a lowercase letter.
+	* @param containsUppercaseCharacter Whether the character is an uppercase letter.
+	* @param containsNumericCharacter Whether the character is a numeric character.
+	* @param containsNonAlphanumericCharacter Whether the character is a non-alphanumeric character.
+	*/
+	updatePasswordCharacterOptionsStatuses(status, containsLowercaseCharacter, containsUppercaseCharacter, containsNumericCharacter, containsNonAlphanumericCharacter) {
+		if (this.customStrengthOptions.containsLowercaseLetter) status.containsLowercaseLetter || (status.containsLowercaseLetter = containsLowercaseCharacter);
+		if (this.customStrengthOptions.containsUppercaseLetter) status.containsUppercaseLetter || (status.containsUppercaseLetter = containsUppercaseCharacter);
+		if (this.customStrengthOptions.containsNumericCharacter) status.containsNumericCharacter || (status.containsNumericCharacter = containsNumericCharacter);
+		if (this.customStrengthOptions.containsNonAlphanumericCharacter) status.containsNonAlphanumericCharacter || (status.containsNonAlphanumericCharacter = containsNonAlphanumericCharacter);
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var AuthImpl = class {
+	constructor(app, heartbeatServiceProvider, appCheckServiceProvider, config) {
+		this.app = app;
+		this.heartbeatServiceProvider = heartbeatServiceProvider;
+		this.appCheckServiceProvider = appCheckServiceProvider;
+		this.config = config;
+		this.currentUser = null;
+		this.emulatorConfig = null;
+		this.operations = Promise.resolve();
+		this.authStateSubscription = new Subscription(this);
+		this.idTokenSubscription = new Subscription(this);
+		this.beforeStateQueue = new AuthMiddlewareQueue(this);
+		this.redirectUser = null;
+		this.isProactiveRefreshEnabled = false;
+		this.EXPECTED_PASSWORD_POLICY_SCHEMA_VERSION = 1;
+		this._canInitEmulator = true;
+		this._isInitialized = false;
+		this._deleted = false;
+		this._initializationPromise = null;
+		this._popupRedirectResolver = null;
+		this._errorFactory = _DEFAULT_AUTH_ERROR_FACTORY;
+		this._agentRecaptchaConfig = null;
+		this._tenantRecaptchaConfigs = {};
+		this._projectPasswordPolicy = null;
+		this._tenantPasswordPolicies = {};
+		this._resolvePersistenceManagerAvailable = void 0;
+		this.lastNotifiedUid = void 0;
+		this.languageCode = null;
+		this.tenantId = null;
+		this.settings = { appVerificationDisabledForTesting: false };
+		this.frameworks = [];
+		this.name = app.name;
+		this.clientVersion = config.sdkClientVersion;
+		this._persistenceManagerAvailable = new Promise((resolve) => this._resolvePersistenceManagerAvailable = resolve);
+	}
+	_initializeWithPersistence(persistenceHierarchy, popupRedirectResolver) {
+		if (popupRedirectResolver) this._popupRedirectResolver = _getInstance(popupRedirectResolver);
+		this._initializationPromise = this.queue(async () => {
+			if (this._deleted) return;
+			try {
+				this.persistenceManager = await PersistenceUserManager.create(this, persistenceHierarchy);
+			} catch (e) {
+				_logWarn(`Failed to initialize persistence: ${e}`);
+				this.persistenceManager = await PersistenceUserManager.create(this, []);
+			} finally {
+				this._resolvePersistenceManagerAvailable?.();
+			}
+			if (this._deleted) return;
+			if (this._popupRedirectResolver?._shouldInitProactively) try {
+				await this._popupRedirectResolver._initialize(this);
+			} catch (e) {}
+			try {
+				await this.initializeCurrentUser(popupRedirectResolver);
+			} catch (e) {
+				_logWarn(`Failed to initialize current user: ${e}`);
+			}
+			this.lastNotifiedUid = this.currentUser?.uid || null;
+			if (this._deleted) return;
+			this._isInitialized = true;
+		});
+		return this._initializationPromise;
+	}
+	/**
+	* If the persistence is changed in another window, the user manager will let us know
+	*/
+	async _onStorageEvent() {
+		if (this._deleted) return;
+		let sameUserToSync = null;
+		await this.queue(async () => {
+			if (this._deleted) return;
+			const user = await this.assertedPersistence.getCurrentUser();
+			if (this._deleted) return;
+			if (!this.currentUser && !user) return;
+			if (this.currentUser && user && this.currentUser.uid === user.uid) {
+				const previousAccessToken = this._currentUser.stsTokenManager.accessToken;
+				this._currentUser._assign(user);
+				if (this._currentUser.stsTokenManager.accessToken && !this._currentUser.stsTokenManager.isExpired) {
+					if (previousAccessToken !== this._currentUser.stsTokenManager.accessToken) this.notifyAuthListeners();
+					return;
+				}
+				sameUserToSync = this._currentUser;
+				return;
+			}
+			if (user) _assert(this.tenantId === user.tenantId, this, "tenant-id-mismatch");
+			await this.directlySetCurrentUser(user, false, true);
+			this.notifyAuthListeners();
+		});
+		if (sameUserToSync && !this._deleted) await sameUserToSync.getIdToken();
+	}
+	async initializeCurrentUserFromIdToken(idToken) {
+		try {
+			const response = await getAccountInfo(this, { idToken });
+			const user = await UserImpl._fromGetAccountInfoResponse(this, response, idToken);
+			await this.directlySetCurrentUser(user);
+		} catch (err) {
+			console.warn("FirebaseServerApp could not login user with provided authIdToken: ", err);
+			await this.directlySetCurrentUser(null);
+		}
+	}
+	async initializeCurrentUser(popupRedirectResolver) {
+		if (_isFirebaseServerApp(this.app)) {
+			const idToken = this.app.settings.authIdToken;
+			if (idToken) return new Promise((resolve) => {
+				setTimeout(() => this.initializeCurrentUserFromIdToken(idToken).then(resolve, resolve));
+			});
+			else return this.directlySetCurrentUser(null);
+		}
+		const previouslyStoredUser = this.assertedPersistence._consumeInitialUser() ?? await this.assertedPersistence.getCurrentUser();
+		const initialUserJson = previouslyStoredUser ? JSON.stringify(previouslyStoredUser.toJSON()) : null;
+		let futureCurrentUser = previouslyStoredUser;
+		let needsTocheckMiddleware = false;
+		if (popupRedirectResolver && this.config.authDomain) {
+			await this.getOrInitRedirectPersistenceManager();
+			const redirectUserEventId = this.redirectUser?._redirectEventId;
+			const storedUserEventId = futureCurrentUser?._redirectEventId;
+			const result = await this.tryRedirectSignIn(popupRedirectResolver);
+			if ((!redirectUserEventId || redirectUserEventId === storedUserEventId) && result?.user) {
+				futureCurrentUser = result.user;
+				needsTocheckMiddleware = true;
+			}
+		}
+		if (!futureCurrentUser) return this.directlySetCurrentUser(null);
+		if (!futureCurrentUser._redirectEventId) {
+			if (needsTocheckMiddleware) try {
+				await this.beforeStateQueue.runMiddleware(futureCurrentUser);
+			} catch (e) {
+				futureCurrentUser = previouslyStoredUser;
+				this._popupRedirectResolver._overrideRedirectResult(this, () => Promise.reject(e));
+			}
+			if (futureCurrentUser) return this.reloadAndSetCurrentUserOrClear(futureCurrentUser, futureCurrentUser === previouslyStoredUser ? initialUserJson : null);
+			else return this.directlySetCurrentUser(null);
+		}
+		_assert(this._popupRedirectResolver, this, "argument-error");
+		await this.getOrInitRedirectPersistenceManager();
+		if (this.redirectUser && this.redirectUser._redirectEventId === futureCurrentUser._redirectEventId) return this.directlySetCurrentUser(futureCurrentUser, false, futureCurrentUser === previouslyStoredUser);
+		return this.reloadAndSetCurrentUserOrClear(futureCurrentUser, futureCurrentUser === previouslyStoredUser ? initialUserJson : null);
+	}
+	async tryRedirectSignIn(redirectResolver) {
+		let result = null;
+		try {
+			result = await this._popupRedirectResolver._completeRedirectFn(this, redirectResolver, true);
+		} catch (e) {
+			await this._setRedirectUser(null);
+		}
+		return result;
+	}
+	async reloadAndSetCurrentUserOrClear(user, persistedUserJson = null) {
+		try {
+			await _reloadWithoutSaving(user);
+		} catch (e) {
+			if (_isUserInvalidated(e)) return this.directlySetCurrentUser(null);
+		}
+		const fromStorage = persistedUserJson !== null;
+		const unchanged = fromStorage && JSON.stringify(user.toJSON()) === persistedUserJson;
+		if (!fromStorage || unchanged) return this.directlySetCurrentUser(user, false, unchanged);
+		await this.directlySetCurrentUser(user, false, true);
+		return this.directlyPersistUserIfSameUid(user);
+	}
+	useDeviceLanguage() {
+		this.languageCode = _getUserLanguage();
+	}
+	async _delete() {
+		this._deleted = true;
+	}
+	async updateCurrentUser(userExtern) {
+		if (_isFirebaseServerApp(this.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(this));
+		const user = userExtern ? getModularInstance(userExtern) : null;
+		if (user) _assert(user.auth.config.apiKey === this.config.apiKey, this, "invalid-user-token");
+		return this._updateCurrentUser(user && user._clone(this));
+	}
+	async _updateCurrentUser(user, skipBeforeStateCallbacks = false) {
+		if (this._deleted) return;
+		if (user) _assert(this.tenantId === user.tenantId, this, "tenant-id-mismatch");
+		if (!skipBeforeStateCallbacks) await this.beforeStateQueue.runMiddleware(user);
+		return this.queue(async () => {
+			if (this._deleted) return;
+			await this.directlySetCurrentUser(user, true);
+			this.notifyAuthListeners();
+		});
+	}
+	async signOut() {
+		if (_isFirebaseServerApp(this.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(this));
+		await this.beforeStateQueue.runMiddleware(null);
+		if (this.redirectPersistenceManager || this._popupRedirectResolver) await this._setRedirectUser(null);
+		return this._updateCurrentUser(null, true);
+	}
+	setPersistence(persistence) {
+		if (_isFirebaseServerApp(this.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(this));
+		return this.queue(async () => {
+			await this.assertedPersistence.setPersistence(_getInstance(persistence));
+		});
+	}
+	_getRecaptchaConfig() {
+		if (this.tenantId == null) return this._agentRecaptchaConfig;
+		else return this._tenantRecaptchaConfigs[this.tenantId];
+	}
+	async validatePassword(password) {
+		if (!this._getPasswordPolicyInternal()) await this._updatePasswordPolicy();
+		const passwordPolicy = this._getPasswordPolicyInternal();
+		if (passwordPolicy.schemaVersion !== this.EXPECTED_PASSWORD_POLICY_SCHEMA_VERSION) return Promise.reject(this._errorFactory.create("unsupported-password-policy-schema-version", {}));
+		return passwordPolicy.validatePassword(password);
+	}
+	_getPasswordPolicyInternal() {
+		if (this.tenantId === null) return this._projectPasswordPolicy;
+		else return this._tenantPasswordPolicies[this.tenantId];
+	}
+	async _updatePasswordPolicy() {
+		const passwordPolicy = new PasswordPolicyImpl(await _getPasswordPolicy(this));
+		if (this.tenantId === null) this._projectPasswordPolicy = passwordPolicy;
+		else this._tenantPasswordPolicies[this.tenantId] = passwordPolicy;
+	}
+	_getPersistenceType() {
+		return this.assertedPersistence.persistence.type;
+	}
+	_getPersistence() {
+		return this.assertedPersistence.persistence;
+	}
+	_updateErrorMap(errorMap) {
+		this._errorFactory = new ErrorFactory("auth", "Firebase", errorMap());
+	}
+	onAuthStateChanged(nextOrObserver, error, completed) {
+		return this.registerStateListener(this.authStateSubscription, nextOrObserver, error, completed);
+	}
+	beforeAuthStateChanged(callback, onAbort) {
+		return this.beforeStateQueue.pushCallback(callback, onAbort);
+	}
+	onIdTokenChanged(nextOrObserver, error, completed) {
+		return this.registerStateListener(this.idTokenSubscription, nextOrObserver, error, completed);
+	}
+	authStateReady() {
+		return new Promise((resolve, reject) => {
+			if (this.currentUser) resolve();
+			else {
+				const unsubscribe = this.onAuthStateChanged(() => {
+					unsubscribe();
+					resolve();
+				}, reject);
+			}
+		});
+	}
+	/**
+	* Revokes the given access token. Currently only supports Apple OAuth access tokens.
+	*/
+	async revokeAccessToken(token) {
+		if (this.currentUser) {
+			const request = {
+				providerId: "apple.com",
+				tokenType: "ACCESS_TOKEN",
+				token,
+				idToken: await this.currentUser.getIdToken()
+			};
+			if (this.tenantId != null) request.tenantId = this.tenantId;
+			await revokeToken(this, request);
+		}
+	}
+	toJSON() {
+		return {
+			apiKey: this.config.apiKey,
+			authDomain: this.config.authDomain,
+			appName: this.name,
+			currentUser: this._currentUser?.toJSON()
+		};
+	}
+	async _setRedirectUser(user, popupRedirectResolver) {
+		const redirectManager = await this.getOrInitRedirectPersistenceManager(popupRedirectResolver);
+		return user === null ? redirectManager.removeCurrentUser() : redirectManager.setCurrentUser(user);
+	}
+	async getOrInitRedirectPersistenceManager(popupRedirectResolver) {
+		if (!this.redirectPersistenceManager) {
+			const resolver = popupRedirectResolver && _getInstance(popupRedirectResolver) || this._popupRedirectResolver;
+			_assert(resolver, this, "argument-error");
+			this.redirectPersistenceManager = await PersistenceUserManager.create(this, [_getInstance(resolver._redirectPersistence)], "redirectUser");
+			this.redirectUser = await this.redirectPersistenceManager.getCurrentUser();
+		}
+		return this.redirectPersistenceManager;
+	}
+	async _redirectUserForId(id) {
+		if (this._isInitialized) await this.queue(async () => {});
+		if (this._currentUser?._redirectEventId === id) return this._currentUser;
+		if (this.redirectUser?._redirectEventId === id) return this.redirectUser;
+		return null;
+	}
+	async directlyPersistUserIfSameUid(user) {
+		if (user !== this.currentUser || this._deleted) return;
+		if (!this.persistenceManager) return;
+		let result;
+		try {
+			result = await this.persistenceManager.setCurrentUserIfSameUid(user);
+		} catch (e) {
+			const originalMessage = e?.message || String(e);
+			const error = _errorWithCustomMessage(this, "internal-error", `An internal AuthError has occurred: ${originalMessage}`);
+			error.customData = { originalError: e };
+			throw error;
+		}
+		if (this._deleted || user !== this.currentUser) return;
+		if (!result.persisted) {
+			const stored = result.storedUser ?? null;
+			if (stored) _assert(this.tenantId === stored.tenantId, this, "tenant-id-mismatch");
+			await this.directlySetCurrentUser(stored, false, true);
+			this.notifyAuthListeners();
+		}
+	}
+	async _persistUserIfCurrent(user) {
+		if (user === this.currentUser) return this.queue(() => this.directlyPersistUserIfSameUid(user));
+	}
+	/** Notifies listeners only if the user is current */
+	_notifyListenersIfCurrent(user) {
+		if (user === this.currentUser) this.notifyAuthListeners();
+	}
+	_key() {
+		return `${this.config.authDomain}:${this.config.apiKey}:${this.name}`;
+	}
+	_startProactiveRefresh() {
+		this.isProactiveRefreshEnabled = true;
+		if (this.currentUser) this._currentUser._startProactiveRefresh();
+	}
+	_stopProactiveRefresh() {
+		this.isProactiveRefreshEnabled = false;
+		if (this.currentUser) this._currentUser._stopProactiveRefresh();
+	}
+	/** Returns the current user cast as the internal type */
+	get _currentUser() {
+		return this.currentUser;
+	}
+	notifyAuthListeners() {
+		if (!this._isInitialized || this._deleted) return;
+		this.idTokenSubscription.next(this.currentUser);
+		const currentUid = this.currentUser?.uid ?? null;
+		if (this.lastNotifiedUid !== currentUid) {
+			this.lastNotifiedUid = currentUid;
+			this.authStateSubscription.next(this.currentUser);
+		}
+	}
+	registerStateListener(subscription, nextOrObserver, error, completed) {
+		if (this._deleted) return () => {};
+		const cb = typeof nextOrObserver === "function" ? nextOrObserver : nextOrObserver.next.bind(nextOrObserver);
+		let isUnsubscribed = false;
+		const promise = this._isInitialized ? Promise.resolve() : this._initializationPromise;
+		_assert(promise, this, "internal-error");
+		promise.then(() => {
+			if (isUnsubscribed) return;
+			cb(this.currentUser);
+		}).catch((err) => {
+			if (isUnsubscribed) return;
+			if (typeof nextOrObserver !== "function" && nextOrObserver.error) nextOrObserver.error(err);
+			else if (error) error(err);
+			else throw err;
+		});
+		if (typeof nextOrObserver === "function") {
+			const unsubscribe = subscription.addObserver(nextOrObserver, error, completed);
+			return () => {
+				isUnsubscribed = true;
+				unsubscribe();
+			};
+		} else {
+			const unsubscribe = subscription.addObserver(nextOrObserver);
+			return () => {
+				isUnsubscribed = true;
+				unsubscribe();
+			};
+		}
+	}
+	/**
+	* Unprotected (from race conditions) method to set the current user. This
+	* should only be called from within a queued callback. This is necessary
+	* because the queue shouldn't rely on another queued callback.
+	*/
+	async directlySetCurrentUser(user, persistBeforeUpdatingState = false, skipPersistence = false) {
+		const updateInMemoryState = () => {
+			if (this.currentUser && this.currentUser !== user) this._currentUser._stopProactiveRefresh();
+			if (user && this.isProactiveRefreshEnabled && !this._deleted) user._startProactiveRefresh();
+			this.currentUser = user;
+		};
+		if (!persistBeforeUpdatingState || skipPersistence) updateInMemoryState();
+		if (this.persistenceManager && !skipPersistence) try {
+			if (user) await this.persistenceManager.setCurrentUser(user);
+			else await this.persistenceManager.removeCurrentUser();
+		} catch (e) {
+			const originalMessage = e?.message || String(e);
+			const error = _errorWithCustomMessage(this, "internal-error", `An internal AuthError has occurred: ${originalMessage}`);
+			error.customData = { originalError: e };
+			throw error;
+		}
+		if (persistBeforeUpdatingState && !skipPersistence) {
+			if (this._deleted) {
+				if (this.currentUser) this._currentUser._stopProactiveRefresh();
+				return;
+			}
+			updateInMemoryState();
+		}
+	}
+	queue(action) {
+		this.operations = this.operations.then(action, action);
+		return this.operations;
+	}
+	get assertedPersistence() {
+		_assert(this.persistenceManager, this, "internal-error");
+		return this.persistenceManager;
+	}
+	_logFramework(framework) {
+		if (!framework || this.frameworks.includes(framework)) return;
+		this.frameworks.push(framework);
+		this.frameworks.sort();
+		this.clientVersion = _getClientVersion(this.config.clientPlatform, this._getFrameworks());
+	}
+	_getFrameworks() {
+		return this.frameworks;
+	}
+	async _getAdditionalHeaders() {
+		const headers = { ["X-Client-Version"]: this.clientVersion };
+		if (this.app.options.appId) headers["X-Firebase-gmpid"] = this.app.options.appId;
+		const heartbeatsHeader = await this.heartbeatServiceProvider.getImmediate({ optional: true })?.getHeartbeatsHeader();
+		if (heartbeatsHeader) headers["X-Firebase-Client"] = heartbeatsHeader;
+		const appCheckToken = await this._getAppCheckToken();
+		if (appCheckToken) headers["X-Firebase-AppCheck"] = appCheckToken;
+		return headers;
+	}
+	async _getAppCheckToken() {
+		if (_isFirebaseServerApp(this.app) && this.app.settings.appCheckToken) return this.app.settings.appCheckToken;
+		const appCheckTokenResult = await this.appCheckServiceProvider.getImmediate({ optional: true })?.getToken();
+		if (appCheckTokenResult?.error) _logWarn(`Error while retrieving App Check token: ${appCheckTokenResult.error}`);
+		return appCheckTokenResult?.token;
+	}
+};
+/**
+* Method to be used to cast down to our private implementation of Auth.
+* It will also handle unwrapping from the compat type if necessary
+*
+* @param auth Auth object passed in from developer
+*/
+function _castAuth(auth) {
+	return getModularInstance(auth);
+}
+/** Helper class to wrap subscriber logic */
+var Subscription = class {
+	constructor(auth) {
+		this.auth = auth;
+		this.observer = null;
+		this.addObserver = createSubscribe((observer) => this.observer = observer);
+	}
+	get next() {
+		_assert(this.observer, this.auth, "internal-error");
+		return this.observer.next.bind(this.observer);
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var externalJSProvider = {
+	async loadJS() {
+		throw new Error("Unable to load external scripts");
+	},
+	recaptchaV2Script: "",
+	recaptchaEnterpriseScript: "",
+	gapiScript: ""
+};
+function _setExternalJSProvider(p) {
+	externalJSProvider = p;
+}
+function _loadJS(url) {
+	return externalJSProvider.loadJS(url);
+}
+function _recaptchaEnterpriseScriptUrl() {
+	return externalJSProvider.recaptchaEnterpriseScript;
+}
+function _gapiScriptUrl() {
+	return externalJSProvider.gapiScript;
+}
+function _generateCallbackName(prefix) {
+	return `__${prefix}${Math.floor(Math.random() * 1e6)}`;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var MockGreCAPTCHATopLevel = class {
+	constructor() {
+		this.enterprise = new MockGreCAPTCHA();
+	}
+	ready(callback) {
+		callback();
+	}
+	execute(_siteKey, _options) {
+		return Promise.resolve("token");
+	}
+	render(_container, _parameters) {
+		return "";
+	}
+};
+var MockGreCAPTCHA = class {
+	ready(callback) {
+		callback();
+	}
+	execute(_siteKey, _options) {
+		return Promise.resolve("token");
+	}
+	render(_container, _parameters) {
+		return "";
+	}
+};
+/**
+* @license
+* Copyright 2022 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var RECAPTCHA_ENTERPRISE_VERIFIER_TYPE = "recaptcha-enterprise";
+var FAKE_TOKEN = "NO_RECAPTCHA";
+var RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME = "onFirebaseAuthREInstanceReady";
+var RecaptchaEnterpriseVerifier = class RecaptchaEnterpriseVerifier {
+	/**
+	*
+	* @param authExtern - The corresponding Firebase {@link Auth} instance.
+	*
+	*/
+	constructor(authExtern) {
+		/**
+		* Identifies the type of application verifier (e.g. "recaptcha-enterprise").
+		*/
+		this.type = RECAPTCHA_ENTERPRISE_VERIFIER_TYPE;
+		this.auth = _castAuth(authExtern);
+	}
+	/**
+	* Executes the verification process.
+	*
+	* @returns A Promise for a token that can be used to assert the validity of a request.
+	*/
+	async verify(action = "verify", forceRefresh = false) {
+		async function retrieveSiteKey(auth) {
+			if (!forceRefresh) {
+				if (auth.tenantId == null && auth._agentRecaptchaConfig != null) return auth._agentRecaptchaConfig.siteKey;
+				if (auth.tenantId != null && auth._tenantRecaptchaConfigs[auth.tenantId] !== void 0) return auth._tenantRecaptchaConfigs[auth.tenantId].siteKey;
+			}
+			return new Promise(async (resolve, reject) => {
+				getRecaptchaConfig(auth, {
+					clientType: "CLIENT_TYPE_WEB",
+					version: "RECAPTCHA_ENTERPRISE"
+				}).then((response) => {
+					if (response.recaptchaKey === void 0) reject(/* @__PURE__ */ new Error("recaptcha Enterprise site key undefined"));
+					else {
+						const config = new RecaptchaConfig(response);
+						if (auth.tenantId == null) auth._agentRecaptchaConfig = config;
+						else auth._tenantRecaptchaConfigs[auth.tenantId] = config;
+						return resolve(config.siteKey);
+					}
+				}).catch((error) => {
+					reject(error);
+				});
+			});
+		}
+		function retrieveRecaptchaToken(siteKey, resolve, reject) {
+			const grecaptcha = window.grecaptcha;
+			if (isEnterprise(grecaptcha)) grecaptcha.enterprise.ready(() => {
+				grecaptcha.enterprise.execute(siteKey, { action }).then((token) => {
+					resolve(token);
+				}).catch(() => {
+					resolve(FAKE_TOKEN);
+				});
+			});
+			else reject(Error("No reCAPTCHA enterprise script loaded."));
+		}
+		if (this.auth.settings.appVerificationDisabledForTesting) return new MockGreCAPTCHATopLevel().execute("siteKey", { action: "verify" });
+		return new Promise((resolve, reject) => {
+			retrieveSiteKey(this.auth).then(async (siteKey) => {
+				if (!forceRefresh && isEnterprise(window.grecaptcha) && RecaptchaEnterpriseVerifier.scriptInjectionDeferred) {
+					await RecaptchaEnterpriseVerifier.scriptInjectionDeferred.promise;
+					retrieveRecaptchaToken(siteKey, resolve, reject);
+				} else {
+					if (typeof window === "undefined") {
+						reject(/* @__PURE__ */ new Error("RecaptchaVerifier is only supported in browser"));
+						return;
+					}
+					let url = _recaptchaEnterpriseScriptUrl();
+					if (url.length !== 0) url += siteKey + `&onload=${RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME}`;
+					RecaptchaEnterpriseVerifier.scriptInjectionDeferred = new Deferred();
+					/**
+					* Script attached to global window object that will be called
+					* when the ReCAPTCHA Enterprise instance is ready.
+					* grecaptcha.ready() is not reliable when there are multiple
+					* scripts on the page, and script.onload only indicates the
+					* script has downloaded, not that it has initialized.
+					*/
+					window[RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME] = () => {
+						RecaptchaEnterpriseVerifier.scriptInjectionDeferred?.resolve();
+					};
+					_loadJS(url).then(() => RecaptchaEnterpriseVerifier.scriptInjectionDeferred?.promise).then(() => {
+						retrieveRecaptchaToken(siteKey, resolve, reject);
+					}).catch((error) => {
+						reject(error);
+					});
+				}
+			}).catch((error) => {
+				reject(error);
+			});
+		});
+	}
+};
+/**
+* Deferred that resolves when script tag has been injected onto the page
+* and the script is ready (grecaptcha.ready() and script.onload are not
+* reliable indicators, so this resolves when the global
+* `window[RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME]()` callback provided to the recaptcha url param "onload"
+* is triggered).
+* As a static variable this is applied to all instances of the class.
+* This will cause an error if users try to create multiple RecaptchaVerifiers
+* with different Recaptcha Enterprise sitekeys, which should be an
+* unuspported use case.
+*/
+RecaptchaEnterpriseVerifier.scriptInjectionDeferred = null;
+async function injectRecaptchaFields(auth, request, action, isCaptchaResp = false, isFakeToken = false) {
+	const verifier = new RecaptchaEnterpriseVerifier(auth);
+	let captchaResponse;
+	if (isFakeToken) captchaResponse = FAKE_TOKEN;
+	else try {
+		captchaResponse = await verifier.verify(action);
+	} catch (error) {
+		captchaResponse = await verifier.verify(action, true);
+	}
+	const newRequest = { ...request };
+	if (action === "mfaSmsEnrollment" || action === "mfaSmsSignIn") {
+		if ("phoneEnrollmentInfo" in newRequest) {
+			const phoneNumber = newRequest.phoneEnrollmentInfo.phoneNumber;
+			const recaptchaToken = newRequest.phoneEnrollmentInfo.recaptchaToken;
+			Object.assign(newRequest, { "phoneEnrollmentInfo": {
+				phoneNumber,
+				recaptchaToken,
+				captchaResponse,
+				"clientType": "CLIENT_TYPE_WEB",
+				"recaptchaVersion": "RECAPTCHA_ENTERPRISE"
+			} });
+		} else if ("phoneSignInInfo" in newRequest) {
+			const recaptchaToken = newRequest.phoneSignInInfo.recaptchaToken;
+			Object.assign(newRequest, { "phoneSignInInfo": {
+				recaptchaToken,
+				captchaResponse,
+				"clientType": "CLIENT_TYPE_WEB",
+				"recaptchaVersion": "RECAPTCHA_ENTERPRISE"
+			} });
+		}
+		return newRequest;
+	}
+	if (!isCaptchaResp) Object.assign(newRequest, { captchaResponse });
+	else Object.assign(newRequest, { "captchaResp": captchaResponse });
+	Object.assign(newRequest, { "clientType": "CLIENT_TYPE_WEB" });
+	Object.assign(newRequest, { "recaptchaVersion": "RECAPTCHA_ENTERPRISE" });
+	return newRequest;
+}
+async function handleRecaptchaFlow(authInstance, request, actionName, actionMethod, recaptchaAuthProvider) {
+	if (recaptchaAuthProvider === "EMAIL_PASSWORD_PROVIDER") {
+		if (authInstance._getRecaptchaConfig()?.isProviderEnabled("EMAIL_PASSWORD_PROVIDER")) return actionMethod(authInstance, await injectRecaptchaFields(authInstance, request, actionName, actionName === "getOobCode"));
+		else return actionMethod(authInstance, request).catch(async (error) => {
+			if (error.code === `auth/missing-recaptcha-token`) {
+				console.log(`${actionName} is protected by reCAPTCHA Enterprise for this project. Automatically triggering the reCAPTCHA flow and restarting the flow.`);
+				return actionMethod(authInstance, await injectRecaptchaFields(authInstance, request, actionName, actionName === "getOobCode"));
+			} else return Promise.reject(error);
+		});
+	} else if (recaptchaAuthProvider === "PHONE_PROVIDER") {
+		if (authInstance._getRecaptchaConfig()?.isProviderEnabled("PHONE_PROVIDER")) return actionMethod(authInstance, await injectRecaptchaFields(authInstance, request, actionName)).catch(async (error) => {
+			if (authInstance._getRecaptchaConfig()?.getProviderEnforcementState("PHONE_PROVIDER") === "AUDIT") {
+				if (error.code === `auth/missing-recaptcha-token` || error.code === `auth/invalid-app-credential`) {
+					console.log(`Failed to verify with reCAPTCHA Enterprise. Automatically triggering the reCAPTCHA v2 flow to complete the ${actionName} flow.`);
+					return actionMethod(authInstance, await injectRecaptchaFields(authInstance, request, actionName, false, true));
+				}
+			}
+			return Promise.reject(error);
+		});
+		else return actionMethod(authInstance, await injectRecaptchaFields(authInstance, request, actionName, false, true));
+	} else return Promise.reject(recaptchaAuthProvider + " provider is not supported.");
+}
+async function _initializeRecaptchaConfig(auth) {
+	const authInternal = _castAuth(auth);
+	const config = new RecaptchaConfig(await getRecaptchaConfig(authInternal, {
+		clientType: "CLIENT_TYPE_WEB",
+		version: "RECAPTCHA_ENTERPRISE"
+	}));
+	if (authInternal.tenantId == null) authInternal._agentRecaptchaConfig = config;
+	else authInternal._tenantRecaptchaConfigs[authInternal.tenantId] = config;
+	if (config.isAnyProviderEnabled()) new RecaptchaEnterpriseVerifier(authInternal).verify().catch(() => {});
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Initializes an {@link Auth} instance with fine-grained control over
+* {@link Dependencies}.
+*
+* @remarks
+*
+* This function allows more control over the {@link Auth} instance than
+* {@link getAuth}. `getAuth` uses platform-specific defaults to supply
+* the {@link Dependencies}. In general, `getAuth` is the easiest way to
+* initialize Auth and works for most use cases. Use `initializeAuth` if you
+* need control over which persistence layer is used, or to minimize bundle
+* size if you're not using either `signInWithPopup` or `signInWithRedirect`.
+*
+* For example, if your app only uses anonymous accounts and you only want
+* accounts saved for the current session, initialize `Auth` with:
+*
+* ```js
+* const auth = initializeAuth(app, {
+*   persistence: browserSessionPersistence,
+*   popupRedirectResolver: undefined,
+* });
+* ```
+*
+* @public
+*/
+function initializeAuth(app, deps) {
+	const provider = _getProvider(app, "auth");
+	if (provider.isInitialized()) {
+		const auth = provider.getImmediate();
+		if (deepEqual(provider.getOptions(), deps ?? {})) return auth;
+		else _fail(auth, "already-initialized");
+	}
+	return provider.initialize({ options: deps });
+}
+function _initializeAuthInstance(auth, deps) {
+	const persistence = deps?.persistence || [];
+	const hierarchy = (Array.isArray(persistence) ? persistence : [persistence]).map(_getInstance);
+	if (deps?.errorMap) auth._updateErrorMap(deps.errorMap);
+	auth._initializeWithPersistence(hierarchy, deps?.popupRedirectResolver);
+}
+/**
+* Changes the {@link Auth} instance to communicate with the Firebase Auth Emulator, instead of production
+* Firebase Auth services.
+*
+* @remarks
+* This must be called synchronously immediately following the first call to
+* {@link initializeAuth}.  Do not use with production credentials as emulator
+* traffic is not encrypted.
+*
+*
+* @example
+* ```javascript
+* connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+* ```
+*
+* @param auth - The {@link Auth} instance.
+* @param url - The URL at which the emulator is running (eg, 'http://localhost:9099').
+* @param options - Optional. `options.disableWarnings` defaults to `false`. Set it to
+* `true` to disable the warning banner attached to the DOM.
+*
+* @public
+*/
+function connectAuthEmulator(auth, url, options) {
+	const authInternal = _castAuth(auth);
+	_assert(/^https?:\/\//.test(url), authInternal, "invalid-emulator-scheme");
+	const disableWarnings = !!options?.disableWarnings;
+	const protocol = extractProtocol(url);
+	const { host, port } = extractHostAndPort(url);
+	const portStr = port === null ? "" : `:${port}`;
+	const emulator = { url: `${protocol}//${host}${portStr}/` };
+	const emulatorConfig = Object.freeze({
+		host,
+		port,
+		protocol: protocol.replace(":", ""),
+		options: Object.freeze({ disableWarnings })
+	});
+	if (!authInternal._canInitEmulator) {
+		_assert(authInternal.config.emulator && authInternal.emulatorConfig, authInternal, "emulator-config-failed");
+		_assert(deepEqual(emulator, authInternal.config.emulator) && deepEqual(emulatorConfig, authInternal.emulatorConfig), authInternal, "emulator-config-failed");
+		return;
+	}
+	authInternal.config.emulator = emulator;
+	authInternal.emulatorConfig = emulatorConfig;
+	authInternal.settings.appVerificationDisabledForTesting = true;
+	if (isCloudWorkstation(host)) pingServer(`${protocol}//${host}${portStr}`);
+	else if (!disableWarnings) emitEmulatorWarning();
+}
+function extractProtocol(url) {
+	const protocolEnd = url.indexOf(":");
+	return protocolEnd < 0 ? "" : url.substr(0, protocolEnd + 1);
+}
+function extractHostAndPort(url) {
+	const protocol = extractProtocol(url);
+	const authority = /(\/\/)?([^?#/]+)/.exec(url.substr(protocol.length));
+	if (!authority) return {
+		host: "",
+		port: null
+	};
+	const hostAndPort = authority[2].split("@").pop() || "";
+	const bracketedIPv6 = /^(\[[^\]]+\])(:|$)/.exec(hostAndPort);
+	if (bracketedIPv6) {
+		const host = bracketedIPv6[1];
+		return {
+			host,
+			port: parsePort(hostAndPort.substr(host.length + 1))
+		};
+	} else {
+		const [host, port] = hostAndPort.split(":");
+		return {
+			host,
+			port: parsePort(port)
+		};
+	}
+}
+function parsePort(portStr) {
+	if (!portStr) return null;
+	const port = Number(portStr);
+	if (isNaN(port)) return null;
+	return port;
+}
+function emitEmulatorWarning() {
+	function attachBanner() {
+		const el = document.createElement("p");
+		const sty = el.style;
+		el.innerText = "Running in emulator mode. Do not use with production credentials.";
+		sty.position = "fixed";
+		sty.width = "100%";
+		sty.backgroundColor = "#ffffff";
+		sty.border = ".1em solid #000000";
+		sty.color = "#b50000";
+		sty.bottom = "0px";
+		sty.left = "0px";
+		sty.margin = "0px";
+		sty.zIndex = "10000";
+		sty.textAlign = "center";
+		el.classList.add("firebase-emulator-warning");
+		document.body.appendChild(el);
+	}
+	if (typeof console !== "undefined" && typeof console.info === "function") console.info("WARNING: You are using the Auth Emulator, which is intended for local testing only.  Do not use with production credentials.");
+	if (typeof window !== "undefined" && typeof document !== "undefined") {
+		if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", attachBanner);
+		else attachBanner();
+	}
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Interface that represents the credentials returned by an {@link AuthProvider}.
+*
+* @remarks
+* Implementations specify the details about each auth provider's credential requirements.
+*
+* @public
+*/
+var AuthCredential = class {
+	/** @internal */
+	constructor(providerId, signInMethod) {
+		this.providerId = providerId;
+		this.signInMethod = signInMethod;
+	}
+	/**
+	* Returns a JSON-serializable representation of this object.
+	*
+	* @returns a JSON-serializable representation of this object.
+	*/
+	toJSON() {
+		return debugFail("not implemented");
+	}
+	/** @internal */
+	_getIdTokenResponse(_auth) {
+		return debugFail("not implemented");
+	}
+	/** @internal */
+	_linkToIdToken(_auth, _idToken) {
+		return debugFail("not implemented");
+	}
+	/** @internal */
+	_getReauthenticationResolver(_auth) {
+		return debugFail("not implemented");
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function linkEmailPassword(auth, request) {
+	return _performApiRequest(auth, "POST", "/v1/accounts:signUp", request);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function signInWithPassword(auth, request) {
+	return _performSignInRequest(auth, "POST", "/v1/accounts:signInWithPassword", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function signInWithEmailLink$1(auth, request) {
+	return _performSignInRequest(auth, "POST", "/v1/accounts:signInWithEmailLink", _addTidIfNecessary(auth, request));
+}
+async function signInWithEmailLinkForLinking(auth, request) {
+	return _performSignInRequest(auth, "POST", "/v1/accounts:signInWithEmailLink", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Interface that represents the credentials returned by {@link EmailAuthProvider} for
+* {@link ProviderId}.PASSWORD
+*
+* @remarks
+* Covers both {@link SignInMethod}.EMAIL_PASSWORD and
+* {@link SignInMethod}.EMAIL_LINK.
+*
+* @public
+*/
+var EmailAuthCredential = class EmailAuthCredential extends AuthCredential {
+	/** @internal */
+	constructor(_email, _password, signInMethod, _tenantId = null) {
+		super("password", signInMethod);
+		this._email = _email;
+		this._password = _password;
+		this._tenantId = _tenantId;
+	}
+	/** @internal */
+	static _fromEmailAndPassword(email, password) {
+		return new EmailAuthCredential(email, password, "password");
+	}
+	/** @internal */
+	static _fromEmailAndCode(email, oobCode, tenantId = null) {
+		return new EmailAuthCredential(email, oobCode, "emailLink", tenantId);
+	}
+	/** {@inheritdoc AuthCredential.toJSON} */
+	toJSON() {
+		return {
+			email: this._email,
+			password: this._password,
+			signInMethod: this.signInMethod,
+			tenantId: this._tenantId
+		};
+	}
+	/**
+	* Static method to deserialize a JSON representation of an object into an {@link  AuthCredential}.
+	*
+	* @param json - Either `object` or the stringified representation of the object. When string is
+	* provided, `JSON.parse` would be called first.
+	*
+	* @returns If the JSON input does not represent an {@link AuthCredential}, null is returned.
+	*/
+	static fromJSON(json) {
+		const obj = typeof json === "string" ? JSON.parse(json) : json;
+		if (obj?.email && obj?.password) {
+			if (obj.signInMethod === "password") return this._fromEmailAndPassword(obj.email, obj.password);
+			else if (obj.signInMethod === "emailLink") return this._fromEmailAndCode(obj.email, obj.password, obj.tenantId);
+		}
+		return null;
+	}
+	/** @internal */
+	async _getIdTokenResponse(auth) {
+		switch (this.signInMethod) {
+			case "password": return handleRecaptchaFlow(auth, {
+				returnSecureToken: true,
+				email: this._email,
+				password: this._password,
+				clientType: "CLIENT_TYPE_WEB"
+			}, "signInWithPassword", signInWithPassword, "EMAIL_PASSWORD_PROVIDER");
+			case "emailLink": return signInWithEmailLink$1(auth, {
+				email: this._email,
+				oobCode: this._password
+			});
+			default: _fail(auth, "internal-error");
+		}
+	}
+	/** @internal */
+	async _linkToIdToken(auth, idToken) {
+		switch (this.signInMethod) {
+			case "password": return handleRecaptchaFlow(auth, {
+				idToken,
+				returnSecureToken: true,
+				email: this._email,
+				password: this._password,
+				clientType: "CLIENT_TYPE_WEB"
+			}, "signUpPassword", linkEmailPassword, "EMAIL_PASSWORD_PROVIDER");
+			case "emailLink": return signInWithEmailLinkForLinking(auth, {
+				idToken,
+				email: this._email,
+				oobCode: this._password
+			});
+			default: _fail(auth, "internal-error");
+		}
+	}
+	/** @internal */
+	_getReauthenticationResolver(auth) {
+		return this._getIdTokenResponse(auth);
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function signInWithIdp(auth, request) {
+	return _performSignInRequest(auth, "POST", "/v1/accounts:signInWithIdp", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var IDP_REQUEST_URI$1 = "http://localhost";
+/**
+* Represents the OAuth credentials returned by an {@link OAuthProvider}.
+*
+* @remarks
+* Implementations specify the details about each auth provider's credential requirements.
+*
+* @public
+*/
+var OAuthCredential = class OAuthCredential extends AuthCredential {
+	constructor() {
+		super(...arguments);
+		this.pendingToken = null;
+	}
+	/** @internal */
+	static _fromParams(params) {
+		const cred = new OAuthCredential(params.providerId, params.signInMethod);
+		if (params.idToken || params.accessToken) {
+			if (params.idToken) cred.idToken = params.idToken;
+			if (params.accessToken) cred.accessToken = params.accessToken;
+			if (params.nonce && !params.pendingToken) cred.nonce = params.nonce;
+			if (params.pendingToken) cred.pendingToken = params.pendingToken;
+		} else if (params.oauthToken && params.oauthTokenSecret) {
+			cred.accessToken = params.oauthToken;
+			cred.secret = params.oauthTokenSecret;
+		} else _fail("argument-error");
+		return cred;
+	}
+	/** {@inheritdoc AuthCredential.toJSON}  */
+	toJSON() {
+		return {
+			idToken: this.idToken,
+			accessToken: this.accessToken,
+			secret: this.secret,
+			nonce: this.nonce,
+			pendingToken: this.pendingToken,
+			providerId: this.providerId,
+			signInMethod: this.signInMethod
+		};
+	}
+	/**
+	* Static method to deserialize a JSON representation of an object into an
+	* {@link  AuthCredential}.
+	*
+	* @param json - Input can be either Object or the stringified representation of the object.
+	* When string is provided, JSON.parse would be called first.
+	*
+	* @returns If the JSON input does not represent an {@link  AuthCredential}, null is returned.
+	*/
+	static fromJSON(json) {
+		const { providerId, signInMethod, ...rest } = typeof json === "string" ? JSON.parse(json) : json;
+		if (!providerId || !signInMethod) return null;
+		const cred = new OAuthCredential(providerId, signInMethod);
+		cred.idToken = rest.idToken || void 0;
+		cred.accessToken = rest.accessToken || void 0;
+		cred.secret = rest.secret;
+		cred.nonce = rest.nonce;
+		cred.pendingToken = rest.pendingToken || null;
+		return cred;
+	}
+	/** @internal */
+	_getIdTokenResponse(auth) {
+		return signInWithIdp(auth, this.buildRequest());
+	}
+	/** @internal */
+	_linkToIdToken(auth, idToken) {
+		const request = this.buildRequest();
+		request.idToken = idToken;
+		return signInWithIdp(auth, request);
+	}
+	/** @internal */
+	_getReauthenticationResolver(auth) {
+		const request = this.buildRequest();
+		request.autoCreate = false;
+		return signInWithIdp(auth, request);
+	}
+	buildRequest() {
+		const request = {
+			requestUri: IDP_REQUEST_URI$1,
+			returnSecureToken: true
+		};
+		if (this.pendingToken) request.pendingToken = this.pendingToken;
+		else {
+			const postBody = {};
+			if (this.idToken) postBody["id_token"] = this.idToken;
+			if (this.accessToken) postBody["access_token"] = this.accessToken;
+			if (this.secret) postBody["oauth_token_secret"] = this.secret;
+			postBody["providerId"] = this.providerId;
+			if (this.nonce && !this.pendingToken) postBody["nonce"] = this.nonce;
+			request.postBody = querystring(postBody);
+		}
+		return request;
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function sendPhoneVerificationCode(auth, request) {
+	return _performApiRequest(auth, "POST", "/v1/accounts:sendVerificationCode", _addTidIfNecessary(auth, request));
+}
+async function signInWithPhoneNumber$1(auth, request) {
+	return _performSignInRequest(auth, "POST", "/v1/accounts:signInWithPhoneNumber", _addTidIfNecessary(auth, request));
+}
+async function linkWithPhoneNumber$1(auth, request) {
+	const response = await _performSignInRequest(auth, "POST", "/v1/accounts:signInWithPhoneNumber", _addTidIfNecessary(auth, request));
+	if (response.temporaryProof) throw _makeTaggedError(auth, "account-exists-with-different-credential", response);
+	return response;
+}
+var VERIFY_PHONE_NUMBER_FOR_EXISTING_ERROR_MAP_ = { ["USER_NOT_FOUND"]: "user-not-found" };
+async function verifyPhoneNumberForExisting(auth, request) {
+	return _performSignInRequest(auth, "POST", "/v1/accounts:signInWithPhoneNumber", _addTidIfNecessary(auth, {
+		...request,
+		operation: "REAUTH"
+	}), VERIFY_PHONE_NUMBER_FOR_EXISTING_ERROR_MAP_);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Represents the credentials returned by {@link PhoneAuthProvider}.
+*
+* @public
+*/
+var PhoneAuthCredential = class PhoneAuthCredential extends AuthCredential {
+	constructor(params) {
+		super("phone", "phone");
+		this.params = params;
+	}
+	/** @internal */
+	static _fromVerification(verificationId, verificationCode) {
+		return new PhoneAuthCredential({
+			verificationId,
+			verificationCode
+		});
+	}
+	/** @internal */
+	static _fromTokenResponse(phoneNumber, temporaryProof) {
+		return new PhoneAuthCredential({
+			phoneNumber,
+			temporaryProof
+		});
+	}
+	/** @internal */
+	_getIdTokenResponse(auth) {
+		return signInWithPhoneNumber$1(auth, this._makeVerificationRequest());
+	}
+	/** @internal */
+	_linkToIdToken(auth, idToken) {
+		return linkWithPhoneNumber$1(auth, {
+			idToken,
+			...this._makeVerificationRequest()
+		});
+	}
+	/** @internal */
+	_getReauthenticationResolver(auth) {
+		return verifyPhoneNumberForExisting(auth, this._makeVerificationRequest());
+	}
+	/** @internal */
+	_makeVerificationRequest() {
+		const { temporaryProof, phoneNumber, verificationId, verificationCode } = this.params;
+		if (temporaryProof && phoneNumber) return {
+			temporaryProof,
+			phoneNumber
+		};
+		return {
+			sessionInfo: verificationId,
+			code: verificationCode
+		};
+	}
+	/** {@inheritdoc AuthCredential.toJSON} */
+	toJSON() {
+		const obj = { providerId: this.providerId };
+		if (this.params.phoneNumber) obj.phoneNumber = this.params.phoneNumber;
+		if (this.params.temporaryProof) obj.temporaryProof = this.params.temporaryProof;
+		if (this.params.verificationCode) obj.verificationCode = this.params.verificationCode;
+		if (this.params.verificationId) obj.verificationId = this.params.verificationId;
+		return obj;
+	}
+	/** Generates a phone credential based on a plain object or a JSON string. */
+	static fromJSON(json) {
+		if (typeof json === "string") json = JSON.parse(json);
+		const { verificationId, verificationCode, phoneNumber, temporaryProof } = json;
+		if (!verificationCode && !verificationId && !phoneNumber && !temporaryProof) return null;
+		return new PhoneAuthCredential({
+			verificationId,
+			verificationCode,
+			phoneNumber,
+			temporaryProof
+		});
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Maps the mode string in action code URL to Action Code Info operation.
+*
+* @param mode
+*/
+function parseMode(mode) {
+	switch (mode) {
+		case "recoverEmail": return "RECOVER_EMAIL";
+		case "resetPassword": return "PASSWORD_RESET";
+		case "signIn": return "EMAIL_SIGNIN";
+		case "verifyEmail": return "VERIFY_EMAIL";
+		case "verifyAndChangeEmail": return "VERIFY_AND_CHANGE_EMAIL";
+		case "revertSecondFactorAddition": return "REVERT_SECOND_FACTOR_ADDITION";
+		default: return null;
+	}
+}
+/**
+* Helper to parse FDL links
+*
+* @param url
+*/
+function parseDeepLink(url) {
+	const link = querystringDecode(extractQuerystring(url))["link"];
+	const doubleDeepLink = link ? querystringDecode(extractQuerystring(link))["deep_link_id"] : null;
+	const iOSDeepLink = querystringDecode(extractQuerystring(url))["deep_link_id"];
+	return (iOSDeepLink ? querystringDecode(extractQuerystring(iOSDeepLink))["link"] : null) || iOSDeepLink || doubleDeepLink || link || url;
+}
+/**
+* A utility class to parse email action URLs such as password reset, email verification,
+* email link sign in, etc.
+*
+* @public
+*/
+var ActionCodeURL = class ActionCodeURL {
+	/**
+	* @param actionLink - The link from which to extract the URL.
+	* @returns The {@link ActionCodeURL} object, or null if the link is invalid.
+	*
+	* @internal
+	*/
+	constructor(actionLink) {
+		const searchParams = querystringDecode(extractQuerystring(actionLink));
+		const apiKey = searchParams["apiKey"] ?? null;
+		const code = searchParams["oobCode"] ?? null;
+		const operation = parseMode(searchParams["mode"] ?? null);
+		_assert(apiKey && code && operation, "argument-error");
+		this.apiKey = apiKey;
+		this.operation = operation;
+		this.code = code;
+		this.continueUrl = searchParams["continueUrl"] ?? null;
+		this.languageCode = searchParams["lang"] ?? null;
+		this.tenantId = searchParams["tenantId"] ?? null;
+	}
+	/**
+	* Parses the email action link string and returns an {@link ActionCodeURL} if the link is valid,
+	* otherwise returns null.
+	*
+	* @param link  - The email action link string.
+	* @returns The {@link ActionCodeURL} object, or null if the link is invalid.
+	*
+	* @public
+	*/
+	static parseLink(link) {
+		const actionLink = parseDeepLink(link);
+		try {
+			return new ActionCodeURL(actionLink);
+		} catch {
+			return null;
+		}
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for generating {@link EmailAuthCredential}.
+*
+* @public
+*/
+var EmailAuthProvider = class EmailAuthProvider {
+	constructor() {
+		/**
+		* Always set to {@link ProviderId}.PASSWORD, even for email link.
+		*/
+		this.providerId = EmailAuthProvider.PROVIDER_ID;
+	}
+	/**
+	* Initialize an {@link AuthCredential} using an email and password.
+	*
+	* @example
+	* ```javascript
+	* const authCredential = EmailAuthProvider.credential(email, password);
+	* const userCredential = await signInWithCredential(auth, authCredential);
+	* ```
+	*
+	* @example
+	* ```javascript
+	* const userCredential = await signInWithEmailAndPassword(auth, email, password);
+	* ```
+	*
+	* @param email - Email address.
+	* @param password - User account password.
+	* @returns The auth provider credential.
+	*/
+	static credential(email, password) {
+		return EmailAuthCredential._fromEmailAndPassword(email, password);
+	}
+	/**
+	* Initialize an {@link AuthCredential} using an email and an email link after a sign in with
+	* email link operation.
+	*
+	* @example
+	* ```javascript
+	* const authCredential = EmailAuthProvider.credentialWithLink(auth, email, emailLink);
+	* const userCredential = await signInWithCredential(auth, authCredential);
+	* ```
+	*
+	* @example
+	* ```javascript
+	* await sendSignInLinkToEmail(auth, email);
+	* // Obtain emailLink from user.
+	* const userCredential = await signInWithEmailLink(auth, email, emailLink);
+	* ```
+	*
+	* @param auth - The {@link Auth} instance used to verify the link.
+	* @param email - Email address.
+	* @param emailLink - Sign-in email link.
+	* @returns - The auth provider credential.
+	*/
+	static credentialWithLink(email, emailLink) {
+		const actionCodeUrl = ActionCodeURL.parseLink(emailLink);
+		_assert(actionCodeUrl, "argument-error");
+		return EmailAuthCredential._fromEmailAndCode(email, actionCodeUrl.code, actionCodeUrl.tenantId);
+	}
+};
+/**
+* Always set to {@link ProviderId}.PASSWORD, even for email link.
+*/
+EmailAuthProvider.PROVIDER_ID = "password";
+/**
+* Always set to {@link SignInMethod}.EMAIL_PASSWORD.
+*/
+EmailAuthProvider.EMAIL_PASSWORD_SIGN_IN_METHOD = "password";
+/**
+* Always set to {@link SignInMethod}.EMAIL_LINK.
+*/
+EmailAuthProvider.EMAIL_LINK_SIGN_IN_METHOD = "emailLink";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* The base class for all Federated providers (OAuth (including OIDC), SAML).
+*
+* This class is not meant to be instantiated directly.
+*
+* @public
+*/
+var FederatedAuthProvider = class {
+	/**
+	* Constructor for generic OAuth providers.
+	*
+	* @param providerId - Provider for which credentials should be generated.
+	*/
+	constructor(providerId) {
+		this.providerId = providerId;
+		/** @internal */
+		this.defaultLanguageCode = null;
+		/** @internal */
+		this.customParameters = {};
+	}
+	/**
+	* Set the language gode.
+	*
+	* @param languageCode - language code
+	*/
+	setDefaultLanguage(languageCode) {
+		this.defaultLanguageCode = languageCode;
+	}
+	/**
+	* Sets the OAuth custom parameters to pass in an OAuth request for popup and redirect sign-in
+	* operations.
+	*
+	* @remarks
+	* For a detailed list, check the reserved required OAuth 2.0 parameters such as `client_id`,
+	* `redirect_uri`, `scope`, `response_type`, and `state` are not allowed and will be ignored.
+	*
+	* @param customOAuthParameters - The custom OAuth parameters to pass in the OAuth request.
+	*/
+	setCustomParameters(customOAuthParameters) {
+		this.customParameters = customOAuthParameters;
+		return this;
+	}
+	/**
+	* Retrieve the current list of {@link CustomParameters}.
+	*/
+	getCustomParameters() {
+		return this.customParameters;
+	}
+};
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Common code to all OAuth providers. This is separate from the
+* {@link OAuthProvider} so that child providers (like
+* {@link GoogleAuthProvider}) don't inherit the `credential` instance method.
+* Instead, they rely on a static `credential` method.
+*/
+var BaseOAuthProvider = class extends FederatedAuthProvider {
+	constructor() {
+		super(...arguments);
+		/** @internal */
+		this.scopes = [];
+	}
+	/**
+	* Add an OAuth scope to the credential.
+	*
+	* @param scope - Provider OAuth scope to add.
+	*/
+	addScope(scope) {
+		if (!this.scopes.includes(scope)) this.scopes.push(scope);
+		return this;
+	}
+	/**
+	* Retrieve the current list of OAuth scopes.
+	*/
+	getScopes() {
+		return [...this.scopes];
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for generating an {@link OAuthCredential} for {@link ProviderId}.FACEBOOK.
+*
+* @example
+* ```javascript
+* // Sign in using a redirect.
+* const provider = new FacebookAuthProvider();
+* // Start a sign in process for an unauthenticated user.
+* provider.addScope('user_birthday');
+* await signInWithRedirect(auth, provider);
+* // This will trigger a full page redirect away from your app
+*
+* // After returning from the redirect when your app initializes you can obtain the result
+* const result = await getRedirectResult(auth);
+* if (result) {
+*   // This is the signed-in user
+*   const user = result.user;
+*   // This gives you a Facebook Access Token.
+*   const credential = FacebookAuthProvider.credentialFromResult(result);
+*   const token = credential.accessToken;
+* }
+* ```
+*
+* @example
+* ```javascript
+* // Sign in using a popup.
+* const provider = new FacebookAuthProvider();
+* provider.addScope('user_birthday');
+* const result = await signInWithPopup(auth, provider);
+*
+* // The signed-in user info.
+* const user = result.user;
+* // This gives you a Facebook Access Token.
+* const credential = FacebookAuthProvider.credentialFromResult(result);
+* const token = credential.accessToken;
+* ```
+*
+* @public
+*/
+var FacebookAuthProvider = class FacebookAuthProvider extends BaseOAuthProvider {
+	constructor() {
+		super("facebook.com");
+	}
+	/**
+	* Creates a credential for Facebook.
+	*
+	* @example
+	* ```javascript
+	* // `event` from the Facebook auth.authResponseChange callback.
+	* const credential = FacebookAuthProvider.credential(event.authResponse.accessToken);
+	* const result = await signInWithCredential(credential);
+	* ```
+	*
+	* @param accessToken - Facebook access token.
+	*/
+	static credential(accessToken) {
+		return OAuthCredential._fromParams({
+			providerId: FacebookAuthProvider.PROVIDER_ID,
+			signInMethod: FacebookAuthProvider.FACEBOOK_SIGN_IN_METHOD,
+			accessToken
+		});
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link UserCredential}.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromResult(userCredential) {
+		return FacebookAuthProvider.credentialFromTaggedObject(userCredential);
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link AuthError} which was
+	* thrown during a sign-in, link, or reauthenticate operation.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromError(error) {
+		return FacebookAuthProvider.credentialFromTaggedObject(error.customData || {});
+	}
+	static credentialFromTaggedObject({ _tokenResponse: tokenResponse }) {
+		if (!tokenResponse || !("oauthAccessToken" in tokenResponse)) return null;
+		if (!tokenResponse.oauthAccessToken) return null;
+		try {
+			return FacebookAuthProvider.credential(tokenResponse.oauthAccessToken);
+		} catch {
+			return null;
+		}
+	}
+};
+/** Always set to {@link SignInMethod}.FACEBOOK. */
+FacebookAuthProvider.FACEBOOK_SIGN_IN_METHOD = "facebook.com";
+/** Always set to {@link ProviderId}.FACEBOOK. */
+FacebookAuthProvider.PROVIDER_ID = "facebook.com";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for generating an {@link OAuthCredential} for {@link ProviderId}.GOOGLE.
+*
+* @example
+* ```javascript
+* // Sign in using a redirect.
+* const provider = new GoogleAuthProvider();
+* // Start a sign in process for an unauthenticated user.
+* provider.addScope('profile');
+* provider.addScope('email');
+* await signInWithRedirect(auth, provider);
+* // This will trigger a full page redirect away from your app
+*
+* // After returning from the redirect when your app initializes you can obtain the result
+* const result = await getRedirectResult(auth);
+* if (result) {
+*   // This is the signed-in user
+*   const user = result.user;
+*   // This gives you a Google Access Token.
+*   const credential = GoogleAuthProvider.credentialFromResult(result);
+*   const token = credential.accessToken;
+* }
+* ```
+*
+* @example
+* ```javascript
+* // Sign in using a popup.
+* const provider = new GoogleAuthProvider();
+* provider.addScope('profile');
+* provider.addScope('email');
+* const result = await signInWithPopup(auth, provider);
+*
+* // The signed-in user info.
+* const user = result.user;
+* // This gives you a Google Access Token.
+* const credential = GoogleAuthProvider.credentialFromResult(result);
+* const token = credential.accessToken;
+* ```
+*
+* @public
+*/
+var GoogleAuthProvider = class GoogleAuthProvider extends BaseOAuthProvider {
+	constructor() {
+		super("google.com");
+		this.addScope("profile");
+	}
+	/**
+	* Creates a credential for Google. At least one of ID token and access token is required.
+	*
+	* @example
+	* ```javascript
+	* // \`googleUser\` from the onsuccess Google Sign In callback.
+	* const credential = GoogleAuthProvider.credential(googleUser.getAuthResponse().id_token);
+	* const result = await signInWithCredential(credential);
+	* ```
+	*
+	* @param idToken - Google ID token.
+	* @param accessToken - Google access token.
+	*/
+	static credential(idToken, accessToken) {
+		return OAuthCredential._fromParams({
+			providerId: GoogleAuthProvider.PROVIDER_ID,
+			signInMethod: GoogleAuthProvider.GOOGLE_SIGN_IN_METHOD,
+			idToken,
+			accessToken
+		});
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link UserCredential}.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromResult(userCredential) {
+		return GoogleAuthProvider.credentialFromTaggedObject(userCredential);
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link AuthError} which was
+	* thrown during a sign-in, link, or reauthenticate operation.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromError(error) {
+		return GoogleAuthProvider.credentialFromTaggedObject(error.customData || {});
+	}
+	static credentialFromTaggedObject({ _tokenResponse: tokenResponse }) {
+		if (!tokenResponse) return null;
+		const { oauthIdToken, oauthAccessToken } = tokenResponse;
+		if (!oauthIdToken && !oauthAccessToken) return null;
+		try {
+			return GoogleAuthProvider.credential(oauthIdToken, oauthAccessToken);
+		} catch {
+			return null;
+		}
+	}
+};
+/** Always set to {@link SignInMethod}.GOOGLE. */
+GoogleAuthProvider.GOOGLE_SIGN_IN_METHOD = "google.com";
+/** Always set to {@link ProviderId}.GOOGLE. */
+GoogleAuthProvider.PROVIDER_ID = "google.com";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for generating an {@link OAuthCredential} for {@link ProviderId}.GITHUB.
+*
+* @remarks
+* GitHub requires an OAuth 2.0 redirect, so you can either handle the redirect directly, or use
+* the {@link signInWithPopup} handler:
+*
+* @example
+* ```javascript
+* // Sign in using a redirect.
+* const provider = new GithubAuthProvider();
+* // Start a sign in process for an unauthenticated user.
+* provider.addScope('repo');
+* await signInWithRedirect(auth, provider);
+* // This will trigger a full page redirect away from your app
+*
+* // After returning from the redirect when your app initializes you can obtain the result
+* const result = await getRedirectResult(auth);
+* if (result) {
+*   // This is the signed-in user
+*   const user = result.user;
+*   // This gives you a GitHub Access Token.
+*   const credential = GithubAuthProvider.credentialFromResult(result);
+*   const token = credential.accessToken;
+* }
+* ```
+*
+* @example
+* ```javascript
+* // Sign in using a popup.
+* const provider = new GithubAuthProvider();
+* provider.addScope('repo');
+* const result = await signInWithPopup(auth, provider);
+*
+* // The signed-in user info.
+* const user = result.user;
+* // This gives you a GitHub Access Token.
+* const credential = GithubAuthProvider.credentialFromResult(result);
+* const token = credential.accessToken;
+* ```
+* @public
+*/
+var GithubAuthProvider = class GithubAuthProvider extends BaseOAuthProvider {
+	constructor() {
+		super("github.com");
+	}
+	/**
+	* Creates a credential for GitHub.
+	*
+	* @param accessToken - GitHub access token.
+	*/
+	static credential(accessToken) {
+		return OAuthCredential._fromParams({
+			providerId: GithubAuthProvider.PROVIDER_ID,
+			signInMethod: GithubAuthProvider.GITHUB_SIGN_IN_METHOD,
+			accessToken
+		});
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link UserCredential}.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromResult(userCredential) {
+		return GithubAuthProvider.credentialFromTaggedObject(userCredential);
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link AuthError} which was
+	* thrown during a sign-in, link, or reauthenticate operation.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromError(error) {
+		return GithubAuthProvider.credentialFromTaggedObject(error.customData || {});
+	}
+	static credentialFromTaggedObject({ _tokenResponse: tokenResponse }) {
+		if (!tokenResponse || !("oauthAccessToken" in tokenResponse)) return null;
+		if (!tokenResponse.oauthAccessToken) return null;
+		try {
+			return GithubAuthProvider.credential(tokenResponse.oauthAccessToken);
+		} catch {
+			return null;
+		}
+	}
+};
+/** Always set to {@link SignInMethod}.GITHUB. */
+GithubAuthProvider.GITHUB_SIGN_IN_METHOD = "github.com";
+/** Always set to {@link ProviderId}.GITHUB. */
+GithubAuthProvider.PROVIDER_ID = "github.com";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for generating an {@link OAuthCredential} for {@link ProviderId}.TWITTER.
+*
+* @example
+* ```javascript
+* // Sign in using a redirect.
+* const provider = new TwitterAuthProvider();
+* // Start a sign in process for an unauthenticated user.
+* await signInWithRedirect(auth, provider);
+* // This will trigger a full page redirect away from your app
+*
+* // After returning from the redirect when your app initializes you can obtain the result
+* const result = await getRedirectResult(auth);
+* if (result) {
+*   // This is the signed-in user
+*   const user = result.user;
+*   // This gives you a Twitter Access Token and Secret.
+*   const credential = TwitterAuthProvider.credentialFromResult(result);
+*   const token = credential.accessToken;
+*   const secret = credential.secret;
+* }
+* ```
+*
+* @example
+* ```javascript
+* // Sign in using a popup.
+* const provider = new TwitterAuthProvider();
+* const result = await signInWithPopup(auth, provider);
+*
+* // The signed-in user info.
+* const user = result.user;
+* // This gives you a Twitter Access Token and Secret.
+* const credential = TwitterAuthProvider.credentialFromResult(result);
+* const token = credential.accessToken;
+* const secret = credential.secret;
+* ```
+*
+* @public
+*/
+var TwitterAuthProvider = class TwitterAuthProvider extends BaseOAuthProvider {
+	constructor() {
+		super("twitter.com");
+	}
+	/**
+	* Creates a credential for Twitter.
+	*
+	* @param token - Twitter access token.
+	* @param secret - Twitter secret.
+	*/
+	static credential(token, secret) {
+		return OAuthCredential._fromParams({
+			providerId: TwitterAuthProvider.PROVIDER_ID,
+			signInMethod: TwitterAuthProvider.TWITTER_SIGN_IN_METHOD,
+			oauthToken: token,
+			oauthTokenSecret: secret
+		});
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link UserCredential}.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromResult(userCredential) {
+		return TwitterAuthProvider.credentialFromTaggedObject(userCredential);
+	}
+	/**
+	* Used to extract the underlying {@link OAuthCredential} from a {@link AuthError} which was
+	* thrown during a sign-in, link, or reauthenticate operation.
+	*
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromError(error) {
+		return TwitterAuthProvider.credentialFromTaggedObject(error.customData || {});
+	}
+	static credentialFromTaggedObject({ _tokenResponse: tokenResponse }) {
+		if (!tokenResponse) return null;
+		const { oauthAccessToken, oauthTokenSecret } = tokenResponse;
+		if (!oauthAccessToken || !oauthTokenSecret) return null;
+		try {
+			return TwitterAuthProvider.credential(oauthAccessToken, oauthTokenSecret);
+		} catch {
+			return null;
+		}
+	}
+};
+/** Always set to {@link SignInMethod}.TWITTER. */
+TwitterAuthProvider.TWITTER_SIGN_IN_METHOD = "twitter.com";
+/** Always set to {@link ProviderId}.TWITTER. */
+TwitterAuthProvider.PROVIDER_ID = "twitter.com";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var UserCredentialImpl = class UserCredentialImpl {
+	constructor(params) {
+		this.user = params.user;
+		this.providerId = params.providerId;
+		this._tokenResponse = params._tokenResponse;
+		this.operationType = params.operationType;
+	}
+	static async _fromIdTokenResponse(auth, operationType, idTokenResponse, isAnonymous = false) {
+		const user = await UserImpl._fromIdTokenResponse(auth, idTokenResponse, isAnonymous);
+		const providerId = providerIdForResponse(idTokenResponse);
+		return new UserCredentialImpl({
+			user,
+			providerId,
+			_tokenResponse: idTokenResponse,
+			operationType
+		});
+	}
+	static async _forOperation(user, operationType, response) {
+		await user._updateTokensIfNecessary(response, true);
+		const providerId = providerIdForResponse(response);
+		return new UserCredentialImpl({
+			user,
+			providerId,
+			_tokenResponse: response,
+			operationType
+		});
+	}
+};
+function providerIdForResponse(response) {
+	if (response.providerId) return response.providerId;
+	if ("phoneNumber" in response) return "phone";
+	return null;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var MultiFactorError = class MultiFactorError extends FirebaseError {
+	constructor(auth, error, operationType, user) {
+		super(error.code, error.message);
+		this.operationType = operationType;
+		this.user = user;
+		Object.setPrototypeOf(this, MultiFactorError.prototype);
+		this.customData = {
+			appName: auth.name,
+			tenantId: auth.tenantId ?? void 0,
+			_serverResponse: error.customData._serverResponse,
+			operationType
+		};
+	}
+	static _fromErrorAndOperation(auth, error, operationType, user) {
+		return new MultiFactorError(auth, error, operationType, user);
+	}
+};
+function _processCredentialSavingMfaContextIfNecessary(auth, operationType, credential, user) {
+	return (operationType === "reauthenticate" ? credential._getReauthenticationResolver(auth) : credential._getIdTokenResponse(auth)).catch((error) => {
+		if (error.code === `auth/multi-factor-auth-required`) throw MultiFactorError._fromErrorAndOperation(auth, error, operationType, user);
+		throw error;
+	});
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _link$1(user, credential, bypassAuthState = false) {
+	const response = await _logoutIfInvalidated(user, credential._linkToIdToken(user.auth, await user.getIdToken()), bypassAuthState);
+	return UserCredentialImpl._forOperation(user, "link", response);
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _reauthenticate(user, credential, bypassAuthState = false) {
+	const { auth } = user;
+	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
+	const operationType = "reauthenticate";
+	try {
+		const response = await _logoutIfInvalidated(user, _processCredentialSavingMfaContextIfNecessary(auth, operationType, credential, user), bypassAuthState);
+		_assert(response.idToken, auth, "internal-error");
+		const parsed = _parseToken(response.idToken);
+		_assert(parsed, auth, "internal-error");
+		const { sub: localId } = parsed;
+		_assert(user.uid === localId, auth, "user-mismatch");
+		return UserCredentialImpl._forOperation(user, operationType, response);
+	} catch (e) {
+		if (e?.code === `auth/user-not-found`) _fail(auth, "user-mismatch");
+		throw e;
+	}
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _signInWithCredential(auth, credential, bypassAuthState = false) {
+	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
+	const operationType = "signIn";
+	const response = await _processCredentialSavingMfaContextIfNecessary(auth, operationType, credential);
+	const userCredential = await UserCredentialImpl._fromIdTokenResponse(auth, operationType, response);
+	if (!bypassAuthState) await auth._updateCurrentUser(userCredential.user);
+	return userCredential;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Adds an observer for changes to the signed-in user's ID token.
+*
+* @remarks
+* This includes sign-in, sign-out, and token refresh events.
+* This will not be triggered automatically upon ID token expiration. Use {@link User.getIdToken} to refresh the ID token.
+*
+* @param auth - The {@link Auth} instance.
+* @param nextOrObserver - callback triggered on change.
+* @param error - Deprecated. This callback is never triggered. Errors
+* on signing in/out can be caught in promises returned from
+* sign-in/sign-out functions.
+* @param completed - Deprecated. This callback is never triggered.
+*
+* @public
+*/
+function onIdTokenChanged(auth, nextOrObserver, error, completed) {
+	return getModularInstance(auth).onIdTokenChanged(nextOrObserver, error, completed);
+}
+/**
+* Adds a blocking callback that runs before an auth state change
+* sets a new user.
+*
+* @param auth - The {@link Auth} instance.
+* @param callback - callback triggered before new user value is set.
+*   If this throws, it blocks the user from being set.
+* @param onAbort - callback triggered if a later `beforeAuthStateChanged()`
+*   callback throws, allowing you to undo any side effects.
+*/
+function beforeAuthStateChanged(auth, callback, onAbort) {
+	return getModularInstance(auth).beforeAuthStateChanged(callback, onAbort);
+}
+/**
+* Adds an observer for changes to the user's sign-in state.
+*
+* @remarks
+* To keep the old behavior, see {@link onIdTokenChanged}.
+*
+* @param auth - The {@link Auth} instance.
+* @param nextOrObserver - callback triggered on change.
+* @param error - Deprecated. This callback is never triggered. Errors
+* on signing in/out can be caught in promises returned from
+* sign-in/sign-out functions.
+* @param completed - Deprecated. This callback is never triggered.
+*
+* @public
+*/
+function onAuthStateChanged(auth, nextOrObserver, error, completed) {
+	return getModularInstance(auth).onAuthStateChanged(nextOrObserver, error, completed);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function startEnrollPhoneMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaEnrollment:start", _addTidIfNecessary(auth, request));
+}
+function finalizeEnrollPhoneMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaEnrollment:finalize", _addTidIfNecessary(auth, request));
+}
+function startEnrollTotpMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaEnrollment:start", _addTidIfNecessary(auth, request));
+}
+function finalizeEnrollTotpMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaEnrollment:finalize", _addTidIfNecessary(auth, request));
+}
+var STORAGE_AVAILABLE_KEY = "__sak";
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var BrowserPersistenceClass = class {
+	constructor(storageRetriever, type) {
+		this.storageRetriever = storageRetriever;
+		this.type = type;
+	}
+	_isAvailable() {
+		try {
+			if (!this.storage) return Promise.resolve(false);
+			this.storage.setItem(STORAGE_AVAILABLE_KEY, "1");
+			this.storage.removeItem(STORAGE_AVAILABLE_KEY);
+			return Promise.resolve(true);
+		} catch {
+			return Promise.resolve(false);
+		}
+	}
+	_set(key, value) {
+		this.storage.setItem(key, JSON.stringify(value));
+		return Promise.resolve();
+	}
+	_get(key) {
+		const json = this.storage.getItem(key);
+		return Promise.resolve(json ? JSON.parse(json) : null);
+	}
+	_remove(key) {
+		this.storage.removeItem(key);
+		return Promise.resolve();
+	}
+	get storage() {
+		return this.storageRetriever();
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var _POLLING_INTERVAL_MS$1 = 1e3;
+var IE10_LOCAL_STORAGE_SYNC_DELAY = 10;
+var BrowserLocalPersistence = class extends BrowserPersistenceClass {
+	constructor() {
+		super(() => window.localStorage, "LOCAL");
+		this.boundEventHandler = (event, poll) => this.onStorageEvent(event, poll);
+		this.listeners = {};
+		this.localCache = {};
+		this.pollTimer = null;
+		this.fallbackToPolling = _isMobileBrowser();
+		this._shouldAllowMigration = true;
+	}
+	forAllChangedKeys(cb) {
+		for (const key of Object.keys(this.listeners)) {
+			const newValue = this.storage.getItem(key);
+			const oldValue = this.localCache[key];
+			if (newValue !== oldValue) cb(key, oldValue, newValue);
+		}
+	}
+	onStorageEvent(event, poll = false) {
+		if (!event.key) {
+			this.forAllChangedKeys((key, _oldValue, newValue) => {
+				this.notifyListeners(key, newValue);
+			});
+			return;
+		}
+		const key = event.key;
+		if (poll) this.detachListener();
+		else this.stopPolling();
+		const triggerListeners = () => {
+			const storedValue = this.storage.getItem(key);
+			if (!poll && this.localCache[key] === storedValue) return;
+			this.notifyListeners(key, storedValue);
+		};
+		const storedValue = this.storage.getItem(key);
+		if (_isIE10() && storedValue !== event.newValue && event.newValue !== event.oldValue) setTimeout(triggerListeners, IE10_LOCAL_STORAGE_SYNC_DELAY);
+		else triggerListeners();
+	}
+	notifyListeners(key, value) {
+		this.localCache[key] = value;
+		const listeners = this.listeners[key];
+		if (listeners) for (const listener of Array.from(listeners)) listener(value ? JSON.parse(value) : value);
+	}
+	startPolling() {
+		this.stopPolling();
+		this.pollTimer = setInterval(() => {
+			this.forAllChangedKeys((key, oldValue, newValue) => {
+				this.onStorageEvent(new StorageEvent("storage", {
+					key,
+					oldValue,
+					newValue
+				}), true);
+			});
+		}, _POLLING_INTERVAL_MS$1);
+	}
+	stopPolling() {
+		if (this.pollTimer) {
+			clearInterval(this.pollTimer);
+			this.pollTimer = null;
+		}
+	}
+	attachListener() {
+		window.addEventListener("storage", this.boundEventHandler);
+	}
+	detachListener() {
+		window.removeEventListener("storage", this.boundEventHandler);
+	}
+	_addListener(key, listener) {
+		if (Object.keys(this.listeners).length === 0) {
+			if (this.fallbackToPolling) this.startPolling();
+			else this.attachListener();
+		}
+		if (!this.listeners[key]) {
+			this.listeners[key] = /* @__PURE__ */ new Set();
+			this.localCache[key] = this.storage.getItem(key);
+		}
+		this.listeners[key].add(listener);
+	}
+	_removeListener(key, listener) {
+		if (this.listeners[key]) {
+			this.listeners[key].delete(listener);
+			if (this.listeners[key].size === 0) delete this.listeners[key];
+		}
+		if (Object.keys(this.listeners).length === 0) {
+			this.detachListener();
+			this.stopPolling();
+		}
+	}
+	async _set(key, value) {
+		await super._set(key, value);
+		this.localCache[key] = JSON.stringify(value);
+	}
+	async _get(key) {
+		const value = await super._get(key);
+		this.localCache[key] = JSON.stringify(value);
+		return value;
+	}
+	async _remove(key) {
+		await super._remove(key);
+		delete this.localCache[key];
+	}
+};
+BrowserLocalPersistence.type = "LOCAL";
+/**
+* An implementation of {@link Persistence} of type `LOCAL` using `localStorage`
+* for the underlying storage.
+*
+* @public
+*/
+var browserLocalPersistence = BrowserLocalPersistence;
+/**
+* @license
+* Copyright 2025 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var POLLING_INTERVAL_MS = 1e3;
+function getDocumentCookie(name) {
+	const escapedName = name.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+	const matcher = RegExp(`${escapedName}=([^;]+)`);
+	return document.cookie.match(matcher)?.[1] ?? null;
+}
+function getCookieName(key) {
+	return `${window.location.protocol === "http:" ? "__dev_" : "__HOST-"}FIREBASE_${key.split(":")[3]}`;
+}
+var CookiePersistence = class {
+	constructor() {
+		this.type = "COOKIE";
+		this.listenerUnsubscribes = /* @__PURE__ */ new Map();
+	}
+	_getFinalTarget(originalUrl) {
+		const url = new URL(`${window.location.origin}/__cookies__`);
+		url.searchParams.set("finalTarget", originalUrl);
+		return url;
+	}
+	async _isAvailable() {
+		if (typeof isSecureContext === "boolean" && !isSecureContext) return false;
+		if (typeof navigator === "undefined" || typeof document === "undefined") return false;
+		return navigator.cookieEnabled ?? true;
+	}
+	async _set(_key, _value) {}
+	async _get(key) {
+		if (!this._isAvailable()) return null;
+		const name = getCookieName(key);
+		if (window.cookieStore) return (await window.cookieStore.get(name))?.value;
+		return getDocumentCookie(name);
+	}
+	async _remove(key) {
+		if (!this._isAvailable()) return;
+		if (!await this._get(key)) return;
+		const name = getCookieName(key);
+		document.cookie = `${name}=;Max-Age=34560000;Partitioned;Secure;SameSite=Strict;Path=/;Priority=High`;
+		await fetch(`/__cookies__`, { method: "DELETE" }).catch(() => void 0);
+	}
+	_addListener(key, listener) {
+		if (!this._isAvailable()) return;
+		const name = getCookieName(key);
+		if (window.cookieStore) {
+			const cb = ((event) => {
+				const changedCookie = event.changed.find((change) => change.name === name);
+				if (changedCookie) listener(changedCookie.value);
+				if (event.deleted.find((change) => change.name === name)) listener(null);
+			});
+			const unsubscribe = () => window.cookieStore.removeEventListener("change", cb);
+			this.listenerUnsubscribes.set(listener, unsubscribe);
+			return window.cookieStore.addEventListener("change", cb);
+		}
+		let lastValue = getDocumentCookie(name);
+		const interval = setInterval(() => {
+			const currentValue = getDocumentCookie(name);
+			if (currentValue !== lastValue) {
+				listener(currentValue);
+				lastValue = currentValue;
+			}
+		}, POLLING_INTERVAL_MS);
+		const unsubscribe = () => clearInterval(interval);
+		this.listenerUnsubscribes.set(listener, unsubscribe);
+	}
+	_removeListener(_key, listener) {
+		const unsubscribe = this.listenerUnsubscribes.get(listener);
+		if (!unsubscribe) return;
+		unsubscribe();
+		this.listenerUnsubscribes.delete(listener);
+	}
+};
+CookiePersistence.type = "COOKIE";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var BrowserSessionPersistence = class extends BrowserPersistenceClass {
+	constructor() {
+		super(() => window.sessionStorage, "SESSION");
+	}
+	_addListener(_key, _listener) {}
+	_removeListener(_key, _listener) {}
+};
+BrowserSessionPersistence.type = "SESSION";
+/**
+* An implementation of {@link Persistence} of `SESSION` using `sessionStorage`
+* for the underlying storage.
+*
+* @public
+*/
+var browserSessionPersistence = BrowserSessionPersistence;
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Shim for Promise.allSettled, note the slightly different format of `fulfilled` vs `status`.
+*
+* @param promises - Array of promises to wait on.
+*/
+function _allSettled(promises) {
+	return Promise.all(promises.map(async (promise) => {
+		try {
+			return {
+				fulfilled: true,
+				value: await promise
+			};
+		} catch (reason) {
+			return {
+				fulfilled: false,
+				reason
+			};
+		}
+	}));
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Interface class for receiving messages.
+*
+*/
+var Receiver = class Receiver {
+	constructor(eventTarget) {
+		this.eventTarget = eventTarget;
+		this.handlersMap = {};
+		this.boundEventHandler = this.handleEvent.bind(this);
+	}
+	/**
+	* Obtain an instance of a Receiver for a given event target, if none exists it will be created.
+	*
+	* @param eventTarget - An event target (such as window or self) through which the underlying
+	* messages will be received.
+	*/
+	static _getInstance(eventTarget) {
+		const existingInstance = this.receivers.find((receiver) => receiver.isListeningto(eventTarget));
+		if (existingInstance) return existingInstance;
+		const newInstance = new Receiver(eventTarget);
+		this.receivers.push(newInstance);
+		return newInstance;
+	}
+	isListeningto(eventTarget) {
+		return this.eventTarget === eventTarget;
+	}
+	/**
+	* Fans out a MessageEvent to the appropriate listeners.
+	*
+	* @remarks
+	* Sends an {@link Status.ACK} upon receipt and a {@link Status.DONE} once all handlers have
+	* finished processing.
+	*
+	* @param event - The MessageEvent.
+	*
+	*/
+	async handleEvent(event) {
+		const messageEvent = event;
+		const { eventId, eventType, data } = messageEvent.data;
+		const handlers = this.handlersMap[eventType];
+		if (!handlers?.size) return;
+		messageEvent.ports[0].postMessage({
+			status: "ack",
+			eventId,
+			eventType
+		});
+		const response = await _allSettled(Array.from(handlers).map(async (handler) => handler(messageEvent.origin, data)));
+		messageEvent.ports[0].postMessage({
+			status: "done",
+			eventId,
+			eventType,
+			response
+		});
+	}
+	/**
+	* Subscribe an event handler for a particular event.
+	*
+	* @param eventType - Event name to subscribe to.
+	* @param eventHandler - The event handler which should receive the events.
+	*
+	*/
+	_subscribe(eventType, eventHandler) {
+		if (Object.keys(this.handlersMap).length === 0) this.eventTarget.addEventListener("message", this.boundEventHandler);
+		if (!this.handlersMap[eventType]) this.handlersMap[eventType] = /* @__PURE__ */ new Set();
+		this.handlersMap[eventType].add(eventHandler);
+	}
+	/**
+	* Unsubscribe an event handler from a particular event.
+	*
+	* @param eventType - Event name to unsubscribe from.
+	* @param eventHandler - Optional event handler, if none provided, unsubscribe all handlers on this event.
+	*
+	*/
+	_unsubscribe(eventType, eventHandler) {
+		if (this.handlersMap[eventType] && eventHandler) this.handlersMap[eventType].delete(eventHandler);
+		if (!eventHandler || this.handlersMap[eventType].size === 0) delete this.handlersMap[eventType];
+		if (Object.keys(this.handlersMap).length === 0) this.eventTarget.removeEventListener("message", this.boundEventHandler);
+	}
+};
+Receiver.receivers = [];
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _generateEventId(prefix = "", digits = 10) {
+	let random = "";
+	for (let i = 0; i < digits; i++) random += Math.floor(Math.random() * 10);
+	return prefix + random;
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Interface for sending messages and waiting for a completion response.
+*
+*/
+var Sender = class {
+	constructor(target) {
+		this.target = target;
+		this.handlers = /* @__PURE__ */ new Set();
+	}
+	/**
+	* Unsubscribe the handler and remove it from our tracking Set.
+	*
+	* @param handler - The handler to unsubscribe.
+	*/
+	removeMessageHandler(handler) {
+		if (handler.messageChannel) {
+			handler.messageChannel.port1.removeEventListener("message", handler.onMessage);
+			handler.messageChannel.port1.close();
+		}
+		this.handlers.delete(handler);
+	}
+	/**
+	* Send a message to the Receiver located at {@link target}.
+	*
+	* @remarks
+	* We'll first wait a bit for an ACK , if we get one we will wait significantly longer until the
+	* receiver has had a chance to fully process the event.
+	*
+	* @param eventType - Type of event to send.
+	* @param data - The payload of the event.
+	* @param timeout - Timeout for waiting on an ACK from the receiver.
+	*
+	* @returns An array of settled promises from all the handlers that were listening on the receiver.
+	*/
+	async _send(eventType, data, timeout = 50) {
+		const messageChannel = typeof MessageChannel !== "undefined" ? new MessageChannel() : null;
+		if (!messageChannel) throw new Error("connection_unavailable");
+		let completionTimer;
+		let handler;
+		return new Promise((resolve, reject) => {
+			const eventId = _generateEventId("", 20);
+			messageChannel.port1.start();
+			const ackTimer = setTimeout(() => {
+				reject(/* @__PURE__ */ new Error("unsupported_event"));
+			}, timeout);
+			handler = {
+				messageChannel,
+				onMessage(event) {
+					const messageEvent = event;
+					if (messageEvent.data.eventId !== eventId) return;
+					switch (messageEvent.data.status) {
+						case "ack":
+							clearTimeout(ackTimer);
+							completionTimer = setTimeout(() => {
+								reject(/* @__PURE__ */ new Error("timeout"));
+							}, 3e3);
+							break;
+						case "done":
+							clearTimeout(completionTimer);
+							resolve(messageEvent.data.response);
+							break;
+						default:
+							clearTimeout(ackTimer);
+							clearTimeout(completionTimer);
+							reject(/* @__PURE__ */ new Error("invalid_response"));
+					}
+				}
+			};
+			this.handlers.add(handler);
+			messageChannel.port1.addEventListener("message", handler.onMessage);
+			this.target.postMessage({
+				eventType,
+				eventId,
+				data
+			}, [messageChannel.port2]);
+		}).finally(() => {
+			if (handler) this.removeMessageHandler(handler);
+		});
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Lazy accessor for window, since the compat layer won't tree shake this out,
+* we need to make sure not to mess with window unless we have to
+*/
+function _window() {
+	return window;
+}
+function _setWindowLocation(url) {
+	_window().location.href = url;
+}
+/**
+* @license
+* Copyright 2020 Google LLC.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function _isWorker() {
+	return typeof _window()["WorkerGlobalScope"] !== "undefined" && typeof _window()["importScripts"] === "function";
+}
+async function _getActiveServiceWorker() {
+	if (!navigator?.serviceWorker) return null;
+	try {
+		return (await navigator.serviceWorker.ready).active;
+	} catch {
+		return null;
+	}
+}
+function _getServiceWorkerController() {
+	return navigator?.serviceWorker?.controller || null;
+}
+function _getWorkerGlobalScope() {
+	return _isWorker() ? self : null;
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var DB_NAME = "firebaseLocalStorageDb";
+var DB_VERSION = 1;
+var DB_OBJECTSTORE_NAME = "firebaseLocalStorage";
+var DB_DATA_KEYPATH = "fbase_key";
+var _BROADCAST_CHANNEL_NAME = "firebase:auth:idb";
+var _POLLING_INTERVAL_MS = 800;
+var _TRANSACTION_RETRY_COUNT = 3;
+/**
+* Short timeout scoped to the `readwrite` availability probe in `_isAvailable()`.
+* Matches `_POLLING_INTERVAL_MS` so that if a background tab is suspended while
+* holding a `readonly` poll transaction that blocks `readwrite` transactions
+* (#10540), the startup probe fails fast and aborts its queued transaction in
+* under a second without blocking fallback or user loading.
+*/
+var _DB_PROBE_TIMEOUT_MS = 800;
+/**
+* Timeout for opening the database and regular IndexedDB read/write requests.
+* Kept at multiple seconds to accommodate cold `indexedDB.open()` or slow disk
+* I/O on low-end devices without premature timeouts.
+*/
+var _DB_TIMEOUT_MS = 2500;
+var DB_TIMEOUT_ERROR = "DB_TIMEOUT";
+/**
+* Promise wrapper for IDBRequest
+*
+* Unfortunately we can't cleanly extend Promise<T> since promises are not callable in ES6
+*
+*/
+var DBPromise = class {
+	constructor(request) {
+		this.request = request;
+	}
+	toPromise(timeoutMs = _DB_TIMEOUT_MS) {
+		return new Promise((resolve, reject) => {
+			let settled = false;
+			const timer = setTimeout(() => {
+				if (!settled) {
+					settled = true;
+					try {
+						this.request.transaction?.abort();
+					} catch {}
+					reject(/* @__PURE__ */ new Error(DB_TIMEOUT_ERROR));
+				}
+			}, timeoutMs);
+			this.request.addEventListener("success", () => {
+				if (!settled) {
+					settled = true;
+					clearTimeout(timer);
+					resolve(this.request.result);
+				}
+			});
+			this.request.addEventListener("error", () => {
+				if (!settled) {
+					settled = true;
+					clearTimeout(timer);
+					reject(this.request.error);
+				}
+			});
+		});
+	}
+};
+function getObjectStore(db, isReadWrite) {
+	return db.transaction([DB_OBJECTSTORE_NAME], isReadWrite ? "readwrite" : "readonly").objectStore(DB_OBJECTSTORE_NAME);
+}
+function _deleteDatabase() {
+	return new DBPromise(indexedDB.deleteDatabase(DB_NAME)).toPromise();
+}
+function _openDatabase() {
+	const request = indexedDB.open(DB_NAME, DB_VERSION);
+	return new Promise((resolve, reject) => {
+		let settled = false;
+		const timer = setTimeout(() => {
+			if (!settled) {
+				settled = true;
+				reject(/* @__PURE__ */ new Error(DB_TIMEOUT_ERROR));
+			}
+		}, _DB_TIMEOUT_MS);
+		request.addEventListener("error", () => {
+			if (!settled) {
+				settled = true;
+				clearTimeout(timer);
+				reject(request.error);
+			}
+		});
+		request.addEventListener("upgradeneeded", () => {
+			const db = request.result;
+			try {
+				db.createObjectStore(DB_OBJECTSTORE_NAME, { keyPath: DB_DATA_KEYPATH });
+			} catch (e) {
+				if (!settled) {
+					settled = true;
+					clearTimeout(timer);
+					reject(e);
+				}
+			}
+		});
+		request.addEventListener("success", async () => {
+			const db = request.result;
+			if (settled) {
+				db.close();
+				return;
+			}
+			clearTimeout(timer);
+			if (!db.objectStoreNames.contains(DB_OBJECTSTORE_NAME)) {
+				db.close();
+				try {
+					await _deleteDatabase();
+					const reopenedDb = await _openDatabase();
+					settled = true;
+					resolve(reopenedDb);
+				} catch (e) {
+					if (!settled) {
+						settled = true;
+						reject(e);
+					}
+				}
+			} else {
+				settled = true;
+				resolve(db);
+			}
+		});
+	});
+}
+async function _putObject(db, key, value, timeoutMs = _DB_TIMEOUT_MS) {
+	return new DBPromise(getObjectStore(db, true).put({
+		[DB_DATA_KEYPATH]: key,
+		value
+	})).toPromise(timeoutMs);
+}
+async function getObject(db, key) {
+	const data = await new DBPromise(getObjectStore(db, false).get(key)).toPromise();
+	return data === void 0 ? null : data.value;
+}
+function _deleteObject(db, key, timeoutMs = _DB_TIMEOUT_MS) {
+	return new DBPromise(getObjectStore(db, true).delete(key)).toPromise(timeoutMs);
+}
+function createTransactionAbortError(tx) {
+	if (tx.error) return tx.error;
+	return typeof DOMException === "function" ? new DOMException("Transaction aborted", "AbortError") : /* @__PURE__ */ new Error("Transaction aborted");
+}
+function hasValueChanged(existing, value) {
+	if (existing === void 0) return true;
+	try {
+		return JSON.stringify(existing.value) !== JSON.stringify(value);
+	} catch {
+		return true;
+	}
+}
+function mutateObjectAndDetectChange(db, key, mutate, timeoutMs = _DB_TIMEOUT_MS) {
+	const tx = db.transaction([DB_OBJECTSTORE_NAME], "readwrite");
+	const store = tx.objectStore(DB_OBJECTSTORE_NAME);
+	return new Promise((resolve, reject) => {
+		let settled = false;
+		let writeSucceeded = false;
+		let outcome = {
+			changed: true,
+			skipped: false,
+			existingValue: null
+		};
+		const timer = setTimeout(() => {
+			if (!settled) {
+				settled = true;
+				try {
+					tx.abort();
+				} catch {}
+				reject(/* @__PURE__ */ new Error(DB_TIMEOUT_ERROR));
+			}
+		}, timeoutMs);
+		const finish = (result) => {
+			if (!settled) {
+				settled = true;
+				clearTimeout(timer);
+				resolve(result);
+			}
+		};
+		const fail = (err) => {
+			if (!settled) {
+				settled = true;
+				clearTimeout(timer);
+				reject(err);
+			}
+		};
+		try {
+			tx.addEventListener("complete", () => {
+				if (writeSucceeded) finish(outcome);
+			});
+			tx.addEventListener("error", () => fail(tx.error ?? /* @__PURE__ */ new Error("IndexedDB transaction error")));
+			tx.addEventListener("abort", () => fail(createTransactionAbortError(tx)));
+			const getRequest = store.get(key);
+			getRequest.addEventListener("error", () => fail(getRequest.error));
+			getRequest.addEventListener("success", () => {
+				if (settled) return;
+				try {
+					const existing = getRequest.result;
+					const existingValue = existing?.value ?? null;
+					const { request, changed } = mutate(store, existing);
+					if (!request) {
+						outcome = {
+							changed: false,
+							skipped: true,
+							existingValue
+						};
+						writeSucceeded = true;
+						return;
+					}
+					outcome = {
+						changed,
+						skipped: false,
+						existingValue
+					};
+					request.addEventListener("error", () => fail(request.error));
+					request.addEventListener("success", () => {
+						writeSucceeded = true;
+					});
+				} catch (e) {
+					try {
+						tx.abort();
+					} catch {}
+					fail(e);
+				}
+			});
+		} catch (e) {
+			fail(e);
+		}
+	});
+}
+var IndexedDBLocalPersistence = class {
+	resumeSync() {
+		this.isClosing = false;
+		if (Object.keys(this.listeners).length > 0) {
+			this.startSync();
+			this.schedulePoll();
+		}
+	}
+	registerLifecycleListeners() {
+		if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+			window.addEventListener("pagehide", this.onPageHide);
+			window.addEventListener("pageshow", this.onPageShow);
+			window.addEventListener("focus", this.onFocus);
+		}
+		if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("visibilitychange", this.onVisibilityChange);
+	}
+	unregisterLifecycleListeners() {
+		if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+			window.removeEventListener("pagehide", this.onPageHide);
+			window.removeEventListener("pageshow", this.onPageShow);
+			window.removeEventListener("focus", this.onFocus);
+		}
+		if (typeof document !== "undefined" && typeof document.removeEventListener === "function") document.removeEventListener("visibilitychange", this.onVisibilityChange);
+	}
+	constructor() {
+		this.type = "LOCAL";
+		this.dbPromise = null;
+		this._shouldAllowMigration = true;
+		this.listeners = {};
+		this.localCache = {};
+		this.pollTimer = null;
+		this.broadcastChannel = null;
+		this.activePollPromise = null;
+		this.pollQueued = false;
+		this.pollPendingAfterWrite = false;
+		this.pollGeneration = 0;
+		this.isClosing = false;
+		this.pendingWrites = 0;
+		this.receiver = null;
+		this.sender = null;
+		this.serviceWorkerReceiverAvailable = false;
+		this.activeServiceWorker = null;
+		this.onPageHide = () => {
+			this.isClosing = true;
+			this.stopSync();
+			if (this.dbPromise) {
+				this.dbPromise.then((db) => db.close()).catch(() => {});
+				this.dbPromise = null;
+			}
+		};
+		this.onPageShow = () => {
+			if (this.isClosing) this.resumeSync();
+		};
+		this.onVisibilityChange = () => {
+			if (typeof document !== "undefined" && document.visibilityState === "visible" && Object.keys(this.listeners).length > 0) {
+				if (this.isClosing) this.resumeSync();
+				else if (this.broadcastChannel) this.schedulePoll();
+			}
+		};
+		this.onFocus = () => {
+			if (!this.isClosing && this.broadcastChannel && !this.activePollPromise && Object.keys(this.listeners).length > 0) this.schedulePoll();
+		};
+		this._workerInitializationPromise = this.initializeServiceWorkerMessaging().then(() => {}, () => {});
+	}
+	async _openDb() {
+		if (this.dbPromise) return this.dbPromise;
+		const dbPromise = _openDatabase();
+		this.dbPromise = dbPromise;
+		dbPromise.catch(() => {
+			if (this.dbPromise === dbPromise) this.dbPromise = null;
+		});
+		return dbPromise;
+	}
+	async _withRetries(op, shouldContinue = () => true) {
+		let numAttempts = 0;
+		while (true) {
+			if (!shouldContinue()) return;
+			let db;
+			let dbPromiseBeforeOp = null;
+			try {
+				const openPromise = this._openDb();
+				dbPromiseBeforeOp = this.dbPromise;
+				db = await openPromise;
+				if (!shouldContinue()) return;
+				return await op(db);
+			} catch (e) {
+				if (db) {
+					db.close();
+					if (dbPromiseBeforeOp && this.dbPromise === dbPromiseBeforeOp) this.dbPromise = null;
+				} else if (this.dbPromise && this.dbPromise === dbPromiseBeforeOp) {
+					const currentDbPromise = this.dbPromise;
+					this.dbPromise = null;
+					try {
+						(await currentDbPromise).close();
+					} catch {}
+				}
+				if (e instanceof Error && e.message === DB_TIMEOUT_ERROR || !shouldContinue() || numAttempts++ > _TRANSACTION_RETRY_COUNT) throw e;
+			}
+		}
+	}
+	/**
+	* IndexedDB events do not propagate from the main window to the worker context.  We rely on a
+	* postMessage interface to send these events to the worker ourselves.
+	*/
+	async initializeServiceWorkerMessaging() {
+		return _isWorker() ? this.initializeReceiver() : this.initializeSender();
+	}
+	/**
+	* As the worker we should listen to events from the main window.
+	*/
+	async initializeReceiver() {
+		this.receiver = Receiver._getInstance(_getWorkerGlobalScope());
+		this.receiver._subscribe("keyChanged", async (_origin, data) => {
+			return { keyProcessed: (await this._poll()).includes(data.key) };
+		});
+		this.receiver._subscribe("ping", async (_origin, _data) => {
+			return ["keyChanged"];
+		});
+	}
+	/**
+	* As the main window, we should let the worker know when keys change (set and remove).
+	*
+	* @remarks
+	* {@link https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/ready | ServiceWorkerContainer.ready}
+	* may not resolve.
+	*/
+	async initializeSender() {
+		this.activeServiceWorker = await _getActiveServiceWorker();
+		if (!this.activeServiceWorker) return;
+		this.sender = new Sender(this.activeServiceWorker);
+		const results = await this.sender._send("ping", {}, 800);
+		if (!results) return;
+		if (results[0]?.fulfilled && results[0]?.value.includes("keyChanged")) this.serviceWorkerReceiverAvailable = true;
+	}
+	/**
+	* Let the worker know about a changed key, the exact key doesn't technically matter since the
+	* worker will just trigger a full sync anyway.
+	*
+	* @remarks
+	* For now, we only support one service worker per page.
+	*
+	* @param key - Storage key which changed.
+	*/
+	async notifyServiceWorker(key) {
+		if (!this.sender || !this.activeServiceWorker || _getServiceWorkerController() !== this.activeServiceWorker) return;
+		try {
+			await this.sender._send("keyChanged", { key }, this.serviceWorkerReceiverAvailable ? 800 : 50);
+		} catch {}
+	}
+	async _probeAvailability() {
+		try {
+			if (typeof indexedDB === "undefined" || !indexedDB) return {
+				available: false,
+				timedOut: false
+			};
+			await this._withRetries(async (db) => {
+				await _putObject(db, STORAGE_AVAILABLE_KEY, "1", _DB_PROBE_TIMEOUT_MS);
+				await _deleteObject(db, STORAGE_AVAILABLE_KEY, _DB_PROBE_TIMEOUT_MS);
+			});
+			return {
+				available: true,
+				timedOut: false
+			};
+		} catch (e) {
+			return {
+				available: false,
+				timedOut: e instanceof Error && e.message === DB_TIMEOUT_ERROR
+			};
+		}
+	}
+	async _isAvailable() {
+		const { available } = await this._probeAvailability();
+		return available;
+	}
+	async _withPendingWrite(write) {
+		this.pendingWrites++;
+		try {
+			return await write();
+		} finally {
+			this.pendingWrites--;
+			if (this.pendingWrites === 0 && this.pollPendingAfterWrite) {
+				this.pollPendingAfterWrite = false;
+				if (!this.isClosing && Object.keys(this.listeners).length > 0) this.schedulePoll();
+			}
+		}
+	}
+	async _set(key, value) {
+		if ((await this._withPendingWrite(async () => {
+			const res = await this._withRetries((db) => mutateObjectAndDetectChange(db, key, (store, existing) => ({
+				changed: hasValueChanged(existing, value),
+				request: store.put({
+					[DB_DATA_KEYPATH]: key,
+					value
+				})
+			})));
+			this.localCache[key] = value;
+			return res;
+		})).changed) this.notifyBroadcastChannel(key);
+		return this.notifyServiceWorker(key);
+	}
+	async _setIf(key, value, condition) {
+		const outcome = await this._withPendingWrite(async () => {
+			const res = await this._withRetries((db) => mutateObjectAndDetectChange(db, key, (store, existing) => {
+				if (!condition(existing?.value ?? null)) return {
+					request: null,
+					changed: false
+				};
+				return {
+					changed: hasValueChanged(existing, value),
+					request: store.put({
+						[DB_DATA_KEYPATH]: key,
+						value
+					})
+				};
+			}));
+			this.localCache[key] = res.skipped ? res.existingValue : value;
+			return res;
+		});
+		if (outcome.skipped) return {
+			persisted: false,
+			existingValue: outcome.existingValue
+		};
+		if (outcome.changed) this.notifyBroadcastChannel(key);
+		await this.notifyServiceWorker(key);
+		return { persisted: true };
+	}
+	async _get(key) {
+		try {
+			const obj = await this._withRetries((db) => getObject(db, key));
+			this.localCache[key] = obj;
+			return obj;
+		} catch (e) {
+			if (e instanceof Error && e.message === DB_TIMEOUT_ERROR && Object.prototype.hasOwnProperty.call(this.localCache, key)) return this.localCache[key];
+			throw e;
+		}
+	}
+	async _remove(key) {
+		if ((await this._withPendingWrite(async () => {
+			const res = await this._withRetries((db) => mutateObjectAndDetectChange(db, key, (store, existing) => ({
+				changed: existing !== void 0,
+				request: store.delete(key)
+			})));
+			delete this.localCache[key];
+			return res;
+		})).changed) this.notifyBroadcastChannel(key);
+		return this.notifyServiceWorker(key);
+	}
+	async _poll() {
+		if (this.isClosing) return [];
+		if (this.pendingWrites !== 0) {
+			this.pollPendingAfterWrite = true;
+			return [];
+		}
+		const generation = this.pollGeneration;
+		try {
+			const result = await this._withRetries((db) => {
+				return new DBPromise(getObjectStore(db, false).getAll()).toPromise();
+			}, () => !this.isClosing && generation === this.pollGeneration);
+			if (this.isClosing || generation !== this.pollGeneration) return [];
+			if (!result) return [];
+			if (this.pendingWrites !== 0) {
+				this.pollPendingAfterWrite = true;
+				return [];
+			}
+			const keys = [];
+			const keysInResult = /* @__PURE__ */ new Set();
+			if (result.length !== 0) for (const { fbase_key: key, value } of result) {
+				keysInResult.add(key);
+				if (JSON.stringify(this.localCache[key]) !== JSON.stringify(value)) {
+					this.notifyListeners(key, value);
+					keys.push(key);
+				}
+			}
+			for (const localKey of Object.keys(this.localCache)) if (this.localCache[localKey] && !keysInResult.has(localKey)) {
+				this.notifyListeners(localKey, null);
+				keys.push(localKey);
+			}
+			return keys;
+		} catch (e) {
+			if (!this.isClosing && generation === this.pollGeneration) _logWarn(`Firebase Auth cross-tab polling failed with error: ${e}`);
+			return [];
+		}
+	}
+	notifyListeners(key, newValue) {
+		this.localCache[key] = newValue;
+		const listeners = this.listeners[key];
+		if (listeners) for (const listener of Array.from(listeners)) listener(newValue);
+	}
+	schedulePoll() {
+		if (this.isClosing || Object.keys(this.listeners).length === 0) return;
+		if (this.activePollPromise) {
+			this.pollQueued = true;
+			return;
+		}
+		this.activePollPromise = this._poll().then(() => {}).finally(() => {
+			this.activePollPromise = null;
+			if (this.pollQueued && !this.isClosing && Object.keys(this.listeners).length > 0) {
+				this.pollQueued = false;
+				this.schedulePoll();
+			}
+		});
+	}
+	startBroadcastChannel() {
+		if (typeof BroadcastChannel !== "function") return false;
+		try {
+			const channel = new BroadcastChannel(_BROADCAST_CHANNEL_NAME);
+			channel.onmessage = (event) => {
+				const changedKey = event.data?.key;
+				if (typeof changedKey === "string" && !Object.prototype.hasOwnProperty.call(this.listeners, changedKey)) return;
+				this.schedulePoll();
+			};
+			this.broadcastChannel = channel;
+			return true;
+		} catch {
+			return false;
+		}
+	}
+	stopBroadcastChannel() {
+		if (this.broadcastChannel) {
+			this.broadcastChannel.onmessage = null;
+			this.broadcastChannel.close();
+			this.broadcastChannel = null;
+		}
+	}
+	notifyBroadcastChannel(key) {
+		if (typeof BroadcastChannel !== "function") return;
+		try {
+			if (this.broadcastChannel) this.broadcastChannel.postMessage({ key });
+			else {
+				const channel = new BroadcastChannel(_BROADCAST_CHANNEL_NAME);
+				try {
+					channel.postMessage({ key });
+				} finally {
+					channel.close();
+				}
+			}
+		} catch {}
+	}
+	startSync() {
+		this.stopSync();
+		if (this.startBroadcastChannel()) return;
+		this.startPolling();
+	}
+	stopSync() {
+		this.pollGeneration++;
+		this.stopBroadcastChannel();
+		this.stopPolling();
+		this.pollQueued = false;
+		this.pollPendingAfterWrite = false;
+	}
+	startPolling() {
+		this.stopPolling();
+		this.pollTimer = setInterval(() => {
+			if (!this.activePollPromise) this.schedulePoll();
+		}, _POLLING_INTERVAL_MS);
+	}
+	stopPolling() {
+		if (this.pollTimer) {
+			clearInterval(this.pollTimer);
+			this.pollTimer = null;
+		}
+	}
+	_addListener(key, listener) {
+		if (Object.keys(this.listeners).length === 0) {
+			this.isClosing = false;
+			this.startSync();
+			this.registerLifecycleListeners();
+		}
+		if (!this.listeners[key]) {
+			this.listeners[key] = /* @__PURE__ */ new Set();
+			if (!(key in this.localCache)) this._get(key).catch(() => {});
+		}
+		this.listeners[key].add(listener);
+	}
+	_removeListener(key, listener) {
+		if (this.listeners[key]) {
+			this.listeners[key].delete(listener);
+			if (this.listeners[key].size === 0) delete this.listeners[key];
+		}
+		if (Object.keys(this.listeners).length === 0) {
+			this.stopSync();
+			this.unregisterLifecycleListeners();
+		}
+	}
+};
+IndexedDBLocalPersistence.type = "LOCAL";
+/**
+* An implementation of {@link Persistence} of type `LOCAL` using `indexedDB`
+* for the underlying storage.
+*
+* @public
+*/
+var indexedDBLocalPersistence = IndexedDBLocalPersistence;
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function startSignInPhoneMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaSignIn:start", _addTidIfNecessary(auth, request));
+}
+function finalizeSignInPhoneMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaSignIn:finalize", _addTidIfNecessary(auth, request));
+}
+function finalizeSignInTotpMfa(auth, request) {
+	return _performApiRequest(auth, "POST", "/v2/accounts/mfaSignIn:finalize", _addTidIfNecessary(auth, request));
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+_generateCallbackName("rcb");
+new Delay(3e4, 6e4);
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var RECAPTCHA_VERIFIER_TYPE = "recaptcha";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Returns a verification ID to be used in conjunction with the SMS code that is sent.
+*
+*/
+async function _verifyPhoneNumber(auth, options, verifier) {
+	if (!auth._getRecaptchaConfig()) try {
+		await _initializeRecaptchaConfig(auth);
+	} catch (error) {
+		console.log("Failed to initialize reCAPTCHA Enterprise config. Triggering the reCAPTCHA v2 verification.");
+	}
+	try {
+		let phoneInfoOptions;
+		if (typeof options === "string") phoneInfoOptions = { phoneNumber: options };
+		else phoneInfoOptions = options;
+		if ("session" in phoneInfoOptions) {
+			const session = phoneInfoOptions.session;
+			if ("phoneNumber" in phoneInfoOptions) {
+				_assert(session.type === "enroll", auth, "internal-error");
+				const startPhoneMfaEnrollmentRequest = {
+					idToken: session.credential,
+					phoneEnrollmentInfo: {
+						phoneNumber: phoneInfoOptions.phoneNumber,
+						clientType: "CLIENT_TYPE_WEB"
+					}
+				};
+				const startEnrollPhoneMfaActionCallback = async (authInstance, request) => {
+					if (request.phoneEnrollmentInfo.captchaResponse === FAKE_TOKEN) {
+						_assert(verifier?.type === RECAPTCHA_VERIFIER_TYPE, authInstance, "argument-error");
+						return startEnrollPhoneMfa(authInstance, await injectRecaptchaV2Token(authInstance, request, verifier));
+					}
+					return startEnrollPhoneMfa(authInstance, request);
+				};
+				return (await handleRecaptchaFlow(auth, startPhoneMfaEnrollmentRequest, "mfaSmsEnrollment", startEnrollPhoneMfaActionCallback, "PHONE_PROVIDER").catch((error) => {
+					return Promise.reject(error);
+				})).phoneSessionInfo.sessionInfo;
+			} else {
+				_assert(session.type === "signin", auth, "internal-error");
+				const mfaEnrollmentId = phoneInfoOptions.multiFactorHint?.uid || phoneInfoOptions.multiFactorUid;
+				_assert(mfaEnrollmentId, auth, "missing-multi-factor-info");
+				const startPhoneMfaSignInRequest = {
+					mfaPendingCredential: session.credential,
+					mfaEnrollmentId,
+					phoneSignInInfo: { clientType: "CLIENT_TYPE_WEB" }
+				};
+				const startSignInPhoneMfaActionCallback = async (authInstance, request) => {
+					if (request.phoneSignInInfo.captchaResponse === FAKE_TOKEN) {
+						_assert(verifier?.type === RECAPTCHA_VERIFIER_TYPE, authInstance, "argument-error");
+						return startSignInPhoneMfa(authInstance, await injectRecaptchaV2Token(authInstance, request, verifier));
+					}
+					return startSignInPhoneMfa(authInstance, request);
+				};
+				return (await handleRecaptchaFlow(auth, startPhoneMfaSignInRequest, "mfaSmsSignIn", startSignInPhoneMfaActionCallback, "PHONE_PROVIDER").catch((error) => {
+					return Promise.reject(error);
+				})).phoneResponseInfo.sessionInfo;
+			}
+		} else {
+			const sendPhoneVerificationCodeRequest = {
+				phoneNumber: phoneInfoOptions.phoneNumber,
+				clientType: "CLIENT_TYPE_WEB"
+			};
+			const sendPhoneVerificationCodeActionCallback = async (authInstance, request) => {
+				if (request.captchaResponse === FAKE_TOKEN) {
+					_assert(verifier?.type === RECAPTCHA_VERIFIER_TYPE, authInstance, "argument-error");
+					return sendPhoneVerificationCode(authInstance, await injectRecaptchaV2Token(authInstance, request, verifier));
+				}
+				return sendPhoneVerificationCode(authInstance, request);
+			};
+			return (await handleRecaptchaFlow(auth, sendPhoneVerificationCodeRequest, "sendVerificationCode", sendPhoneVerificationCodeActionCallback, "PHONE_PROVIDER").catch((error) => {
+				return Promise.reject(error);
+			})).sessionInfo;
+		}
+	} finally {
+		verifier?._reset();
+	}
+}
+async function injectRecaptchaV2Token(auth, request, recaptchaV2Verifier) {
+	_assert(recaptchaV2Verifier.type === RECAPTCHA_VERIFIER_TYPE, auth, "argument-error");
+	const recaptchaV2Token = await recaptchaV2Verifier.verify();
+	_assert(typeof recaptchaV2Token === "string", auth, "argument-error");
+	const newRequest = { ...request };
+	if ("phoneEnrollmentInfo" in newRequest) {
+		const phoneNumber = newRequest.phoneEnrollmentInfo.phoneNumber;
+		const captchaResponse = newRequest.phoneEnrollmentInfo.captchaResponse;
+		const clientType = newRequest.phoneEnrollmentInfo.clientType;
+		const recaptchaVersion = newRequest.phoneEnrollmentInfo.recaptchaVersion;
+		Object.assign(newRequest, { "phoneEnrollmentInfo": {
+			phoneNumber,
+			recaptchaToken: recaptchaV2Token,
+			captchaResponse,
+			clientType,
+			recaptchaVersion
+		} });
+		return newRequest;
+	} else if ("phoneSignInInfo" in newRequest) {
+		const captchaResponse = newRequest.phoneSignInInfo.captchaResponse;
+		const clientType = newRequest.phoneSignInInfo.clientType;
+		const recaptchaVersion = newRequest.phoneSignInInfo.recaptchaVersion;
+		Object.assign(newRequest, { "phoneSignInInfo": {
+			recaptchaToken: recaptchaV2Token,
+			captchaResponse,
+			clientType,
+			recaptchaVersion
+		} });
+		return newRequest;
+	} else {
+		Object.assign(newRequest, { "recaptchaToken": recaptchaV2Token });
+		return newRequest;
+	}
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Provider for generating an {@link PhoneAuthCredential}.
+*
+* @remarks
+* `PhoneAuthProvider` does not work in a Node.js environment.
+*
+* @example
+* ```javascript
+* // 'recaptcha-container' is the ID of an element in the DOM.
+* const applicationVerifier = new RecaptchaVerifier('recaptcha-container');
+* const provider = new PhoneAuthProvider(auth);
+* const verificationId = await provider.verifyPhoneNumber('+16505550101', applicationVerifier);
+* // Obtain the verificationCode from the user.
+* const phoneCredential = PhoneAuthProvider.credential(verificationId, verificationCode);
+* const userCredential = await signInWithCredential(auth, phoneCredential);
+* ```
+*
+* @public
+*/
+var PhoneAuthProvider = class PhoneAuthProvider {
+	/**
+	* @param auth - The Firebase {@link Auth} instance in which sign-ins should occur.
+	*
+	*/
+	constructor(auth) {
+		/** Always set to {@link ProviderId}.PHONE. */
+		this.providerId = PhoneAuthProvider.PROVIDER_ID;
+		this.auth = _castAuth(auth);
+	}
+	/**
+	*
+	* Starts a phone number authentication flow by sending a verification code to the given phone
+	* number.
+	*
+	* @example
+	* ```javascript
+	* const provider = new PhoneAuthProvider(auth);
+	* const verificationId = await provider.verifyPhoneNumber(phoneNumber, applicationVerifier);
+	* // Obtain verificationCode from the user.
+	* const authCredential = PhoneAuthProvider.credential(verificationId, verificationCode);
+	* const userCredential = await signInWithCredential(auth, authCredential);
+	* ```
+	*
+	* @example
+	* An alternative flow is provided using the `signInWithPhoneNumber` method.
+	* ```javascript
+	* const confirmationResult = signInWithPhoneNumber(auth, phoneNumber, applicationVerifier);
+	* // Obtain verificationCode from the user.
+	* const userCredential = confirmationResult.confirm(verificationCode);
+	* ```
+	*
+	* @param phoneInfoOptions - The user's {@link PhoneInfoOptions}. The phone number should be in
+	* E.164 format (e.g. +16505550101).
+	* @param applicationVerifier - An {@link ApplicationVerifier}, which prevents
+	* requests from unauthorized clients. This SDK includes an implementation
+	* based on reCAPTCHA v2, {@link RecaptchaVerifier}. If you've enabled
+	* reCAPTCHA Enterprise bot protection in Enforce mode, this parameter is
+	* optional; in all other configurations, the parameter is required.
+	*
+	* @returns A Promise for a verification ID that can be passed to
+	* {@link PhoneAuthProvider.credential} to identify this flow.
+	*/
+	verifyPhoneNumber(phoneOptions, applicationVerifier) {
+		return _verifyPhoneNumber(this.auth, phoneOptions, getModularInstance(applicationVerifier));
+	}
+	/**
+	* Creates a phone auth credential, given the verification ID from
+	* {@link PhoneAuthProvider.verifyPhoneNumber} and the code that was sent to the user's
+	* mobile device.
+	*
+	* @example
+	* ```javascript
+	* const provider = new PhoneAuthProvider(auth);
+	* const verificationId = provider.verifyPhoneNumber(phoneNumber, applicationVerifier);
+	* // Obtain verificationCode from the user.
+	* const authCredential = PhoneAuthProvider.credential(verificationId, verificationCode);
+	* const userCredential = signInWithCredential(auth, authCredential);
+	* ```
+	*
+	* @example
+	* An alternative flow is provided using the `signInWithPhoneNumber` method.
+	* ```javascript
+	* const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, applicationVerifier);
+	* // Obtain verificationCode from the user.
+	* const userCredential = await confirmationResult.confirm(verificationCode);
+	* ```
+	*
+	* @param verificationId - The verification ID returned from {@link PhoneAuthProvider.verifyPhoneNumber}.
+	* @param verificationCode - The verification code sent to the user's mobile device.
+	*
+	* @returns The auth provider credential.
+	*/
+	static credential(verificationId, verificationCode) {
+		return PhoneAuthCredential._fromVerification(verificationId, verificationCode);
+	}
+	/**
+	* Generates an {@link AuthCredential} from a {@link UserCredential}.
+	* @param userCredential - The user credential.
+	*/
+	static credentialFromResult(userCredential) {
+		const credential = userCredential;
+		return PhoneAuthProvider.credentialFromTaggedObject(credential);
+	}
+	/**
+	* Returns an {@link AuthCredential} when passed an error.
+	*
+	* @remarks
+	*
+	* This method works for errors like
+	* `auth/account-exists-with-different-credentials`. This is useful for
+	* recovering when attempting to set a user's phone number but the number
+	* in question is already tied to another account. For example, the following
+	* code tries to update the current user's phone number, and if that
+	* fails, links the user with the account associated with that number:
+	*
+	* ```js
+	* const provider = new PhoneAuthProvider(auth);
+	* const verificationId = await provider.verifyPhoneNumber(number, verifier);
+	* try {
+	*   const code = ''; // Prompt the user for the verification code
+	*   await updatePhoneNumber(
+	*       auth.currentUser,
+	*       PhoneAuthProvider.credential(verificationId, code));
+	* } catch (e) {
+	*   if ((e as FirebaseError)?.code === 'auth/account-exists-with-different-credential') {
+	*     const cred = PhoneAuthProvider.credentialFromError(e);
+	*     await linkWithCredential(auth.currentUser, cred);
+	*   }
+	* }
+	*
+	* // At this point, auth.currentUser.phoneNumber === number.
+	* ```
+	*
+	* @param error - The error to generate a credential from.
+	*/
+	static credentialFromError(error) {
+		return PhoneAuthProvider.credentialFromTaggedObject(error.customData || {});
+	}
+	static credentialFromTaggedObject({ _tokenResponse: tokenResponse }) {
+		if (!tokenResponse) return null;
+		const { phoneNumber, temporaryProof } = tokenResponse;
+		if (phoneNumber && temporaryProof) return PhoneAuthCredential._fromTokenResponse(phoneNumber, temporaryProof);
+		return null;
+	}
+};
+/** Always set to {@link ProviderId}.PHONE. */
+PhoneAuthProvider.PROVIDER_ID = "phone";
+/** Always set to {@link SignInMethod}.PHONE. */
+PhoneAuthProvider.PHONE_SIGN_IN_METHOD = "phone";
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Chooses a popup/redirect resolver to use. This prefers the override (which
+* is directly passed in), and falls back to the property set on the auth
+* object. If neither are available, this function errors w/ an argument error.
+*/
+function _withDefaultResolver(auth, resolverOverride) {
+	if (resolverOverride) return _getInstance(resolverOverride);
+	_assert(auth._popupRedirectResolver, auth, "argument-error");
+	return auth._popupRedirectResolver;
+}
+/**
+* @license
+* Copyright 2019 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var IdpCredential = class extends AuthCredential {
+	constructor(params) {
+		super("custom", "custom");
+		this.params = params;
+	}
+	_getIdTokenResponse(auth) {
+		return signInWithIdp(auth, this._buildIdpRequest());
+	}
+	_linkToIdToken(auth, idToken) {
+		return signInWithIdp(auth, this._buildIdpRequest(idToken));
+	}
+	_getReauthenticationResolver(auth) {
+		return signInWithIdp(auth, this._buildIdpRequest());
+	}
+	_buildIdpRequest(idToken) {
+		const request = {
+			requestUri: this.params.requestUri,
+			sessionId: this.params.sessionId,
+			postBody: this.params.postBody,
+			tenantId: this.params.tenantId,
+			pendingToken: this.params.pendingToken,
+			returnSecureToken: true,
+			returnIdpCredential: true
+		};
+		if (idToken) request.idToken = idToken;
+		return request;
+	}
+};
+function _signIn(params) {
+	return _signInWithCredential(params.auth, new IdpCredential(params), params.bypassAuthState);
+}
+function _reauth(params) {
+	const { auth, user } = params;
+	_assert(user, auth, "internal-error");
+	return _reauthenticate(user, new IdpCredential(params), params.bypassAuthState);
+}
+async function _link(params) {
+	const { auth, user } = params;
+	_assert(user, auth, "internal-error");
+	return _link$1(user, new IdpCredential(params), params.bypassAuthState);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Popup event manager. Handles the popup's entire lifecycle; listens to auth
+* events
+*/
+var AbstractPopupRedirectOperation = class {
+	constructor(auth, filter, resolver, user, bypassAuthState = false) {
+		this.auth = auth;
+		this.resolver = resolver;
+		this.user = user;
+		this.bypassAuthState = bypassAuthState;
+		this.pendingPromise = null;
+		this.eventManager = null;
+		this.filter = Array.isArray(filter) ? filter : [filter];
+	}
+	execute() {
+		return new Promise(async (resolve, reject) => {
+			this.pendingPromise = {
+				resolve,
+				reject
+			};
+			try {
+				this.eventManager = await this.resolver._initialize(this.auth);
+				if (!this.pendingPromise) return;
+				await this.onExecution();
+				if (!this.pendingPromise) return;
+				this.eventManager.registerConsumer(this);
+			} catch (e) {
+				if (this.pendingPromise) this.reject(e);
+			}
+		});
+	}
+	async onAuthEvent(event) {
+		if (!this.pendingPromise) return;
+		const { urlResponse, sessionId, postBody, tenantId, error, type } = event;
+		if (error) {
+			this.reject(error);
+			return;
+		}
+		const params = {
+			auth: this.auth,
+			requestUri: urlResponse,
+			sessionId,
+			tenantId: tenantId || void 0,
+			postBody: postBody || void 0,
+			user: this.user,
+			bypassAuthState: this.bypassAuthState
+		};
+		try {
+			this.resolve(await this.getIdpTask(type)(params));
+		} catch (e) {
+			this.reject(e);
+		}
+	}
+	onError(error) {
+		this.reject(error);
+	}
+	getIdpTask(type) {
+		switch (type) {
+			case "signInViaPopup":
+			case "signInViaRedirect": return _signIn;
+			case "linkViaPopup":
+			case "linkViaRedirect": return _link;
+			case "reauthViaPopup":
+			case "reauthViaRedirect": return _reauth;
+			default: _fail(this.auth, "internal-error");
+		}
+	}
+	resolve(cred) {
+		debugAssert(this.pendingPromise, "Pending promise was never set");
+		this.pendingPromise.resolve(cred);
+		this.unregisterAndCleanUp();
+	}
+	reject(error) {
+		debugAssert(this.pendingPromise, "Pending promise was never set");
+		this.pendingPromise.reject(error);
+		this.unregisterAndCleanUp();
+	}
+	unregisterAndCleanUp() {
+		if (this.eventManager) this.eventManager.unregisterConsumer(this);
+		this.pendingPromise = null;
+		this.cleanUp();
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var _POLL_WINDOW_CLOSE_TIMEOUT = new Delay(2e3, 1e4);
+/**
+* Authenticates a Firebase client using a popup-based OAuth authentication flow.
+*
+* @remarks
+* If succeeds, returns the signed in user along with the provider's credential. If sign in was
+* unsuccessful, returns an error object containing additional information about the error.
+*
+* This method does not work in a Node.js environment or with {@link Auth} instances created with a
+* {@link @firebase/app#FirebaseServerApp}.
+*
+* @example
+* ```javascript
+* // Sign in using a popup.
+* const provider = new FacebookAuthProvider();
+* const result = await signInWithPopup(auth, provider);
+*
+* // The signed-in user info.
+* const user = result.user;
+* // This gives you a Facebook Access Token.
+* const credential = provider.credentialFromResult(auth, result);
+* const token = credential.accessToken;
+* ```
+*
+* @param auth - The {@link Auth} instance.
+* @param provider - The provider to authenticate. The provider has to be an {@link OAuthProvider}.
+* Non-OAuth providers like {@link EmailAuthProvider} will throw an error.
+* @param resolver - An instance of {@link PopupRedirectResolver}, optional
+* if already supplied to {@link initializeAuth} or provided by {@link getAuth}.
+*
+* @public
+*/
+async function signInWithPopup(auth, provider, resolver) {
+	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_createError(auth, "operation-not-supported-in-this-environment"));
+	const authInternal = _castAuth(auth);
+	_assertInstanceOf(auth, provider, FederatedAuthProvider);
+	return new PopupOperation(authInternal, "signInViaPopup", provider, _withDefaultResolver(authInternal, resolver)).executeNotNull();
+}
+/**
+* Popup event manager. Handles the popup's entire lifecycle; listens to auth
+* events
+*
+*/
+var PopupOperation = class PopupOperation extends AbstractPopupRedirectOperation {
+	constructor(auth, filter, provider, resolver, user) {
+		super(auth, filter, resolver, user);
+		this.provider = provider;
+		this.authWindow = null;
+		this.pollId = null;
+		if (PopupOperation.currentPopupAction) PopupOperation.currentPopupAction.cancel();
+		PopupOperation.currentPopupAction = this;
+	}
+	async executeNotNull() {
+		const result = await this.execute();
+		_assert(result, this.auth, "internal-error");
+		return result;
+	}
+	async onExecution() {
+		debugAssert(this.filter.length === 1, "Popup operations only handle one event");
+		const eventId = _generateEventId();
+		this.authWindow = await this.resolver._openPopup(this.auth, this.provider, this.filter[0], eventId);
+		this.authWindow.associatedEvent = eventId;
+		this.resolver._originValidation(this.auth).catch((e) => {
+			this.reject(e);
+		});
+		this.resolver._isIframeWebStorageSupported(this.auth, (isSupported) => {
+			if (!isSupported) this.reject(_createError(this.auth, "web-storage-unsupported"));
+		});
+		this.pollUserCancellation();
+	}
+	get eventId() {
+		return this.authWindow?.associatedEvent || null;
+	}
+	cancel() {
+		this.reject(_createError(this.auth, "cancelled-popup-request"));
+	}
+	cleanUp() {
+		if (this.authWindow) this.authWindow.close();
+		if (this.pollId) window.clearTimeout(this.pollId);
+		this.authWindow = null;
+		this.pollId = null;
+		PopupOperation.currentPopupAction = null;
+	}
+	pollUserCancellation() {
+		const poll = () => {
+			if (this.authWindow?.window?.closed) {
+				this.pollId = window.setTimeout(() => {
+					this.pollId = null;
+					this.reject(_createError(this.auth, "popup-closed-by-user"));
+				}, 8e3);
+				return;
+			}
+			this.pollId = window.setTimeout(poll, _POLL_WINDOW_CLOSE_TIMEOUT.get());
+		};
+		poll();
+	}
+};
+PopupOperation.currentPopupAction = null;
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var PENDING_REDIRECT_KEY = "pendingRedirect";
+var redirectOutcomeMap = /* @__PURE__ */ new Map();
+var RedirectAction = class extends AbstractPopupRedirectOperation {
+	constructor(auth, resolver, bypassAuthState = false) {
+		super(auth, [
+			"signInViaRedirect",
+			"linkViaRedirect",
+			"reauthViaRedirect",
+			"unknown"
+		], resolver, void 0, bypassAuthState);
+		this.eventId = null;
+	}
+	/**
+	* Override the execute function; if we already have a redirect result, then
+	* just return it.
+	*/
+	async execute() {
+		let readyOutcome = redirectOutcomeMap.get(this.auth._key());
+		if (!readyOutcome) {
+			try {
+				const result = await _getAndClearPendingRedirectStatus(this.resolver, this.auth) ? await super.execute() : null;
+				readyOutcome = () => Promise.resolve(result);
+			} catch (e) {
+				readyOutcome = () => Promise.reject(e);
+			}
+			redirectOutcomeMap.set(this.auth._key(), readyOutcome);
+		}
+		if (!this.bypassAuthState) redirectOutcomeMap.set(this.auth._key(), () => Promise.resolve(null));
+		return readyOutcome();
+	}
+	async onAuthEvent(event) {
+		if (event.type === "signInViaRedirect") return super.onAuthEvent(event);
+		else if (event.type === "unknown") {
+			this.resolve(null);
+			return;
+		}
+		if (event.eventId) {
+			const user = await this.auth._redirectUserForId(event.eventId);
+			if (user) {
+				this.user = user;
+				return super.onAuthEvent(event);
+			} else this.resolve(null);
+		}
+	}
+	async onExecution() {}
+	cleanUp() {}
+};
+async function _getAndClearPendingRedirectStatus(resolver, auth) {
+	const key = pendingRedirectKey(auth);
+	const persistence = resolverPersistence(resolver);
+	if (!await persistence._isAvailable()) return false;
+	const hasPendingRedirect = await persistence._get(key) === "true";
+	await persistence._remove(key);
+	return hasPendingRedirect;
+}
+function _overrideRedirectResult(auth, result) {
+	redirectOutcomeMap.set(auth._key(), result);
+}
+function resolverPersistence(resolver) {
+	return _getInstance(resolver._redirectPersistence);
+}
+function pendingRedirectKey(auth) {
+	return _persistenceKeyName(PENDING_REDIRECT_KEY, auth.config.apiKey, auth.name);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _getRedirectResult(auth, resolverExtern, bypassAuthState = false) {
+	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
+	const authInternal = _castAuth(auth);
+	const result = await new RedirectAction(authInternal, _withDefaultResolver(authInternal, resolverExtern), bypassAuthState).execute();
+	if (result && !bypassAuthState) {
+		delete result.user._redirectEventId;
+		await authInternal._persistUserIfCurrent(result.user);
+		await authInternal._setRedirectUser(null, resolverExtern);
+	}
+	return result;
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var EVENT_DUPLICATION_CACHE_DURATION_MS = 6e5;
+var AuthEventManager = class {
+	constructor(auth) {
+		this.auth = auth;
+		this.cachedEventUids = /* @__PURE__ */ new Set();
+		this.consumers = /* @__PURE__ */ new Set();
+		this.queuedRedirectEvent = null;
+		this.hasHandledPotentialRedirect = false;
+		this.lastProcessedEventTime = Date.now();
+	}
+	registerConsumer(authEventConsumer) {
+		this.consumers.add(authEventConsumer);
+		if (this.queuedRedirectEvent && this.isEventForConsumer(this.queuedRedirectEvent, authEventConsumer)) {
+			this.sendToConsumer(this.queuedRedirectEvent, authEventConsumer);
+			this.saveEventToCache(this.queuedRedirectEvent);
+			this.queuedRedirectEvent = null;
+		}
+	}
+	unregisterConsumer(authEventConsumer) {
+		this.consumers.delete(authEventConsumer);
+	}
+	onEvent(event) {
+		if (this.hasEventBeenHandled(event)) return false;
+		let handled = false;
+		this.consumers.forEach((consumer) => {
+			if (this.isEventForConsumer(event, consumer)) {
+				handled = true;
+				this.sendToConsumer(event, consumer);
+				this.saveEventToCache(event);
+			}
+		});
+		if (this.hasHandledPotentialRedirect || !isRedirectEvent(event)) return handled;
+		this.hasHandledPotentialRedirect = true;
+		if (!handled) {
+			this.queuedRedirectEvent = event;
+			handled = true;
+		}
+		return handled;
+	}
+	sendToConsumer(event, consumer) {
+		if (event.error && !isNullRedirectEvent(event)) {
+			const code = event.error.code?.split("auth/")[1] || "internal-error";
+			consumer.onError(_createError(this.auth, code));
+		} else consumer.onAuthEvent(event);
+	}
+	isEventForConsumer(event, consumer) {
+		const eventIdMatches = consumer.eventId === null || !!event.eventId && event.eventId === consumer.eventId;
+		return consumer.filter.includes(event.type) && eventIdMatches;
+	}
+	hasEventBeenHandled(event) {
+		if (Date.now() - this.lastProcessedEventTime >= EVENT_DUPLICATION_CACHE_DURATION_MS) this.cachedEventUids.clear();
+		return this.cachedEventUids.has(eventUid(event));
+	}
+	saveEventToCache(event) {
+		this.cachedEventUids.add(eventUid(event));
+		this.lastProcessedEventTime = Date.now();
+	}
+};
+function eventUid(e) {
+	return [
+		e.type,
+		e.eventId,
+		e.sessionId,
+		e.tenantId
+	].filter((v) => v).join("-");
+}
+function isNullRedirectEvent({ type, error }) {
+	return type === "unknown" && error?.code === `auth/no-auth-event`;
+}
+function isRedirectEvent(event) {
+	switch (event.type) {
+		case "signInViaRedirect":
+		case "linkViaRedirect":
+		case "reauthViaRedirect": return true;
+		case "unknown": return isNullRedirectEvent(event);
+		default: return false;
+	}
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+async function _getProjectConfig(auth, request = {}) {
+	return _performApiRequest(auth, "GET", "/v1/projects", request);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var IP_ADDRESS_REGEX = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+var HTTP_REGEX = /^https?/;
+async function _validateOrigin(auth) {
+	if (auth.config.emulator) return;
+	const { authorizedDomains } = await _getProjectConfig(auth);
+	for (const domain of authorizedDomains) try {
+		if (matchDomain(domain)) return;
+	} catch {}
+	_fail(auth, "unauthorized-domain");
+}
+function matchDomain(expected) {
+	const currentUrl = _getCurrentUrl();
+	const { protocol, hostname } = new URL(currentUrl);
+	if (expected.startsWith("chrome-extension://")) {
+		const ceUrl = new URL(expected);
+		if (ceUrl.hostname === "" && hostname === "") return protocol === "chrome-extension:" && expected.replace("chrome-extension://", "") === currentUrl.replace("chrome-extension://", "");
+		return protocol === "chrome-extension:" && ceUrl.hostname === hostname;
+	}
+	if (!HTTP_REGEX.test(protocol)) return false;
+	if (IP_ADDRESS_REGEX.test(expected)) return hostname === expected;
+	const escapedDomainPattern = expected.replace(/\./g, "\\.");
+	return new RegExp("^(.+\\." + escapedDomainPattern + "|" + escapedDomainPattern + ")$", "i").test(hostname);
+}
+/**
+* @license
+* Copyright 2020 Google LLC.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var NETWORK_TIMEOUT = new Delay(3e4, 6e4);
+/**
+* Reset unloaded GApi modules. If gapi.load fails due to a network error,
+* it will stop working after a retrial. This is a hack to fix this issue.
+*/
+function resetUnloadedGapiModules() {
+	const beacon = _window().___jsl;
+	if (beacon?.H) for (const hint of Object.keys(beacon.H)) {
+		beacon.H[hint].r = beacon.H[hint].r || [];
+		beacon.H[hint].L = beacon.H[hint].L || [];
+		beacon.H[hint].r = [...beacon.H[hint].L];
+		if (beacon.CP) for (let i = 0; i < beacon.CP.length; i++) beacon.CP[i] = null;
+	}
+}
+function loadGapi(auth) {
+	return new Promise((resolve, reject) => {
+		function loadGapiIframe() {
+			resetUnloadedGapiModules();
+			gapi.load("gapi.iframes", {
+				callback: () => {
+					resolve(gapi.iframes.getContext());
+				},
+				ontimeout: () => {
+					resetUnloadedGapiModules();
+					reject(_createError(auth, "network-request-failed"));
+				},
+				timeout: NETWORK_TIMEOUT.get()
+			});
+		}
+		if (_window().gapi?.iframes?.Iframe) resolve(gapi.iframes.getContext());
+		else if (!!_window().gapi?.load) loadGapiIframe();
+		else {
+			const cbName = _generateCallbackName("iframefcb");
+			_window()[cbName] = () => {
+				if (!!gapi.load) loadGapiIframe();
+				else reject(_createError(auth, "network-request-failed"));
+			};
+			return _loadJS(`${_gapiScriptUrl()}?onload=${cbName}`).catch((e) => reject(e));
+		}
+	}).catch((error) => {
+		cachedGApiLoader = null;
+		throw error;
+	});
+}
+var cachedGApiLoader = null;
+function _loadGapi(auth) {
+	cachedGApiLoader = cachedGApiLoader || loadGapi(auth);
+	return cachedGApiLoader;
+}
+/**
+* @license
+* Copyright 2020 Google LLC.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var PING_TIMEOUT = new Delay(5e3, 15e3);
+var IFRAME_PATH = "__/auth/iframe";
+var EMULATED_IFRAME_PATH = "emulator/auth/iframe";
+var IFRAME_ATTRIBUTES = {
+	style: {
+		position: "absolute",
+		top: "-100px",
+		width: "1px",
+		height: "1px"
+	},
+	"aria-hidden": "true",
+	tabindex: "-1"
+};
+var EID_FROM_APIHOST = /* @__PURE__ */ new Map([
+	["identitytoolkit.googleapis.com", "p"],
+	["staging-identitytoolkit.sandbox.googleapis.com", "s"],
+	["test-identitytoolkit.sandbox.googleapis.com", "t"]
+]);
+function getIframeUrl(auth) {
+	const config = auth.config;
+	_assert(config.authDomain, auth, "auth-domain-config-required");
+	const url = config.emulator ? _emulatorUrl(config, EMULATED_IFRAME_PATH) : `https://${auth.config.authDomain}/${IFRAME_PATH}`;
+	const params = {
+		apiKey: config.apiKey,
+		appName: auth.name,
+		v: SDK_VERSION
+	};
+	const eid = EID_FROM_APIHOST.get(auth.config.apiHost);
+	if (eid) params.eid = eid;
+	const frameworks = auth._getFrameworks();
+	if (frameworks.length) params.fw = frameworks.join(",");
+	return `${url}?${querystring(params).slice(1)}`;
+}
+async function _openIframe(auth) {
+	const context = await _loadGapi(auth);
+	const gapi = _window().gapi;
+	_assert(gapi, auth, "internal-error");
+	return context.open({
+		where: document.body,
+		url: getIframeUrl(auth),
+		messageHandlersFilter: gapi.iframes.CROSS_ORIGIN_IFRAMES_FILTER,
+		attributes: IFRAME_ATTRIBUTES,
+		dontclear: true
+	}, (iframe) => new Promise(async (resolve, reject) => {
+		await iframe.restyle({ setHideOnLeave: false });
+		const networkError = _createError(auth, "network-request-failed");
+		const networkErrorTimer = _window().setTimeout(() => {
+			reject(networkError);
+		}, PING_TIMEOUT.get());
+		function clearTimerAndResolve() {
+			_window().clearTimeout(networkErrorTimer);
+			resolve(iframe);
+		}
+		iframe.ping(clearTimerAndResolve).then(clearTimerAndResolve, () => {
+			reject(networkError);
+		});
+	}));
+}
+/**
+* @license
+* Copyright 2020 Google LLC.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var BASE_POPUP_OPTIONS = {
+	location: "yes",
+	resizable: "yes",
+	statusbar: "yes",
+	toolbar: "no"
+};
+var DEFAULT_WIDTH = 500;
+var DEFAULT_HEIGHT = 600;
+var TARGET_BLANK = "_blank";
+var FIREFOX_EMPTY_URL = "http://localhost";
+var AuthPopup = class {
+	constructor(window) {
+		this.window = window;
+		this.associatedEvent = null;
+	}
+	close() {
+		if (this.window) try {
+			this.window.close();
+		} catch (e) {}
+	}
+};
+function _open(auth, url, name, width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT) {
+	const top = Math.max((window.screen.availHeight - height) / 2, 0).toString();
+	const left = Math.max((window.screen.availWidth - width) / 2, 0).toString();
+	let target = "";
+	const options = {
+		...BASE_POPUP_OPTIONS,
+		width: width.toString(),
+		height: height.toString(),
+		top,
+		left
+	};
+	const ua = getUA().toLowerCase();
+	if (name) target = _isChromeIOS(ua) ? TARGET_BLANK : name;
+	if (_isFirefox(ua)) {
+		url = url || FIREFOX_EMPTY_URL;
+		options.scrollbars = "yes";
+	}
+	const optionsString = Object.entries(options).reduce((accum, [key, value]) => `${accum}${key}=${value},`, "");
+	if (_isIOSStandalone(ua) && target !== "_self") {
+		openAsNewWindowIOS(url || "", target);
+		return new AuthPopup(null);
+	}
+	const newWin = window.open(url || "", target, optionsString);
+	_assert(newWin, auth, "popup-blocked");
+	try {
+		newWin.focus();
+	} catch (e) {}
+	return new AuthPopup(newWin);
+}
+function openAsNewWindowIOS(url, target) {
+	const el = document.createElement("a");
+	el.href = url;
+	el.target = target;
+	const click = document.createEvent("MouseEvent");
+	click.initMouseEvent("click", true, true, window, 1, 0, 0, 0, 0, false, false, false, false, 1, null);
+	el.dispatchEvent(click);
+}
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* URL for Authentication widget which will initiate the OAuth handshake
+*
+* @internal
+*/
+var WIDGET_PATH = "__/auth/handler";
+/**
+* URL for emulated environment
+*
+* @internal
+*/
+var EMULATOR_WIDGET_PATH = "emulator/auth/handler";
+/**
+* Fragment name for the App Check token that gets passed to the widget
+*
+* @internal
+*/
+var FIREBASE_APP_CHECK_FRAGMENT_ID = encodeURIComponent("fac");
+async function _getRedirectUrl(auth, provider, authType, redirectUrl, eventId, additionalParams) {
+	_assert(auth.config.authDomain, auth, "auth-domain-config-required");
+	_assert(auth.config.apiKey, auth, "invalid-api-key");
+	const params = {
+		apiKey: auth.config.apiKey,
+		appName: auth.name,
+		authType,
+		redirectUrl,
+		v: SDK_VERSION,
+		eventId
+	};
+	if (provider instanceof FederatedAuthProvider) {
+		provider.setDefaultLanguage(auth.languageCode);
+		params.providerId = provider.providerId || "";
+		if (!isEmpty(provider.getCustomParameters())) params.customParameters = JSON.stringify(provider.getCustomParameters());
+		for (const [key, value] of Object.entries(additionalParams || {})) params[key] = value;
+	}
+	if (provider instanceof BaseOAuthProvider) {
+		const scopes = provider.getScopes().filter((scope) => scope !== "");
+		if (scopes.length > 0) params.scopes = scopes.join(",");
+	}
+	if (auth.tenantId) params.tid = auth.tenantId;
+	const paramsDict = params;
+	for (const key of Object.keys(paramsDict)) if (paramsDict[key] === void 0) delete paramsDict[key];
+	const appCheckToken = await auth._getAppCheckToken();
+	const appCheckTokenFragment = appCheckToken ? `#${FIREBASE_APP_CHECK_FRAGMENT_ID}=${encodeURIComponent(appCheckToken)}` : "";
+	return `${getHandlerBase(auth)}?${querystring(paramsDict).slice(1)}${appCheckTokenFragment}`;
+}
+function getHandlerBase({ config }) {
+	if (!config.emulator) return `https://${config.authDomain}/${WIDGET_PATH}`;
+	return _emulatorUrl(config, EMULATOR_WIDGET_PATH);
+}
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* The special web storage event
+*
+*/
+var WEB_STORAGE_SUPPORT_KEY = "webStorageSupport";
+var BrowserPopupRedirectResolver = class {
+	constructor() {
+		this.eventManagers = {};
+		this.iframes = {};
+		this.originValidationPromises = {};
+		this._redirectPersistence = browserSessionPersistence;
+		this._completeRedirectFn = _getRedirectResult;
+		this._overrideRedirectResult = _overrideRedirectResult;
+	}
+	async _openPopup(auth, provider, authType, eventId) {
+		debugAssert(this.eventManagers[auth._key()]?.manager, "_initialize() not called before _openPopup()");
+		return _open(auth, await _getRedirectUrl(auth, provider, authType, _getCurrentUrl(), eventId), _generateEventId());
+	}
+	async _openRedirect(auth, provider, authType, eventId) {
+		await this._originValidation(auth);
+		_setWindowLocation(await _getRedirectUrl(auth, provider, authType, _getCurrentUrl(), eventId));
+		return new Promise(() => {});
+	}
+	_initialize(auth) {
+		const key = auth._key();
+		if (this.eventManagers[key]) {
+			const { manager, promise } = this.eventManagers[key];
+			if (manager) return Promise.resolve(manager);
+			else {
+				debugAssert(promise, "If manager is not set, promise should be");
+				return promise;
+			}
+		}
+		const promise = this.initAndGetManager(auth);
+		this.eventManagers[key] = { promise };
+		promise.catch(() => {
+			delete this.eventManagers[key];
+		});
+		return promise;
+	}
+	async initAndGetManager(auth) {
+		const iframe = await _openIframe(auth);
+		const manager = new AuthEventManager(auth);
+		iframe.register("authEvent", (iframeEvent) => {
+			_assert(iframeEvent?.authEvent, auth, "invalid-auth-event");
+			return { status: manager.onEvent(iframeEvent.authEvent) ? "ACK" : "ERROR" };
+		}, gapi.iframes.CROSS_ORIGIN_IFRAMES_FILTER);
+		this.eventManagers[auth._key()] = { manager };
+		this.iframes[auth._key()] = iframe;
+		return manager;
+	}
+	_isIframeWebStorageSupported(auth, cb) {
+		this.iframes[auth._key()].send(WEB_STORAGE_SUPPORT_KEY, { type: WEB_STORAGE_SUPPORT_KEY }, (result) => {
+			const isSupported = result?.[0]?.[WEB_STORAGE_SUPPORT_KEY];
+			if (isSupported !== void 0) cb(!!isSupported);
+			_fail(auth, "internal-error");
+		}, gapi.iframes.CROSS_ORIGIN_IFRAMES_FILTER);
+	}
+	_originValidation(auth) {
+		const key = auth._key();
+		if (!this.originValidationPromises[key]) this.originValidationPromises[key] = _validateOrigin(auth);
+		return this.originValidationPromises[key];
+	}
+	get _shouldInitProactively() {
+		return _isMobileBrowser() || _isSafari() || _isIOS();
+	}
+};
+/**
+* An implementation of {@link PopupRedirectResolver} suitable for browser
+* based applications.
+*
+* @remarks
+* This method does not work in a Node.js environment.
+*
+* @public
+*/
+var browserPopupRedirectResolver = BrowserPopupRedirectResolver;
+var MultiFactorAssertionImpl = class {
+	constructor(factorId) {
+		this.factorId = factorId;
+	}
+	_process(auth, session, displayName) {
+		switch (session.type) {
+			case "enroll": return this._finalizeEnroll(auth, session.credential, displayName);
+			case "signin": return this._finalizeSignIn(auth, session.credential);
+			default: return debugFail("unexpected MultiFactorSessionType");
+		}
+	}
+};
+/**
+* {@inheritdoc PhoneMultiFactorAssertion}
+*
+* @public
+*/
+var PhoneMultiFactorAssertionImpl = class PhoneMultiFactorAssertionImpl extends MultiFactorAssertionImpl {
+	constructor(credential) {
+		super("phone");
+		this.credential = credential;
+	}
+	/** @internal */
+	static _fromCredential(credential) {
+		return new PhoneMultiFactorAssertionImpl(credential);
+	}
+	/** @internal */
+	_finalizeEnroll(auth, idToken, displayName) {
+		return finalizeEnrollPhoneMfa(auth, {
+			idToken,
+			displayName,
+			phoneVerificationInfo: this.credential._makeVerificationRequest()
+		});
+	}
+	/** @internal */
+	_finalizeSignIn(auth, mfaPendingCredential) {
+		return finalizeSignInPhoneMfa(auth, {
+			mfaPendingCredential,
+			phoneVerificationInfo: this.credential._makeVerificationRequest()
+		});
+	}
+};
+/**
+* Provider for generating a {@link PhoneMultiFactorAssertion}.
+*
+* @public
+*/
+var PhoneMultiFactorGenerator = class {
+	constructor() {}
+	/**
+	* Provides a {@link PhoneMultiFactorAssertion} to confirm ownership of the phone second factor.
+	*
+	* @remarks
+	* This method does not work in a Node.js environment.
+	*
+	* @param phoneAuthCredential - A credential provided by {@link PhoneAuthProvider.credential}.
+	* @returns A {@link PhoneMultiFactorAssertion} which can be used with
+	* {@link MultiFactorResolver.resolveSignIn}
+	*/
+	static assertion(credential) {
+		return PhoneMultiFactorAssertionImpl._fromCredential(credential);
+	}
+};
+/**
+* The identifier of the phone second factor: `phone`.
+*/
+PhoneMultiFactorGenerator.FACTOR_ID = "phone";
+/**
+* Provider for generating a {@link TotpMultiFactorAssertion}.
+*
+* @public
+*/
+var TotpMultiFactorGenerator = class {
+	/**
+	* Provides a {@link TotpMultiFactorAssertion} to confirm ownership of
+	* the TOTP (time-based one-time password) second factor.
+	* This assertion is used to complete enrollment in TOTP second factor.
+	*
+	* @param secret A {@link TotpSecret} containing the shared secret key and other TOTP parameters.
+	* @param oneTimePassword One-time password from TOTP App.
+	* @returns A {@link TotpMultiFactorAssertion} which can be used with
+	* {@link MultiFactorUser.enroll}.
+	*/
+	static assertionForEnrollment(secret, oneTimePassword) {
+		return TotpMultiFactorAssertionImpl._fromSecret(secret, oneTimePassword);
+	}
+	/**
+	* Provides a {@link TotpMultiFactorAssertion} to confirm ownership of the TOTP second factor.
+	* This assertion is used to complete signIn with TOTP as the second factor.
+	*
+	* @param enrollmentId identifies the enrolled TOTP second factor.
+	* @param oneTimePassword One-time password from TOTP App.
+	* @returns A {@link TotpMultiFactorAssertion} which can be used with
+	* {@link MultiFactorResolver.resolveSignIn}.
+	*/
+	static assertionForSignIn(enrollmentId, oneTimePassword) {
+		return TotpMultiFactorAssertionImpl._fromEnrollmentId(enrollmentId, oneTimePassword);
+	}
+	/**
+	* Returns a promise to {@link TotpSecret} which contains the TOTP shared secret key and other parameters.
+	* Creates a TOTP secret as part of enrolling a TOTP second factor.
+	* Used for generating a QR code URL or inputting into a TOTP app.
+	* This method uses the auth instance corresponding to the user in the multiFactorSession.
+	*
+	* @param session The {@link MultiFactorSession} that the user is part of.
+	* @returns A promise to {@link TotpSecret}.
+	*/
+	static async generateSecret(session) {
+		const mfaSession = session;
+		_assert(typeof mfaSession.user?.auth !== "undefined", "internal-error");
+		const response = await startEnrollTotpMfa(mfaSession.user.auth, {
+			idToken: mfaSession.credential,
+			totpEnrollmentInfo: {}
+		});
+		return TotpSecret._fromStartTotpMfaEnrollmentResponse(response, mfaSession.user.auth);
+	}
+};
+/**
+* The identifier of the TOTP second factor: `totp`.
+*/
+TotpMultiFactorGenerator.FACTOR_ID = "totp";
+var TotpMultiFactorAssertionImpl = class TotpMultiFactorAssertionImpl extends MultiFactorAssertionImpl {
+	constructor(otp, enrollmentId, secret) {
+		super("totp");
+		this.otp = otp;
+		this.enrollmentId = enrollmentId;
+		this.secret = secret;
+	}
+	/** @internal */
+	static _fromSecret(secret, otp) {
+		return new TotpMultiFactorAssertionImpl(otp, void 0, secret);
+	}
+	/** @internal */
+	static _fromEnrollmentId(enrollmentId, otp) {
+		return new TotpMultiFactorAssertionImpl(otp, enrollmentId);
+	}
+	/** @internal */
+	async _finalizeEnroll(auth, idToken, displayName) {
+		_assert(typeof this.secret !== "undefined", auth, "argument-error");
+		return finalizeEnrollTotpMfa(auth, {
+			idToken,
+			displayName,
+			totpVerificationInfo: this.secret._makeTotpVerificationInfo(this.otp)
+		});
+	}
+	/** @internal */
+	async _finalizeSignIn(auth, mfaPendingCredential) {
+		_assert(this.enrollmentId !== void 0 && this.otp !== void 0, auth, "argument-error");
+		const totpVerificationInfo = { verificationCode: this.otp };
+		return finalizeSignInTotpMfa(auth, {
+			mfaPendingCredential,
+			mfaEnrollmentId: this.enrollmentId,
+			totpVerificationInfo
+		});
+	}
+};
+/**
+* Provider for generating a {@link TotpMultiFactorAssertion}.
+*
+* Stores the shared secret key and other parameters to generate time-based OTPs.
+* Implements methods to retrieve the shared secret key and generate a QR code URL.
+* @public
+*/
+var TotpSecret = class TotpSecret {
+	constructor(secretKey, hashingAlgorithm, codeLength, codeIntervalSeconds, enrollmentCompletionDeadline, sessionInfo, auth) {
+		this.sessionInfo = sessionInfo;
+		this.auth = auth;
+		this.secretKey = secretKey;
+		this.hashingAlgorithm = hashingAlgorithm;
+		this.codeLength = codeLength;
+		this.codeIntervalSeconds = codeIntervalSeconds;
+		this.enrollmentCompletionDeadline = enrollmentCompletionDeadline;
+	}
+	/** @internal */
+	static _fromStartTotpMfaEnrollmentResponse(response, auth) {
+		return new TotpSecret(response.totpSessionInfo.sharedSecretKey, response.totpSessionInfo.hashingAlgorithm, response.totpSessionInfo.verificationCodeLength, response.totpSessionInfo.periodSec, new Date(response.totpSessionInfo.finalizeEnrollmentTime).toUTCString(), response.totpSessionInfo.sessionInfo, auth);
+	}
+	/** @internal */
+	_makeTotpVerificationInfo(otp) {
+		return {
+			sessionInfo: this.sessionInfo,
+			verificationCode: otp
+		};
+	}
+	/**
+	* Returns a QR code URL as described in
+	* https://github.com/google/google-authenticator/wiki/Key-Uri-Format
+	* This can be displayed to the user as a QR code to be scanned into a TOTP app like Google Authenticator.
+	* If the optional parameters are unspecified, an accountName of <userEmail> and issuer of <firebaseAppName> are used.
+	*
+	* @param accountName the name of the account/app along with a user identifier.
+	* @param issuer issuer of the TOTP (likely the app name).
+	* @returns A QR code URL string.
+	*/
+	generateQrCodeUrl(accountName, issuer) {
+		let useDefaults = false;
+		if (_isEmptyString(accountName) || _isEmptyString(issuer)) useDefaults = true;
+		if (useDefaults) {
+			if (_isEmptyString(accountName)) accountName = this.auth.currentUser?.email || "unknownuser";
+			if (_isEmptyString(issuer)) issuer = this.auth.name;
+		}
+		return `otpauth://totp/${issuer}:${accountName}?secret=${this.secretKey}&issuer=${issuer}&algorithm=${this.hashingAlgorithm}&digits=${this.codeLength}`;
+	}
+};
+/** @internal */
+function _isEmptyString(input) {
+	return typeof input === "undefined" || input?.length === 0;
+}
+var name = "@firebase/auth";
+var version = "1.13.12";
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var AuthInterop = class {
+	constructor(auth) {
+		this.auth = auth;
+		this.internalListeners = /* @__PURE__ */ new Map();
+	}
+	getUid() {
+		this.assertAuthConfigured();
+		return this.auth.currentUser?.uid || null;
+	}
+	async getToken(forceRefresh) {
+		this.assertAuthConfigured();
+		await this.auth._initializationPromise;
+		if (!this.auth.currentUser) return null;
+		return { accessToken: await this.auth.currentUser.getIdToken(forceRefresh) };
+	}
+	addAuthTokenListener(listener) {
+		this.assertAuthConfigured();
+		if (this.internalListeners.has(listener)) return;
+		const unsubscribe = this.auth.onIdTokenChanged((user) => {
+			listener(user?.stsTokenManager.accessToken || null);
+		});
+		this.internalListeners.set(listener, unsubscribe);
+		this.updateProactiveRefresh();
+	}
+	removeAuthTokenListener(listener) {
+		this.assertAuthConfigured();
+		const unsubscribe = this.internalListeners.get(listener);
+		if (!unsubscribe) return;
+		this.internalListeners.delete(listener);
+		unsubscribe();
+		this.updateProactiveRefresh();
+	}
+	assertAuthConfigured() {
+		_assert(this.auth._initializationPromise, "dependent-sdk-initialized-before-auth");
+	}
+	updateProactiveRefresh() {
+		if (this.internalListeners.size > 0) this.auth._startProactiveRefresh();
+		else this.auth._stopProactiveRefresh();
+	}
+};
+/**
+* @license
+* Copyright 2020 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function getVersionForPlatform(clientPlatform) {
+	switch (clientPlatform) {
+		case "Node": return "node";
+		case "ReactNative": return "rn";
+		case "Worker": return "webworker";
+		case "Cordova": return "cordova";
+		case "WebExtension": return "web-extension";
+		default: return;
+	}
+}
+/** @internal */
+function registerAuth(clientPlatform) {
+	_registerComponent(new Component("auth", (container, { options: deps }) => {
+		const app = container.getProvider("app").getImmediate();
+		const heartbeatServiceProvider = container.getProvider("heartbeat");
+		const appCheckServiceProvider = container.getProvider("app-check-internal");
+		const { apiKey, authDomain } = app.options;
+		_assert(apiKey && !apiKey.includes(":"), "invalid-api-key", { appName: app.name });
+		const authInstance = new AuthImpl(app, heartbeatServiceProvider, appCheckServiceProvider, {
+			apiKey,
+			authDomain,
+			clientPlatform,
+			apiHost: "identitytoolkit.googleapis.com",
+			tokenApiHost: "securetoken.googleapis.com",
+			apiScheme: "https",
+			sdkClientVersion: _getClientVersion(clientPlatform)
+		});
+		_initializeAuthInstance(authInstance, deps);
+		return authInstance;
+	}, "PUBLIC").setInstantiationMode("EXPLICIT").setInstanceCreatedCallback((container, _instanceIdentifier, _instance) => {
+		container.getProvider("auth-internal").initialize();
+	}));
+	_registerComponent(new Component("auth-internal", (container) => {
+		return ((auth) => new AuthInterop(auth))(_castAuth(container.getProvider("auth").getImmediate()));
+	}, "PRIVATE").setInstantiationMode("EXPLICIT"));
+	registerVersion(name, version, getVersionForPlatform(clientPlatform));
+	registerVersion(name, version, "esm2020");
+}
+/**
+* @license
+* Copyright 2026 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+function getScriptParentElement() {
+	return document.getElementsByTagName("head")?.[0] ?? document;
+}
+/**
+* Loads an external script by inserting a script tag into the page. The script
+* URL is set through the Firebase Trusted Types policy when Trusted Types are
+* supported, so that this works on pages that enforce Trusted Types.
+*
+* @internal
+*/
+function _loadJSInBrowser(url) {
+	return new Promise((resolve, reject) => {
+		const el = document.createElement("script");
+		try {
+			_setTrustedScriptSrc(el, url);
+		} catch (e) {
+			reject(e);
+			return;
+		}
+		el.onload = resolve;
+		el.onerror = (e) => {
+			const error = _createError("internal-error");
+			error.customData = e;
+			reject(error);
+		};
+		el.type = "text/javascript";
+		el.charset = "UTF-8";
+		getScriptParentElement().appendChild(el);
+	});
+}
+/**
+* @license
+* Copyright 2021 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+var authIdTokenMaxAge = getExperimentalSetting("authIdTokenMaxAge") || 300;
+var lastPostedIdToken = null;
+var mintCookieFactory = (url) => async (user) => {
+	const idTokenResult = user && await user.getIdTokenResult();
+	const idTokenAge = idTokenResult && ((/* @__PURE__ */ new Date()).getTime() - Date.parse(idTokenResult.issuedAtTime)) / 1e3;
+	if (idTokenAge && idTokenAge > authIdTokenMaxAge) return;
+	const idToken = idTokenResult?.token;
+	if (lastPostedIdToken === idToken) return;
+	lastPostedIdToken = idToken;
+	await fetch(url, {
+		method: idToken ? "POST" : "DELETE",
+		headers: idToken ? { "Authorization": `Bearer ${idToken}` } : {}
+	});
+};
+/**
+* Returns the Auth instance associated with the provided {@link @firebase/app#FirebaseApp}.
+* If no instance exists, initializes an Auth instance with platform-specific default dependencies.
+*
+* @param app - The Firebase App.
+*
+* @public
+*/
+function getAuth(app = getApp()) {
+	const provider = _getProvider(app, "auth");
+	if (provider.isInitialized()) return provider.getImmediate();
+	const auth = initializeAuth(app, {
+		popupRedirectResolver: browserPopupRedirectResolver,
+		persistence: [
+			indexedDBLocalPersistence,
+			browserLocalPersistence,
+			browserSessionPersistence
+		]
+	});
+	const authTokenSyncPath = getExperimentalSetting("authTokenSyncURL");
+	if (authTokenSyncPath && typeof isSecureContext === "boolean" && isSecureContext) {
+		const authTokenSyncUrl = new URL(authTokenSyncPath, location.origin);
+		if (location.origin === authTokenSyncUrl.origin) {
+			const mintCookie = mintCookieFactory(authTokenSyncUrl.toString());
+			beforeAuthStateChanged(auth, mintCookie, () => mintCookie(auth.currentUser));
+			onIdTokenChanged(auth, (user) => mintCookie(user));
+		}
+	}
+	const authEmulatorHost = getDefaultEmulatorHost("auth");
+	if (authEmulatorHost) connectAuthEmulator(auth, `http://${authEmulatorHost}`);
+	return auth;
+}
+_setExternalJSProvider({
+	loadJS: _loadJSInBrowser,
+	gapiScript: "https://apis.google.com/js/api.js",
+	recaptchaV2Script: "https://www.google.com/recaptcha/api.js",
+	recaptchaEnterpriseScript: "https://www.google.com/recaptcha/enterprise.js?render="
+});
+registerAuth("Browser");
+var firebase_applet_config_default = {
+	projectId: "gen-lang-client-0311487475",
+	appId: "1:503091658675:web:ff6914a8fdbded57f595c6",
+	apiKey: "AIzaSyCv20CJJZXc5Srs1_cCTvWfOnTAhw9NZ1A",
+	authDomain: "gen-lang-client-0311487475.firebaseapp.com",
+	storageBucket: "gen-lang-client-0311487475.firebasestorage.app",
+	messagingSenderId: "503091658675",
+	measurementId: "",
+	oAuthClientId: "503091658675-35f8h23k3b515rg2vh606v1koalq0ag0.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
+};
+// src/utils/googleAuth.ts
+var GOOGLE_WORKSPACE_SCOPES = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.file"];
+var firebaseApp = null;
+var firebaseAuth = null;
+var googleProvider = null;
+var isSigningIn = false;
+var cachedAccessToken = null;
+var authListenerBound = false;
+var listeners = /* @__PURE__ */ new Set();
+function isBrowser() {
+	return typeof window !== "undefined" && typeof document !== "undefined";
+}
+function getSnapshot() {
+	return {
+		user: firebaseAuth?.currentUser ?? null,
+		accessToken: cachedAccessToken,
+		hasToken: Boolean(cachedAccessToken)
+	};
+}
+function notifyListeners() {
+	const snapshot = getSnapshot();
+	for (const cb of listeners) cb(snapshot);
+}
+function ensureAuthInitialized() {
+	if (!isBrowser()) return null;
+	if (!firebaseApp) {
+		const existing = getApps();
+		firebaseApp = existing.length > 0 ? existing[0] : initializeApp(firebase_applet_config_default);
+	}
+	if (!firebaseAuth) firebaseAuth = getAuth(firebaseApp);
+	if (!googleProvider) {
+		googleProvider = new GoogleAuthProvider();
+		for (const scope of GOOGLE_WORKSPACE_SCOPES) googleProvider.addScope(scope);
+		googleProvider.setCustomParameters({
+			prompt: "select_account",
+			include_granted_scopes: "true"
+		});
+	}
+	if (!authListenerBound && firebaseAuth) {
+		authListenerBound = true;
+		onAuthStateChanged(firebaseAuth, (user) => {
+			if (!user) cachedAccessToken = null;
+			else if (!cachedAccessToken && !isSigningIn) cachedAccessToken = null;
+			notifyListeners();
+		});
+	}
+	return {
+		auth: firebaseAuth,
+		provider: googleProvider
+	};
+}
+function subscribeGoogleAuthState(listener) {
+	ensureAuthInitialized();
+	listeners.add(listener);
+	listener(getSnapshot());
+	return () => {
+		listeners.delete(listener);
+	};
+}
+function getGoogleSessionSnapshot() {
+	ensureAuthInitialized();
+	return getSnapshot();
+}
+function clearAccessToken() {
+	cachedAccessToken = null;
+	notifyListeners();
+}
+function formatGoogleAuthError(err) {
+	if (!err || typeof err !== "object") return "Could not connect your Google account. Please try again.";
+	const code = "code" in err ? String(err.code) : "";
+	if (code === "auth/popup-closed-by-user") return "Google sign-in popup was closed before completing.";
+	if (code === "auth/popup-blocked") return "Sign-in popup was blocked by the browser. Please allow popups for this site and retry.";
+	if (code === "auth/cancelled-popup-request") return "Another sign-in popup is already open.";
+	if (code === "auth/unauthorized-domain") return "This domain is not yet authorized in Firebase Authentication settings. Add this hostname under Firebase Console -> Authentication -> Settings -> Authorized domains.";
+	if (code === "auth/network-request-failed") return "Network error while connecting to Google. Check your internet connection and retry.";
+	return err instanceof Error && err.message ? err.message : "Google sign-in failed. Please try again.";
+}
+async function googleSignIn() {
+	const ctx = ensureAuthInitialized();
+	if (!ctx) throw new Error("Google sign-in is only available in a browser session.");
+	try {
+		isSigningIn = true;
+		const result = await signInWithPopup(ctx.auth, ctx.provider);
+		const credential = GoogleAuthProvider.credentialFromResult(result);
+		if (!credential?.accessToken) throw new Error("Google sign-in succeeded, but Sheets & Drive permissions were not granted. Please accept the permissions prompt to continue.");
+		cachedAccessToken = credential.accessToken;
+		notifyListeners();
+		return {
+			user: result.user,
+			accessToken: credential.accessToken
+		};
+	} finally {
+		isSigningIn = false;
+	}
+}
+async function googleSignOut() {
+	const ctx = ensureAuthInitialized();
+	cachedAccessToken = null;
+	if (ctx) await ctx.auth.signOut();
+	notifyListeners();
+}
+// src/utils/googleSheetsSync.ts
+var SHEETS_API_BASE = "https://sheets.googleapis.com/v4/spreadsheets";
+var DRIVE_API_BASE = "https://www.googleapis.com/drive/v3/files";
+var GoogleAuthExpiredError = class extends Error {
+	constructor(message = "Google session expired. Tap \"Reconnect Google\" to resume live sync.") {
+		super(message);
+		this.name = "GoogleAuthExpiredError";
+	}
+};
+function isValidSpreadsheetId(id) {
+	return /^[a-zA-Z0-9-_]{10,128}$/.test(id.trim());
+}
+function buildCanonicalSheetUrl(spreadsheetId) {
+	return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId.trim())}/edit`;
+}
+function extractSpreadsheetId(rawInput) {
+	const trimmed = rawInput.trim();
+	if (!trimmed) return null;
+	const urlMatch = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{10,128})/);
+	if (urlMatch?.[1] && isValidSpreadsheetId(urlMatch[1])) return urlMatch[1];
+	if (isValidSpreadsheetId(trimmed)) return trimmed;
+	return null;
+}
+function computeTripContentSignature(trip) {
+	return JSON.stringify({
+		tripName: trip.tripName,
+		currency: trip.currency,
+		members: trip.members,
+		categories: trip.categories,
+		poolDeposits: trip.poolDeposits,
+		expenses: trip.expenses,
+		settledTransfers: trip.settledTransfers
+	});
+}
+function colLetter(zeroBasedIndex) {
+	let n = zeroBasedIndex + 1;
+	let out = "";
+	while (n > 0) {
+		const rem = (n - 1) % 26;
+		out = String.fromCharCode(65 + rem) + out;
+		n = Math.floor((n - 1) / 26);
+	}
+	return out;
+}
+function quoteSheetTab(tabName) {
+	return `'${tabName.replace(/'/g, "''")}'`;
+}
+async function googleFetchJson(url, accessToken, init = {}) {
+	const res = await fetch(url, {
+		...init,
+		headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": "application/json",
+			...init.headers ?? {}
+		}
+	});
+	if (res.status === 401) {
+		clearAccessToken();
+		throw new GoogleAuthExpiredError();
+	}
+	if (!res.ok) {
+		let message = `Google API request failed (${res.status}).`;
+		try {
+			const errBody = await res.json();
+			if (errBody?.error?.message) message = errBody.error.message;
+		} catch {}
+		throw new Error(message);
+	}
+	if (res.status === 204) return {};
+	return await res.json();
+}
+async function listAppGoogleSheets(accessToken) {
+	return ((await googleFetchJson(`${DRIVE_API_BASE}?q=${encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false")}&orderBy=modifiedTime%20desc&pageSize=30&fields=${encodeURIComponent("files(id,name,webViewLink,modifiedTime,appProperties)")}`, accessToken, { method: "GET" })).files ?? []).filter((f) => Boolean(f.id && isValidSpreadsheetId(f.id) && f.name)).map((f) => ({
+		id: f.id,
+		name: f.name,
+		webViewLink: buildCanonicalSheetUrl(f.id),
+		modifiedTime: f.modifiedTime,
+		tripId: f.appProperties?.tripId
+	}));
+}
+function buildFiveTabValueRanges(trip) {
+	const analytics = computeTripAnalytics(trip);
+	const tripUpper = trip.tripName.trim().toUpperCase() || "TRIP";
+	const safeCurrency = (trip.currency || "₹").replace(/"/g, "").trim() || "₹";
+	const memberById = {};
+	for (const m of trip.members) memberById[m.id] = m;
+	const ws1Rows = Array.from({ length: 25 }, () => Array(8).fill(""));
+	ws1Rows[0][0] = `${tripUpper} — MASTER LISTS: MEMBERS, FAMILY HEADCOUNT & EXPENSE CATEGORIES`;
+	ws1Rows[1][0] = "Currency";
+	ws1Rows[1][1] = safeCurrency;
+	ws1Rows[3][0] = "Sr.";
+	ws1Rows[3][1] = "Member Name (Up to 20 Slots)";
+	ws1Rows[3][2] = "Default Family Headcount";
+	ws1Rows[3][4] = "Sr.";
+	ws1Rows[3][5] = "Expense Category (Up to 20 Slots)";
+	ws1Rows[3][7] = "Paid By Options (Auto-Synced)";
+	ws1Rows[4][7] = "Common Pool";
+	for (let i = 0; i < 20; i++) {
+		const r = 5 + i;
+		const idx = r - 1;
+		const member = trip.members[i];
+		ws1Rows[idx][0] = i + 1;
+		ws1Rows[idx][1] = member ? member.name : "";
+		ws1Rows[idx][2] = member ? member.defaultHeadcount : "";
+		const cat = trip.categories[i];
+		ws1Rows[idx][4] = i + 1;
+		ws1Rows[idx][5] = cat ?? "";
+		if (5 + i < ws1Rows.length) ws1Rows[5 + i][7] = `=IF(B${r}="","",B${r})`;
+	}
+	ws1Rows[24][0] = "TOTAL";
+	ws1Rows[24][1] = "=COUNTA(B5:B24)&\" Active Leads\"";
+	ws1Rows[24][2] = "=SUM(C5:C24)";
+	const poolDataSlots = Math.max(61, trip.poolDeposits.length);
+	const poolLastDataRow = 4 + poolDataSlots;
+	const poolTotalRow = poolLastDataRow + 1;
+	const ws2Rows = Array.from({ length: poolTotalRow }, () => Array(6).fill(""));
+	ws2Rows[0][0] = `${tripUpper} — COMMON POOL CONTRIBUTIONS`;
+	ws2Rows[3][0] = "Sr.";
+	ws2Rows[3][1] = "Date (YYYY-MM-DD)";
+	ws2Rows[3][2] = "Member Name";
+	ws2Rows[3][3] = "Amount Contributed";
+	ws2Rows[3][4] = "Payment Mode";
+	ws2Rows[3][5] = "Notes / Remarks";
+	for (let i = 0; i < poolDataSlots; i++) {
+		const idx = 5 + i - 1;
+		const dep = trip.poolDeposits[i];
+		ws2Rows[idx][0] = i + 1;
+		if (dep) {
+			ws2Rows[idx][1] = dep.date;
+			ws2Rows[idx][2] = memberById[dep.memberId]?.name ?? "";
+			ws2Rows[idx][3] = round2(dep.amount);
+			ws2Rows[idx][4] = dep.paymentMode;
+			ws2Rows[idx][5] = dep.notes;
+		}
+	}
+	ws2Rows[poolTotalRow - 1][0] = "TOTAL";
+	ws2Rows[poolTotalRow - 1][3] = `=SUM(D5:D${poolLastDataRow})`;
+	const expSlots = Math.max(100, trip.expenses.length);
+	const expLastDataRow = 4 + expSlots;
+	const ws3Rows = Array.from({ length: expLastDataRow }, () => Array(48).fill(""));
+	ws3Rows[0][0] = `${tripUpper} — COMMON EXPENSE LOG & SPLIT MATRIX`;
+	ws3Rows[3][0] = "Sr.";
+	ws3Rows[3][1] = "Date (YYYY-MM-DD)";
+	ws3Rows[3][2] = "Category";
+	ws3Rows[3][3] = "Expense Description";
+	ws3Rows[3][4] = "Amount";
+	ws3Rows[3][5] = "Paid By";
+	ws3Rows[3][6] = "Notes / Bill Ref";
+	ws3Rows[3][7] = "Total Heads (This Bill)";
+	for (let i = 0; i < 20; i++) {
+		ws3Rows[3][8 + i] = `=IF(Settings!B${5 + i}="","",Settings!B${5 + i})`;
+		ws3Rows[3][28 + i] = `Share_${i + 1}`;
+	}
+	for (let idx = 0; idx < expSlots; idx++) {
+		const r = 5 + idx;
+		const rowArr = ws3Rows[r - 1];
+		const ec = analytics.expensesComputed[idx];
+		rowArr[0] = idx + 1;
+		const headTerms = [];
+		for (let i = 0; i < 20; i++) {
+			const partCol = colLetter(8 + i);
+			const sRow = 5 + i;
+			headTerms.push(`IF(Settings!$B$${sRow}="",0,IF(${partCol}${r}="",Settings!$C$${sRow},${partCol}${r}))`);
+		}
+		const hFormula = `=IF(E${r}="",0,${headTerms.join("+")})`;
+		if (ec) {
+			const exp = ec.expense;
+			const paidByName = exp.paidBy === "Common Pool" ? "Common Pool" : memberById[exp.paidBy]?.name ?? "Common Pool";
+			rowArr[1] = exp.date;
+			rowArr[2] = exp.category;
+			rowArr[3] = exp.description;
+			rowArr[4] = round2(exp.amount);
+			rowArr[5] = paidByName;
+			rowArr[6] = exp.notes;
+			rowArr[7] = hFormula;
+			for (let i = 0; i < 20; i++) {
+				const member = trip.members[i];
+				const partCol = colLetter(8 + i);
+				const sRow = 5 + i;
+				if (member && exp.isPartialSplit) rowArr[8 + i] = ec.participatingHeadsByMember[member.id] ?? 0;
+				rowArr[28 + i] = `=IF(OR(E${r}="",Settings!$B$${sRow}="",H${r}=0),0,E${r}*(IF(${partCol}${r}="",Settings!$C$${sRow},${partCol}${r})/H${r}))`;
+			}
+		} else {
+			rowArr[7] = hFormula;
+			for (let i = 0; i < 20; i++) {
+				const partCol = colLetter(8 + i);
+				const sRow = 5 + i;
+				rowArr[28 + i] = `=IF(OR(E${r}="",Settings!$B$${sRow}="",H${r}=0),0,E${r}*(IF(${partCol}${r}="",Settings!$C$${sRow},${partCol}${r})/H${r}))`;
+			}
+		}
+	}
+	const ws4Rows = Array.from({ length: 54 }, () => Array(8).fill(""));
+	ws4Rows[0][0] = `${tripUpper} — EXPENSE & SUMMARY`;
+	ws4Rows[3][1] = "Active Member Leads";
+	ws4Rows[3][2] = "=COUNTA(Settings!B5:B24)";
+	ws4Rows[4][1] = "Default Total Travellers";
+	ws4Rows[4][2] = "=Settings!C25";
+	ws4Rows[5][1] = "Total Trip Expense";
+	ws4Rows[5][2] = `=SUM('Common Expense Log'!E5:E${expLastDataRow})`;
+	ws4Rows[6][1] = "Avg Per-Person Cost";
+	ws4Rows[6][2] = "=IF(C5=0,0,C6/C5)";
+	ws4Rows[3][5] = "Total Common Pool Collected";
+	ws4Rows[3][6] = `=SUM('Pool Contributions'!D5:D${poolLastDataRow})`;
+	ws4Rows[4][5] = "Paid Directly from Common Pool";
+	ws4Rows[4][6] = `=SUMIF('Common Expense Log'!F5:F${expLastDataRow},"Common Pool",'Common Expense Log'!E5:E${expLastDataRow})`;
+	ws4Rows[5][5] = "Remaining Cash in Common Pool";
+	ws4Rows[5][6] = "=G4-G5";
+	ws4Rows[6][5] = "Direct Out-of-Pocket by Members";
+	ws4Rows[6][6] = "=C6-G5";
+	ws4Rows[8][0] = "Section 1 — Member-Wise Summary";
+	ws4Rows[9] = [
+		"Sr.",
+		"Member Name",
+		"Default Family Count",
+		"Pool Contribution",
+		"Direct Expense Paid",
+		"Total Paid",
+		"Actual Family Share",
+		"Net Balance (+Credit / -Due)"
+	];
+	for (let i = 0; i < 20; i++) {
+		const r = 11 + i;
+		const sRow = 5 + i;
+		const shareCol = colLetter(28 + i);
+		const rowArr = ws4Rows[r - 1];
+		rowArr[0] = i + 1;
+		rowArr[1] = `=IF(Settings!B${sRow}="","",Settings!B${sRow})`;
+		rowArr[2] = `=IF(B${r}="","",Settings!C${sRow})`;
+		rowArr[3] = `=IF(B${r}="",0,SUMIF('Pool Contributions'!$C$5:$C$${poolLastDataRow},B${r},'Pool Contributions'!$D$5:$D$${poolLastDataRow}))`;
+		rowArr[4] = `=IF(B${r}="",0,SUMIF('Common Expense Log'!$F$5:$F$${expLastDataRow},B${r},'Common Expense Log'!$E$5:$E$${expLastDataRow}))`;
+		rowArr[5] = `=D${r}+E${r}`;
+		rowArr[6] = `=IF(B${r}="",0,SUM('Common Expense Log'!${shareCol}5:${shareCol}${expLastDataRow}))`;
+		rowArr[7] = `=F${r}-G${r}`;
+	}
+	ws4Rows[30] = [
+		"TOTAL",
+		"",
+		"=SUM(C11:C30)",
+		"=SUM(D11:D30)",
+		"=SUM(E11:E30)",
+		"=SUM(F11:F30)",
+		"=SUM(G11:G30)",
+		"=SUM(H11:H30)"
+	];
+	ws4Rows[32][0] = "Section 2 — Category-Wise Breakdown";
+	ws4Rows[33][0] = "Sr.";
+	ws4Rows[33][1] = "Expense Category";
+	ws4Rows[33][2] = "Total Spent";
+	ws4Rows[33][3] = "Avg Per-Person";
+	ws4Rows[33][4] = "% of Total Expense";
+	for (let i = 0; i < 20; i++) {
+		const r = 35 + i;
+		const sRow = 5 + i;
+		const rowArr = ws4Rows[r - 1];
+		rowArr[0] = i + 1;
+		rowArr[1] = `=IF(Settings!F${sRow}="","",Settings!F${sRow})`;
+		rowArr[2] = `=IF(B${r}="",0,SUMIF('Common Expense Log'!$C$5:$C$${expLastDataRow},B${r},'Common Expense Log'!$E$5:$E$${expLastDataRow}))`;
+		rowArr[3] = `=IF(OR(B${r}="",$C$5=0),0,C${r}/$C$5)`;
+		rowArr[4] = `=IF(OR(B${r}="",$C$6=0),0,C${r}/$C$6)`;
+	}
+	const transferSlots = Math.max(20, analytics.allTransfers.length);
+	const transferLastRow = 34 + transferSlots;
+	const ws5Rows = Array.from({ length: transferLastRow }, () => Array(10).fill(""));
+	ws5Rows[0][0] = `${tripUpper} — SETTLEMENT & LIVE REPORT`;
+	ws5Rows[3][1] = "Total Trip Expense";
+	ws5Rows[3][2] = "='Expense & Summary'!C6";
+	ws5Rows[4][1] = "Avg Per-Person Cost";
+	ws5Rows[4][2] = "='Expense & Summary'!C7";
+	ws5Rows[3][4] = "Total Amount Settled So Far";
+	ws5Rows[3][5] = `=SUMIF(F35:F${transferLastRow},"Paid / Settled",E35:E${transferLastRow})`;
+	ws5Rows[4][4] = "Remaining Unsettled Transfers";
+	ws5Rows[4][5] = `=SUMIF(F35:F${transferLastRow},"Pending",E35:E${transferLastRow})`;
+	ws5Rows[3][7] = "Default Total Travellers";
+	ws5Rows[3][8] = "='Expense & Summary'!C5";
+	ws5Rows[4][7] = "Remaining Common Pool Cash";
+	ws5Rows[4][8] = "='Expense & Summary'!G6";
+	ws5Rows[6][0] = "Section A — Member Payment Status & Live Balance";
+	ws5Rows[7] = [
+		"Sr.",
+		"Member Name",
+		"Default Family Count",
+		"Total Paid",
+		"Actual Family Share",
+		"Initial Net Balance",
+		"Initial Status",
+		"Settled via Transfers",
+		"Remaining Balance (+To Receive / -Due)",
+		"Live Settlement Status"
+	];
+	for (let i = 0; i < 20; i++) {
+		const r = 9 + i;
+		const sumRow = 11 + i;
+		const rowArr = ws5Rows[r - 1];
+		rowArr[0] = i + 1;
+		rowArr[1] = `='Expense & Summary'!B${sumRow}`;
+		rowArr[2] = `='Expense & Summary'!C${sumRow}`;
+		rowArr[3] = `='Expense & Summary'!F${sumRow}`;
+		rowArr[4] = `='Expense & Summary'!G${sumRow}`;
+		rowArr[5] = `='Expense & Summary'!H${sumRow}`;
+		rowArr[6] = `=IF(B${r}="","",IF(ROUND(F${r},2)>0,"PAID EXTRA (WILL RECEIVE)",IF(ROUND(F${r},2)<0,"PAID LESS (OWES MONEY)","SETTLED")))`;
+		rowArr[7] = `=IF(B${r}="",0,SUMIFS($E$35:$E$${transferLastRow},$B$35:$B$${transferLastRow},B${r},$F$35:$F$${transferLastRow},"Paid / Settled")-SUMIFS($E$35:$E$${transferLastRow},$C$35:$C$${transferLastRow},B${r},$F$35:$F$${transferLastRow},"Paid / Settled"))`;
+		rowArr[8] = `=F${r}+H${r}`;
+		rowArr[9] = `=IF(B${r}="","",IF(ROUND(I${r},2)>0,"TO RECEIVE "&TEXT(ROUND(I${r},2),"#,##0.00"),IF(ROUND(I${r},2)<0,"DUE TO PAY "&TEXT(ABS(ROUND(I${r},2)),"#,##0.00"),"SETTLED")))`;
+	}
+	ws5Rows[28] = [
+		"TOTAL",
+		"",
+		"=SUM(C9:C28)",
+		"=SUM(D9:D28)",
+		"=SUM(E9:E28)",
+		"=SUM(F9:F28)",
+		"",
+		"=SUM(H9:H28)",
+		"=SUM(I9:I28)",
+		""
+	];
+	ws5Rows[32][0] = "Section B — Automatic Who-Pays-Whom Transfer Plan";
+	ws5Rows[33] = [
+		"Transfer #",
+		"From Member (Payer)",
+		"To Member (Receiver)",
+		"Transfer Instruction",
+		"Amount to Transfer",
+		"Payment Status",
+		"Payment Mode",
+		"Date Paid",
+		"Remarks / UPI Ref",
+		""
+	];
+	for (let i = 0; i < transferSlots; i++) {
+		const r = 35 + i;
+		const rowArr = ws5Rows[r - 1];
+		const t = analytics.allTransfers[i];
+		rowArr[0] = i + 1;
+		if (t) {
+			rowArr[1] = t.fromName;
+			rowArr[2] = t.toName;
+			rowArr[3] = `=IF(OR(B${r}="",C${r}=""),"",B${r}&" ➜ pays ${safeCurrency}"&TEXT(E${r},"#,##0.00")&" to "&C${r})`;
+			rowArr[4] = round2(t.amount);
+			rowArr[5] = t.status;
+			rowArr[6] = t.settledRecord?.paymentMode ?? "";
+			rowArr[7] = t.settledRecord?.datePaid ?? "";
+			rowArr[8] = t.settledRecord?.remarks ?? "";
+		}
+	}
+	return {
+		safeCurrency,
+		poolTotalRow,
+		expLastDataRow,
+		transferLastRow,
+		data: [
+			{
+				range: `${quoteSheetTab("Settings")}!A1:H25`,
+				values: ws1Rows
+			},
+			{
+				range: `${quoteSheetTab("Pool Contributions")}!A1:F${poolTotalRow}`,
+				values: ws2Rows
+			},
+			{
+				range: `${quoteSheetTab("Common Expense Log")}!A1:AV${expLastDataRow}`,
+				values: ws3Rows
+			},
+			{
+				range: `${quoteSheetTab("Expense & Summary")}!A1:H54`,
+				values: ws4Rows
+			},
+			{
+				range: `${quoteSheetTab("Settlement & Live Report")}!A1:J${transferLastRow}`,
+				values: ws5Rows
+			}
+		]
+	};
+}
+async function ensureFiveTabsAndSize(spreadsheetId, accessToken, minPoolRows, minExpenseRows, minTransferRows) {
+	const meta = await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=spreadsheetId,properties.title,sheets.properties`, accessToken, { method: "GET" });
+	const existingByTitle = {};
+	for (const s of meta.sheets ?? []) {
+		const t = s.properties?.title;
+		const id = s.properties?.sheetId;
+		if (t && typeof id === "number") existingByTitle[t] = {
+			sheetId: id,
+			rowCount: s.properties?.gridProperties?.rowCount ?? 1e3,
+			columnCount: s.properties?.gridProperties?.columnCount ?? 26
+		};
+	}
+	const requiredSpecs = [
+		{
+			title: "Settings",
+			rows: 35,
+			cols: 10
+		},
+		{
+			title: "Pool Contributions",
+			rows: Math.max(80, minPoolRows + 10),
+			cols: 8
+		},
+		{
+			title: "Common Expense Log",
+			rows: Math.max(120, minExpenseRows + 10),
+			cols: 50
+		},
+		{
+			title: "Expense & Summary",
+			rows: 65,
+			cols: 10
+		},
+		{
+			title: "Settlement & Live Report",
+			rows: Math.max(70, minTransferRows + 10),
+			cols: 12
+		}
+	];
+	const requests = [];
+	for (const spec of requiredSpecs) {
+		const existing = existingByTitle[spec.title];
+		if (!existing) requests.push({ addSheet: { properties: {
+			title: spec.title,
+			gridProperties: {
+				rowCount: spec.rows,
+				columnCount: spec.cols
+			}
+		} } });
+		else if (existing.rowCount < spec.rows || existing.columnCount < spec.cols) requests.push({ updateSheetProperties: {
+			properties: {
+				sheetId: existing.sheetId,
+				gridProperties: {
+					rowCount: Math.max(existing.rowCount, spec.rows),
+					columnCount: Math.max(existing.columnCount, spec.cols)
+				}
+			},
+			fields: "gridProperties(rowCount,columnCount)"
+		} });
+	}
+	if (requests.length > 0) {
+		await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`, accessToken, {
+			method: "POST",
+			body: JSON.stringify({ requests })
+		});
+		const refreshed = await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=properties.title,sheets.properties`, accessToken, { method: "GET" });
+		const map = {};
+		for (const s of refreshed.sheets ?? []) if (s.properties?.title && typeof s.properties.sheetId === "number") map[s.properties.title] = s.properties.sheetId;
+		return {
+			title: refreshed.properties?.title || "TripLedger Sheet",
+			sheetIdByTitle: map
+		};
+	}
+	const map = {};
+	for (const [k, v] of Object.entries(existingByTitle)) map[k] = v.sheetId;
+	return {
+		title: meta.properties?.title || "TripLedger Sheet",
+		sheetIdByTitle: map
+	};
+}
+function buildFormattingRequests(sheetIdByTitle, safeCurrency, poolTotalRow, expLastDataRow, transferLastRow) {
+	const currencyPattern = `"${safeCurrency}"#,##0.00`;
+	const tealBg = {
+		red: .059,
+		green: .463,
+		blue: .431
+	};
+	const softHeaderBg = {
+		red: .902,
+		green: .957,
+		blue: .945
+	};
+	const whiteText = {
+		red: 1,
+		green: 1,
+		blue: 1
+	};
+	const darkText = {
+		red: .06,
+		green: .09,
+		blue: .16
+	};
+	const requests = [];
+	const addBoldBanner = (sheetId, rowIdx, colCount) => {
+		requests.push({ repeatCell: {
+			range: {
+				sheetId,
+				startRowIndex: rowIdx,
+				endRowIndex: rowIdx + 1,
+				startColumnIndex: 0,
+				endColumnIndex: colCount
+			},
+			cell: { userEnteredFormat: {
+				backgroundColor: tealBg,
+				textFormat: {
+					bold: true,
+					fontSize: 11,
+					foregroundColor: whiteText
+				}
+			} },
+			fields: "userEnteredFormat(backgroundColor,textFormat)"
+		} });
+	};
+	const addTableHeader = (sheetId, rowIdx, colCount) => {
+		requests.push({ repeatCell: {
+			range: {
+				sheetId,
+				startRowIndex: rowIdx,
+				endRowIndex: rowIdx + 1,
+				startColumnIndex: 0,
+				endColumnIndex: colCount
+			},
+			cell: { userEnteredFormat: {
+				backgroundColor: softHeaderBg,
+				textFormat: {
+					bold: true,
+					foregroundColor: darkText
+				}
+			} },
+			fields: "userEnteredFormat(backgroundColor,textFormat)"
+		} });
+	};
+	const addNumberFormat = (sheetId, startRow, endRow, startCol, endCol, type, pattern) => {
+		requests.push({ repeatCell: {
+			range: {
+				sheetId,
+				startRowIndex: startRow,
+				endRowIndex: endRow,
+				startColumnIndex: startCol,
+				endColumnIndex: endCol
+			},
+			cell: { userEnteredFormat: { numberFormat: {
+				type,
+				pattern
+			} } },
+			fields: "userEnteredFormat.numberFormat"
+		} });
+	};
+	const s1 = sheetIdByTitle["Settings"];
+	if (typeof s1 === "number") {
+		addBoldBanner(s1, 0, 8);
+		addTableHeader(s1, 3, 8);
+		addTableHeader(s1, 24, 3);
+	}
+	const s2 = sheetIdByTitle["Pool Contributions"];
+	if (typeof s2 === "number") {
+		addBoldBanner(s2, 0, 6);
+		addTableHeader(s2, 3, 6);
+		addTableHeader(s2, poolTotalRow - 1, 6);
+		addNumberFormat(s2, 4, poolTotalRow, 3, 4, "CURRENCY", currencyPattern);
+	}
+	const s3 = sheetIdByTitle["Common Expense Log"];
+	if (typeof s3 === "number") {
+		addBoldBanner(s3, 0, 10);
+		addTableHeader(s3, 3, 48);
+		addNumberFormat(s3, 4, expLastDataRow, 4, 5, "CURRENCY", currencyPattern);
+		addNumberFormat(s3, 4, expLastDataRow, 28, 48, "CURRENCY", currencyPattern);
+	}
+	const s4 = sheetIdByTitle["Expense & Summary"];
+	if (typeof s4 === "number") {
+		addBoldBanner(s4, 0, 8);
+		addTableHeader(s4, 9, 8);
+		addTableHeader(s4, 30, 8);
+		addTableHeader(s4, 33, 5);
+		addNumberFormat(s4, 5, 7, 2, 3, "CURRENCY", currencyPattern);
+		addNumberFormat(s4, 3, 7, 6, 7, "CURRENCY", currencyPattern);
+		addNumberFormat(s4, 10, 31, 3, 8, "CURRENCY", currencyPattern);
+		addNumberFormat(s4, 34, 54, 2, 4, "CURRENCY", currencyPattern);
+		addNumberFormat(s4, 34, 54, 4, 5, "PERCENT", "0.0%");
+	}
+	const s5 = sheetIdByTitle["Settlement & Live Report"];
+	if (typeof s5 === "number") {
+		addBoldBanner(s5, 0, 10);
+		addTableHeader(s5, 7, 10);
+		addTableHeader(s5, 28, 10);
+		addTableHeader(s5, 33, 9);
+		addNumberFormat(s5, 3, 5, 2, 3, "CURRENCY", currencyPattern);
+		addNumberFormat(s5, 3, 5, 5, 6, "CURRENCY", currencyPattern);
+		addNumberFormat(s5, 4, 5, 8, 9, "CURRENCY", currencyPattern);
+		addNumberFormat(s5, 8, 29, 3, 6, "CURRENCY", currencyPattern);
+		addNumberFormat(s5, 8, 29, 7, 9, "CURRENCY", currencyPattern);
+		addNumberFormat(s5, 34, transferLastRow, 4, 5, "CURRENCY", currencyPattern);
+	}
+	return requests;
+}
+async function syncTripToGoogleSheet(trip, spreadsheetId, accessToken, options = {}) {
+	if (!isValidSpreadsheetId(spreadsheetId)) throw new Error("Invalid Google Spreadsheet ID.");
+	const built = buildFiveTabValueRanges(trip);
+	const { title, sheetIdByTitle } = await ensureFiveTabsAndSize(spreadsheetId, accessToken, built.poolTotalRow, built.expLastDataRow, built.transferLastRow);
+	await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchClear`, accessToken, {
+		method: "POST",
+		body: JSON.stringify({ ranges: [
+			`${quoteSheetTab("Settings")}!A1:H30`,
+			`${quoteSheetTab("Pool Contributions")}!A1:F${Math.max(80, built.poolTotalRow + 5)}`,
+			`${quoteSheetTab("Common Expense Log")}!A1:AV${Math.max(115, built.expLastDataRow + 5)}`,
+			`${quoteSheetTab("Expense & Summary")}!A1:H60`,
+			`${quoteSheetTab("Settlement & Live Report")}!A1:J${Math.max(65, built.transferLastRow + 5)}`
+		] })
+	});
+	await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchUpdate`, accessToken, {
+		method: "POST",
+		body: JSON.stringify({
+			valueInputOption: "USER_ENTERED",
+			data: built.data
+		})
+	});
+	const styleRequests = [];
+	if (options.updateTitle && trip.tripName.trim()) styleRequests.push({ updateSpreadsheetProperties: {
+		properties: { title: `${trip.tripName.trim()} — TripLedger` },
+		fields: "title"
+	} });
+	if (options.applyFormatting) styleRequests.push(...buildFormattingRequests(sheetIdByTitle, built.safeCurrency, built.poolTotalRow, built.expLastDataRow, built.transferLastRow));
+	if (styleRequests.length > 0) await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`, accessToken, {
+		method: "POST",
+		body: JSON.stringify({ requests: styleRequests })
+	});
+	return {
+		spreadsheetTitle: options.updateTitle ? `${trip.tripName.trim() || "Trip"} — TripLedger` : title,
+		syncedAt: (/* @__PURE__ */ new Date()).toISOString()
+	};
+}
+async function createFormattedGoogleSheetForTrip(trip, accessToken, ownerEmail) {
+	const sheetTitle = `${trip.tripName.trim() || "Trip"} — TripLedger`;
+	const spreadsheetId = (await googleFetchJson(SHEETS_API_BASE, accessToken, {
+		method: "POST",
+		body: JSON.stringify({
+			properties: { title: sheetTitle },
+			sheets: [
+				{ properties: {
+					title: "Settings",
+					sheetId: 0,
+					gridProperties: {
+						rowCount: 35,
+						columnCount: 10
+					}
+				} },
+				{ properties: {
+					title: "Pool Contributions",
+					sheetId: 1,
+					gridProperties: {
+						rowCount: 80,
+						columnCount: 8
+					}
+				} },
+				{ properties: {
+					title: "Common Expense Log",
+					sheetId: 2,
+					gridProperties: {
+						rowCount: 120,
+						columnCount: 50
+					}
+				} },
+				{ properties: {
+					title: "Expense & Summary",
+					sheetId: 3,
+					gridProperties: {
+						rowCount: 65,
+						columnCount: 10
+					}
+				} },
+				{ properties: {
+					title: "Settlement & Live Report",
+					sheetId: 4,
+					gridProperties: {
+						rowCount: 70,
+						columnCount: 12
+					}
+				} }
+			]
+		})
+	})).spreadsheetId;
+	if (!spreadsheetId || !isValidSpreadsheetId(spreadsheetId)) throw new Error("Google Sheets did not return a valid spreadsheet ID.");
+	try {
+		await googleFetchJson(`${DRIVE_API_BASE}/${encodeURIComponent(spreadsheetId)}`, accessToken, {
+			method: "PATCH",
+			body: JSON.stringify({ appProperties: {
+				app: "TripLedger",
+				tripId: trip.id.slice(0, 60)
+			} })
+		});
+	} catch {}
+	const syncResult = await syncTripToGoogleSheet(trip, spreadsheetId, accessToken, { applyFormatting: true });
+	return {
+		spreadsheetId,
+		spreadsheetUrl: buildCanonicalSheetUrl(spreadsheetId),
+		spreadsheetTitle: syncResult.spreadsheetTitle || sheetTitle,
+		ownerEmail,
+		lastSyncedAt: syncResult.syncedAt
+	};
+}
+function getMatrixStr(rows, r1, c0) {
+	const val = rows[r1 - 1]?.[c0];
+	if (val === void 0 || val === null) return "";
+	return String(val).trim();
+}
+function getMatrixNum(rows, r1, c0) {
+	const val = rows[r1 - 1]?.[c0];
+	if (val === void 0 || val === null || val === "") return null;
+	if (typeof val === "number") return Number.isFinite(val) ? val : null;
+	const cleaned = String(val).replace(/[^0-9.-]/g, "");
+	if (!cleaned) return null;
+	const num = Number(cleaned);
+	return Number.isFinite(num) ? num : null;
+}
+function parseSheetSerialOrIsoDate(val) {
+	if (val === void 0 || val === null || val === "") return todayISO();
+	if (typeof val === "number" && val > 2e4 && val < 9e4) {
+		const ms = Math.round((val - 25569) * 86400 * 1e3);
+		const dt = new Date(ms);
+		if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+	}
+	const str = String(val).trim();
+	if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+	const dt = new Date(str);
+	if (!Number.isNaN(dt.getTime())) return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+	return todayISO();
+}
+async function readTripFromGoogleSheet(rawIdOrUrl, accessToken, ownerEmail, existingTripId) {
+	const spreadsheetId = extractSpreadsheetId(rawIdOrUrl);
+	if (!spreadsheetId) throw new Error("Enter a valid Google Sheet link or Spreadsheet ID.");
+	const meta = await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=spreadsheetId,properties.title,sheets.properties.title`, accessToken, { method: "GET" });
+	const availableTabs = new Set((meta.sheets ?? []).map((s) => s.properties?.title).filter((t) => Boolean(t)));
+	if (!availableTabs.has("Settings")) throw new Error("This Google Sheet does not contain a \"Settings\" tab in the 5-tab TripLedger format.");
+	const rangesToFetch = [`${quoteSheetTab("Settings")}!A1:H26`];
+	if (availableTabs.has("Pool Contributions")) rangesToFetch.push(`${quoteSheetTab("Pool Contributions")}!A1:F150`);
+	if (availableTabs.has("Common Expense Log")) rangesToFetch.push(`${quoteSheetTab("Common Expense Log")}!A1:AV250`);
+	if (availableTabs.has("Settlement & Live Report")) rangesToFetch.push(`${quoteSheetTab("Settlement & Live Report")}!A1:J100`);
+	const query = rangesToFetch.map((r) => `ranges=${encodeURIComponent(r)}`).join("&");
+	const batch = await googleFetchJson(`${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchGet?${query}&valueRenderOption=UNFORMATTED_VALUE`, accessToken, { method: "GET" });
+	const valuesByTab = {};
+	for (const vr of batch.valueRanges ?? []) {
+		const tabPart = (vr.range ?? "").split("!")[0]?.replace(/^'|'$/g, "").replace(/''/g, "'") ?? "";
+		if (tabPart) valuesByTab[tabPart] = vr.values ?? [];
+	}
+	const ws1 = valuesByTab["Settings"] ?? [];
+	const ws2 = valuesByTab["Pool Contributions"] ?? [];
+	const ws3 = valuesByTab["Common Expense Log"] ?? [];
+	const ws5 = valuesByTab["Settlement & Live Report"] ?? [];
+	let tripName = getMatrixStr(ws1, 1, 0).split("—")[0]?.split("- MASTER")[0]?.trim() || "";
+	if (!tripName) tripName = (meta.properties?.title || "").replace(/\s*[—-]\s*TripLedger$/i, "").trim() || "Linked Google Sheet Trip";
+	else if (tripName === tripName.toUpperCase() && /[A-Z]/.test(tripName)) tripName = tripName.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+	let currency = getMatrixStr(ws1, 2, 1);
+	if (!currency || currency.length > 5) currency = "₹";
+	const members = [];
+	const memberByNameLower = {};
+	for (let i = 0; i < 20; i++) {
+		const r = 5 + i;
+		const name = getMatrixStr(ws1, r, 1);
+		if (name && !name.toLowerCase().includes("active leads")) {
+			const head = getMatrixNum(ws1, r, 2);
+			const slot = {
+				id: createId("mem"),
+				name,
+				defaultHeadcount: head !== null && head > 0 ? Math.round(head) : 1
+			};
+			members.push(slot);
+			memberByNameLower[name.toLowerCase()] = slot;
+		}
+	}
+	const categories = [];
+	for (let i = 0; i < 20; i++) {
+		const cat = getMatrixStr(ws1, 5 + i, 5);
+		if (cat && !categories.includes(cat)) categories.push(cat);
+	}
+	const ensureMember = (name) => {
+		const clean = name.trim();
+		if (!clean || clean.toLowerCase() === "common pool") return null;
+		const existing = memberByNameLower[clean.toLowerCase()];
+		if (existing) return existing;
+		if (members.length < 20) {
+			const added = {
+				id: createId("mem"),
+				name: clean,
+				defaultHeadcount: 1
+			};
+			members.push(added);
+			memberByNameLower[clean.toLowerCase()] = added;
+			return added;
+		}
+		return null;
+	};
+	const poolDeposits = [];
+	for (let r = 5; r <= ws2.length; r++) {
+		if (getMatrixStr(ws2, r, 0).toUpperCase() === "TOTAL") break;
+		const memberName = getMatrixStr(ws2, r, 2);
+		const amount = getMatrixNum(ws2, r, 3);
+		if (memberName && amount !== null && amount > 0) {
+			const member = ensureMember(memberName);
+			if (member) poolDeposits.push({
+				id: createId("dep"),
+				date: parseSheetSerialOrIsoDate(ws2[r - 1]?.[1]),
+				memberId: member.id,
+				amount: round2(amount),
+				paymentMode: getMatrixStr(ws2, r, 4) || "UPI / GPay / PhonePe",
+				notes: getMatrixStr(ws2, r, 5)
+			});
+		}
+	}
+	const expenses = [];
+	if (ws3.length > 0) {
+		const colMemberMap = [];
+		for (let i = 0; i < 20; i++) {
+			const headerName = getMatrixStr(ws3, 4, 8 + i);
+			colMemberMap[i] = headerName ? ensureMember(headerName) : members[i] ?? null;
+		}
+		for (let r = 5; r <= ws3.length; r++) {
+			if (getMatrixStr(ws3, r, 0).toUpperCase() === "TOTAL") break;
+			const description = getMatrixStr(ws3, r, 3);
+			const amount = getMatrixNum(ws3, r, 4);
+			if (!description && (amount === null || amount === 0)) continue;
+			const category = getMatrixStr(ws3, r, 2) || categories[0] || "Miscellaneous";
+			if (category && !categories.includes(category) && categories.length < 20) categories.push(category);
+			const paidByRaw = getMatrixStr(ws3, r, 5);
+			let paidBy = "Common Pool";
+			if (paidByRaw && paidByRaw.toLowerCase() !== "common pool") {
+				const payer = ensureMember(paidByRaw);
+				if (payer) paidBy = payer.id;
+			}
+			let hasExplicitPartial = false;
+			const partialHeads = {};
+			for (let i = 0; i < 20; i++) {
+				const mem = colMemberMap[i] ?? members[i];
+				if (!mem) continue;
+				const val = getMatrixNum(ws3, r, 8 + i);
+				if (val !== null) {
+					hasExplicitPartial = true;
+					partialHeads[mem.id] = Math.max(0, Math.round(val));
+				}
+			}
+			if (hasExplicitPartial) {
+				for (const mem of members) if (partialHeads[mem.id] === void 0) partialHeads[mem.id] = mem.defaultHeadcount;
+			}
+			expenses.push({
+				id: createId("exp"),
+				date: parseSheetSerialOrIsoDate(ws3[r - 1]?.[1]),
+				category,
+				description: description || category,
+				amount: round2(amount ?? 0),
+				paidBy,
+				notes: getMatrixStr(ws3, r, 6),
+				isPartialSplit: hasExplicitPartial,
+				partialHeads
+			});
+		}
+	}
+	if (categories.length === 0 && expenses.length === 0) categories.push(...DEFAULT_CATEGORIES);
+	const settledTransfers = [];
+	for (let r = 35; r <= ws5.length; r++) {
+		const status = getMatrixStr(ws5, r, 5).toLowerCase();
+		if (!status.includes("paid") && !status.includes("settled")) continue;
+		const fromName = getMatrixStr(ws5, r, 1);
+		const toName = getMatrixStr(ws5, r, 2);
+		const amount = getMatrixNum(ws5, r, 4);
+		if (!fromName || !toName || amount === null || amount <= 0) continue;
+		const fromId = fromName.toLowerCase() === "common pool" ? "Common Pool" : ensureMember(fromName)?.id ?? fromName;
+		const toId = toName.toLowerCase() === "common pool" ? "Common Pool" : ensureMember(toName)?.id ?? toName;
+		settledTransfers.push({
+			id: createId("set"),
+			fromId,
+			toId,
+			amount: round2(amount),
+			paymentMode: getMatrixStr(ws5, r, 6) || "UPI / GPay / PhonePe",
+			datePaid: parseSheetSerialOrIsoDate(ws5[r - 1]?.[7]),
+			remarks: getMatrixStr(ws5, r, 8)
+		});
+	}
+	if (members.length === 0) throw new Error("No active members were found in Settings (rows 5–24).");
+	const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+	return {
+		id: existingTripId || createId("trip"),
+		tripName,
+		currency,
+		members,
+		categories,
+		poolDeposits,
+		expenses,
+		settledTransfers,
+		updatedAt: nowIso,
+		googleSheet: {
+			spreadsheetId,
+			spreadsheetUrl: buildCanonicalSheetUrl(spreadsheetId),
+			spreadsheetTitle: meta.properties?.title || `${tripName} — TripLedger`,
+			ownerEmail,
+			lastSyncedAt: nowIso
+		}
+	};
+}
 // src/utils/sampleKonkanTrip.ts
 function createKonkanSampleTrip() {
 	const m1 = createId("mem");
@@ -16396,7 +27627,7 @@ function createKonkanSampleTrip() {
 	};
 }
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-zGgusrLK.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-CzNqaBiy.js").then((m) => new m.ShareWeb()), []) });
 // src/utils/shareSiteLink.ts
 var OFFICIAL_SITE_URL = "https://tripledger.trip-portal.workers.dev/";
 function getShareableSiteUrl() {
@@ -16454,6 +27685,47 @@ async function shareTripLedgerSite() {
 	document.body.removeChild(textarea);
 	return "copied";
 }
+// src/components/GoogleSignInButton.tsx
+var GoogleSignInButton = ({ onClick, disabled = false, loading = false, label = "Sign in with Google", className = "" }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		type: "button",
+		onClick,
+		disabled: disabled || loading,
+		className: `gsi-material-button inline-flex items-center justify-center gap-2.5 min-h-[42px] px-4 py-2 rounded-full border border-[#747775]/40 dark:border-white/[0.18] bg-white dark:bg-[#192231] hover:bg-[#F8FAFD] dark:hover:bg-[#222D40] text-[#1F1F1F] dark:text-slate-100 text-[13px] font-medium shadow-xs disabled:opacity-55 transition-colors whitespace-nowrap ${className}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "w-[18px] h-[18px] shrink-0",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+				version: "1.1",
+				xmlns: "http://www.w3.org/2000/svg",
+				viewBox: "0 0 48 48",
+				className: "w-full h-full block",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						fill: "#EA4335",
+						d: "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						fill: "#4285F4",
+						d: "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						fill: "#FBBC05",
+						d: "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						fill: "#34A853",
+						d: "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						fill: "none",
+						d: "M0 0h48v48H0z"
+					})
+				]
+			})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: loading ? "Connecting Google..." : label })]
+	});
+};
 // src/components/OnboardingSetup.tsx
 var WORKFLOW_STEPS = [
 	{
@@ -16475,7 +27747,11 @@ var WORKFLOW_STEPS = [
 		body: "Settle balances with the fewest Who-Pays-Whom payments and export a formula-ready 5-tab Excel workbook or PDF report anytime."
 	}
 ];
-var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteSavedTrip, onCreateTrip, onImportTrip, onOpenHelp }) => {
+var OnboardingSetup = ({ savedTrips, theme, googleSession = {
+	user: null,
+	accessToken: null,
+	hasToken: false
+}, onGoogleSignIn, onGoogleSignOut, onLinkSavedTripSheet, onToggleTheme, onOpenTrip, onDeleteSavedTrip, onCreateTrip, onImportTrip, onOpenHelp }) => {
 	const [view, setView] = (0, import_react.useState)("welcome");
 	const [tripName, setTripName] = (0, import_react.useState)("");
 	const [currency, setCurrency] = (0, import_react.useState)("₹");
@@ -16491,7 +27767,35 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 	const [animateView, setAnimateView] = (0, import_react.useState)(false);
 	const [sampleTab, setSampleTab] = (0, import_react.useState)("headcounts");
 	const [openStepNum, setOpenStepNum] = (0, import_react.useState)("01");
+	const [newTripSyncToSheets, setNewTripSyncToSheets] = (0, import_react.useState)(false);
+	const [keepLocalCopy, setKeepLocalCopy] = (0, import_react.useState)(true);
+	const [pendingCreateWithSheets, setPendingCreateWithSheets] = (0, import_react.useState)(null);
+	const [pendingLinkSavedTrip, setPendingLinkSavedTrip] = (0, import_react.useState)(null);
+	const [pendingRestoreSheet, setPendingRestoreSheet] = (0, import_react.useState)(null);
+	const [driveSheets, setDriveSheets] = (0, import_react.useState)([]);
+	const [loadingDriveSheets, setLoadingDriveSheets] = (0, import_react.useState)(false);
+	const [sheetBusy, setSheetBusy] = (0, import_react.useState)(false);
+	const [sheetNotice, setSheetNotice] = (0, import_react.useState)(null);
+	const [manualSheetUrl, setManualSheetUrl] = (0, import_react.useState)("");
 	const fileInputRef = (0, import_react.useRef)(null);
+	const refreshDriveSheets = async (token) => {
+		setLoadingDriveSheets(true);
+		try {
+			const files = await listAppGoogleSheets(token);
+			setDriveSheets(files);
+		} catch (err) {
+			setSheetNotice({
+				type: "error",
+				text: formatGoogleAuthError(err)
+			});
+		} finally {
+			setLoadingDriveSheets(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		if (googleSession.accessToken) refreshDriveSheets(googleSession.accessToken);
+		else setDriveSheets([]);
+	}, [googleSession.accessToken]);
 	const samplePreview = (0, import_react.useMemo)(() => {
 		const trip = createKonkanSampleTrip();
 		const analytics = computeTripAnalytics(trip);
@@ -16533,6 +27837,8 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 		setMembers([]);
 		setNewMemberName("");
 		setUnderHeads(0);
+		setNewTripSyncToSheets(false);
+		setKeepLocalCopy(true);
 		setErrorMsg("");
 		navigateSetupView("basics");
 	};
@@ -16597,7 +27903,8 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 			setErrorMsg("Add at least one member or family lead to track expenses.");
 			return;
 		}
-		onCreateTrip({
+		const storageMode = newTripSyncToSheets && !keepLocalCopy ? "sheet_only" : "local_and_sheet";
+		const trip = {
 			id: createId("trip"),
 			tripName: cleanTripName,
 			currency: activeCurrency,
@@ -16606,8 +27913,117 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 			poolDeposits: [],
 			expenses: [],
 			settledTransfers: [],
-			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-		});
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+			storageMode
+		};
+		if (newTripSyncToSheets) {
+			setErrorMsg("");
+			setPendingCreateWithSheets(trip);
+			return;
+		}
+		onCreateTrip(trip);
+	};
+	const handleWelcomeGoogleSignIn = async () => {
+		setSheetNotice(null);
+		setSheetBusy(true);
+		try {
+			const res = await onGoogleSignIn();
+			await refreshDriveSheets(res.accessToken);
+			setSheetNotice({
+				type: "success",
+				text: `Connected Google account${res.userEmail ? ` (${res.userEmail})` : ""}.`
+			});
+		} catch (err) {
+			setSheetNotice({
+				type: "error",
+				text: formatGoogleAuthError(err)
+			});
+		} finally {
+			setSheetBusy(false);
+		}
+	};
+	const confirmCreateTripWithSheet = async () => {
+		if (!pendingCreateWithSheets) return;
+		setSheetBusy(true);
+		setErrorMsg("");
+		try {
+			let token = googleSession.accessToken;
+			let ownerEmail = googleSession.user?.email ?? void 0;
+			if (!token) {
+				const res = await onGoogleSignIn();
+				token = res.accessToken;
+				ownerEmail = res.userEmail ?? ownerEmail;
+			}
+			const link = await createFormattedGoogleSheetForTrip(pendingCreateWithSheets, token, ownerEmail);
+			const readyTrip = {
+				...pendingCreateWithSheets,
+				googleSheet: link
+			};
+			setPendingCreateWithSheets(null);
+			onCreateTrip(readyTrip);
+		} catch (err) {
+			setPendingCreateWithSheets(null);
+			setErrorMsg(formatGoogleAuthError(err));
+		} finally {
+			setSheetBusy(false);
+		}
+	};
+	const confirmLinkSavedTripToSheet = async () => {
+		if (!pendingLinkSavedTrip) return;
+		setSheetBusy(true);
+		setSheetNotice(null);
+		try {
+			let token = googleSession.accessToken;
+			let ownerEmail = googleSession.user?.email ?? void 0;
+			if (!token) {
+				const res = await onGoogleSignIn();
+				token = res.accessToken;
+				ownerEmail = res.userEmail ?? ownerEmail;
+			}
+			const link = await createFormattedGoogleSheetForTrip(pendingLinkSavedTrip, token, ownerEmail);
+			onLinkSavedTripSheet(pendingLinkSavedTrip.id, link);
+			setSheetNotice({
+				type: "success",
+				text: `Created "${link.spreadsheetTitle}" and enabled continuous Google Sheets sync for "${pendingLinkSavedTrip.tripName}".`
+			});
+			setPendingLinkSavedTrip(null);
+			await refreshDriveSheets(token);
+		} catch (err) {
+			setPendingLinkSavedTrip(null);
+			setSheetNotice({
+				type: "error",
+				text: formatGoogleAuthError(err)
+			});
+		} finally {
+			setSheetBusy(false);
+		}
+	};
+	const confirmRestoreFromGoogleSheet = async () => {
+		if (!pendingRestoreSheet) return;
+		setSheetBusy(true);
+		setSheetNotice(null);
+		try {
+			let token = googleSession.accessToken;
+			let ownerEmail = googleSession.user?.email ?? void 0;
+			if (!token) {
+				const res = await onGoogleSignIn();
+				token = res.accessToken;
+				ownerEmail = res.userEmail ?? ownerEmail;
+			}
+			const restored = await readTripFromGoogleSheet(pendingRestoreSheet.spreadsheetId, token, ownerEmail, pendingRestoreSheet.matchingSavedTrip?.id);
+			if (pendingRestoreSheet.matchingSavedTrip?.storageMode) restored.storageMode = pendingRestoreSheet.matchingSavedTrip.storageMode;
+			setPendingRestoreSheet(null);
+			setManualSheetUrl("");
+			onImportTrip(restored);
+		} catch (err) {
+			setPendingRestoreSheet(null);
+			setSheetNotice({
+				type: "error",
+				text: formatGoogleAuthError(err)
+			});
+		} finally {
+			setSheetBusy(false);
+		}
 	};
 	const handleFileChange = async (e) => {
 		const file = e.target.files?.[0];
@@ -16616,7 +28032,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 		setImporting(true);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			onImportTrip(await importTripFromExcel(file));
@@ -16845,7 +28261,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5",
 										children: [
-											"Stored locally on this device · ",
+											"Stored on this device · ",
 											savedTrips.length,
 											" ",
 											savedTrips.length === 1 ? "trip" : "trips",
@@ -16862,15 +28278,25 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 											year: "numeric"
 										}) : "";
 										const confirming = confirmDeleteId === saved.id;
+										const isSheetLinked = Boolean(saved.googleSheet?.spreadsheetId);
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between gap-5 hover:border-teal-500/40 dark:hover:border-teal-400/30 transition-colors",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-start justify-between gap-4",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "min-w-0 space-y-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-														className: "font-display text-lg font-bold text-slate-950 dark:text-white truncate",
-														children: saved.tripName
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-2 flex-wrap",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+															className: "font-display text-lg font-bold text-slate-950 dark:text-white truncate",
+															children: saved.tripName
+														}), isSheetLinked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/25 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google Sheet Linked" })]
+														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-[10px] font-medium text-slate-600 dark:text-slate-400",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Local Only" })]
+														})]
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums",
 														children: [
@@ -16943,6 +28369,123 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 										}, saved.id);
 									})
 								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								id: "cloud-sync",
+								className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs p-5 sm:p-6 space-y-4 scroll-mt-20",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-start gap-3.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-5 h-5" })
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2 flex-wrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+													className: "font-display text-lg font-bold text-slate-950 dark:text-white",
+													children: "Google Sheets Live Vault & Recovery"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300/80 dark:border-amber-400/30 text-[11px] font-semibold text-amber-900 dark:text-amber-200",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Under Development" })]
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed",
+												children: "Direct sync with your Google Sheets account is currently under development. Until then, trips stay saved locally on your device and can be exported anytime as a 5-tab Excel (.xlsx) backup."
+											})] })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Coming Soon" })]
+										})]
+									}),
+									sheetNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: `flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium animate-pop-in ${sheetNotice.type === "success" ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200" : "bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"}`,
+										children: [sheetNotice.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sheetNotice.text })]
+									}),
+									googleSession.hasToken && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-2 border-t border-slate-100 dark:border-white/[0.07] space-y-4",
+										children: [loadingDriveSheets ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin text-teal-700 dark:text-teal-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Checking your Google Drive for TripLedger sheets..." })]
+										}) : driveSheets.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-xs font-semibold text-slate-700 dark:text-slate-300",
+												children: [
+													"Your Google Sheets (",
+													driveSheets.length,
+													")"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+												children: driveSheets.map((file) => {
+													const matchingSaved = savedTrips.find((st) => st.googleSheet?.spreadsheetId === file.id);
+													const modifiedStr = file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString(void 0, {
+														day: "numeric",
+														month: "short",
+														year: "numeric"
+													}) : "";
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "min-w-0",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate",
+																children: file.name
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+																className: "text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate",
+																children: [matchingSaved ? "Also saved locally" : "Cloud backup available", modifiedStr ? ` · Updated ${modifiedStr}` : ""]
+															})]
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex items-center gap-1.5 shrink-0",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+																href: file.webViewLink,
+																target: "_blank",
+																rel: "noopener noreferrer",
+																"aria-label": `Open ${file.name} in Google Sheets`,
+																className: "min-h-[36px] min-w-[36px] rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-600 dark:text-slate-300 flex items-center justify-center",
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																type: "button",
+																disabled: sheetBusy,
+																onClick: () => setPendingRestoreSheet({
+																	spreadsheetId: file.id,
+																	label: file.name,
+																	matchingSavedTrip: matchingSaved
+																}),
+																className: "min-h-[36px] px-3 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold whitespace-nowrap",
+																children: matchingSaved ? "Pull & Open" : "Restore Trip"
+															})]
+														})]
+													}, file.id);
+												})
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-slate-500 dark:text-slate-400",
+											children: "No TripLedger spreadsheets found in this Google Drive yet. Create a new trip with Google Sheets sync or paste a Sheet URL below."
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col sm:flex-row gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												autoComplete: "off",
+												value: manualSheetUrl,
+												onChange: (e) => setManualSheetUrl(e.target.value),
+												placeholder: "Paste an existing TripLedger Google Sheet link or Spreadsheet ID...",
+												className: "flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												disabled: sheetBusy || !manualSheetUrl.trim(),
+												onClick: () => setPendingRestoreSheet({
+													spreadsheetId: manualSheetUrl.trim(),
+													label: "Linked Google Sheet"
+												}),
+												className: "min-h-[42px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Load from Sheet URL" })]
+											})]
+										})]
+									})
+								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 								id: "sample-trip",
@@ -17252,7 +28795,7 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 														type: "button",
 														onClick: async () => {
 															const { exportTripExcel } = await __vitePreload(async () => {
-																const { exportTripExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+																const { exportTripExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 																return { exportTripExcel };
 															}, __vite__mapDeps([2,1]));
 															await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -17680,14 +29223,216 @@ var OnboardingSetup = ({ savedTrips, theme, onToggleTheme, onOpenTrip, onDeleteS
 									}, m.id);
 								})
 							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/75 dark:bg-[#0E141E] p-4 sm:p-5 space-y-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex items-start justify-between gap-2",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs sm:text-sm font-bold text-slate-950 dark:text-white",
+											children: "Where should this trip be saved?"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5",
+											children: "Choose on-device storage or link a live 5-tab Google Sheet in your Google account so clearing browser data will never lose your trip."
+										})] })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setNewTripSyncToSheets(false),
+											className: `p-3.5 rounded-xl border text-left transition-colors flex items-start gap-2.5 ${!newTripSyncToSheets ? "bg-white dark:bg-[#131A26] border-teal-600 dark:border-teal-400 ring-1 ring-teal-600/20" : "bg-white/60 dark:bg-[#131A26]/60 border-slate-200 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#131A26]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: `w-4 h-4 shrink-0 mt-0.5 ${!newTripSyncToSheets ? "text-teal-700 dark:text-teal-400" : "text-slate-400 dark:text-slate-500"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "block text-xs font-bold text-slate-950 dark:text-white",
+												children: "Local On-Device Only"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5",
+												children: "Offline browser storage · No sign-in"
+											})] })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: true,
+											"aria-disabled": "true",
+											className: "p-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-slate-100/70 dark:bg-[#131A26]/40 text-left flex items-start gap-2.5 opacity-75 cursor-not-allowed",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-4 h-4 shrink-0 mt-0.5 text-slate-400 dark:text-slate-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-1.5 flex-wrap",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-bold text-slate-700 dark:text-slate-300",
+														children: "Link Google Sheets (Live)"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-[10px] font-semibold text-amber-900 dark:text-amber-200",
+														children: "Under Development"
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5",
+													children: "Direct cloud sync coming soon"
+												})]
+											})]
+										})]
+									}),
+									newTripSyncToSheets && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-2 border-t border-slate-200/80 dark:border-white/[0.08] space-y-3 animate-pop-in",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2",
+											children: [googleSession.hasToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Signed in as ", googleSession.user?.email || "Google user"] })]
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-600 dark:text-slate-300",
+												children: "Connect your Google account to create & link the spreadsheet:"
+											}), !googleSession.hasToken && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleSignInButton, {
+												onClick: handleWelcomeGoogleSignIn,
+												loading: sheetBusy,
+												className: "w-full sm:w-auto"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "flex items-start gap-2.5 cursor-pointer select-none",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: keepLocalCopy,
+												onChange: (e) => setKeepLocalCopy(e.target.checked),
+												className: "mt-0.5 w-4 h-4 rounded accent-teal-700 dark:accent-teal-500 shrink-0"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Also keep offline browser cache" }), " (recommended so edits queue offline and reload fast). Uncheck to store this trip strictly in Google Sheets with zero local browser storage."]
+											})]
+										})]
+									})
+								]
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "submit",
-								className: "w-full min-h-[50px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Create Trip & Start Tracking" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })]
+								disabled: sheetBusy,
+								className: "w-full min-h-[50px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: newTripSyncToSheets ? "Create Trip & Link Google Sheet" : "Create Trip & Start Tracking" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })]
 							})
 						]
 					})
 				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
+				open: Boolean(pendingCreateWithSheets),
+				onClose: () => !sheetBusy && setPendingCreateWithSheets(null),
+				title: "Create & Link Google Sheet?",
+				subtitle: pendingCreateWithSheets ? `${pendingCreateWithSheets.tripName} — TripLedger` : "",
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: sheetBusy,
+						onClick: () => setPendingCreateWithSheets(null),
+						className: "flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold",
+						children: "Cancel"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: sheetBusy,
+						onClick: confirmCreateTripWithSheet,
+						className: "flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2",
+						children: [sheetBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sheetBusy ? "Creating Sheet..." : "Confirm & Create Sheet" })]
+					})]
+				}),
+				children: pendingCreateWithSheets && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rounded-xl bg-teal-50/80 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-400/25 p-4 space-y-1.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "font-semibold text-teal-950 dark:text-teal-100",
+								children: "What will be created in your Google Drive:"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+								"A formatted 5-tab spreadsheet named",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+									"“",
+									pendingCreateWithSheets.tripName,
+									" — TripLedger”"
+								] }),
+								" ",
+								"with Settings, Pool Contributions, Common Expense Log, Expense & Summary, and Settlement & Live Report."
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Future expenses, pool deposits, member changes, and settlements will sync live to that spreadsheet while signed in." })
+						]
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
+				open: Boolean(pendingLinkSavedTrip),
+				onClose: () => !sheetBusy && setPendingLinkSavedTrip(null),
+				title: "Create & Link Google Sheet?",
+				subtitle: pendingLinkSavedTrip ? pendingLinkSavedTrip.tripName : "",
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: sheetBusy,
+						onClick: () => setPendingLinkSavedTrip(null),
+						className: "flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold",
+						children: "Cancel"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: sheetBusy,
+						onClick: confirmLinkSavedTripToSheet,
+						className: "flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2",
+						children: [sheetBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sheetBusy ? "Creating & Syncing..." : "Confirm & Link Sheet" })]
+					})]
+				}),
+				children: pendingLinkSavedTrip && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl bg-teal-50/80 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-400/25 p-4 space-y-1.5 text-xs sm:text-sm text-teal-950 dark:text-teal-100 leading-relaxed",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "font-semibold",
+						children: [
+							"Create “",
+							pendingLinkSavedTrip.tripName,
+							" — TripLedger” in Google Sheets?"
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-teal-900/90 dark:text-teal-200/90",
+						children: [
+							"All ",
+							pendingLinkSavedTrip.members.length,
+							" leads, ",
+							pendingLinkSavedTrip.poolDeposits.length,
+							" pool deposits, and ",
+							pendingLinkSavedTrip.expenses.length,
+							" expenses will be written into a 5-tab formatted sheet in your Google Drive and synced continuously."
+						]
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
+				open: Boolean(pendingRestoreSheet),
+				onClose: () => !sheetBusy && setPendingRestoreSheet(null),
+				title: "Restore Trip from Google Sheet?",
+				subtitle: pendingRestoreSheet?.label || "",
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: sheetBusy,
+						onClick: () => setPendingRestoreSheet(null),
+						className: "flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold",
+						children: "Cancel"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: sheetBusy,
+						onClick: confirmRestoreFromGoogleSheet,
+						className: "flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2",
+						children: [sheetBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sheetBusy ? "Loading Sheet..." : "Confirm & Open Trip" })]
+					})]
+				}),
+				children: pendingRestoreSheet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200 dark:border-white/[0.08] p-4 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "font-semibold",
+						children: pendingRestoreSheet.matchingSavedTrip ? `Pull the latest data from "${pendingRestoreSheet.label}" into your app?` : `Import "${pendingRestoreSheet.label}" and enable live Google Sheets sync?`
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-slate-600 dark:text-slate-400",
+						children: pendingRestoreSheet.matchingSavedTrip ? "This refreshes your local copy with the spreadsheet’s current Settings, Pool Contributions, Expense Log, and Settlements." : "This reads the 5-tab TripLedger spreadsheet from your Google account and opens it with continuous sync linked."
+					})]
+				})
 			})
 		]
 	});
@@ -18007,7 +29752,7 @@ var PoolDepositsTab = ({ trip, analytics, onSaveDeposit, onDeleteDeposit }) => {
 	});
 };
 // src/components/SettingsSyncTab.tsx
-var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, onReplaceTrip, onBackToAllTrips, onDeleteTrip, onOpenHelp }) => {
+var SettingsSyncTab = ({ trip, analytics, theme, googleSession, syncStatus, onGoogleSignIn, onGoogleSignOut, onAttachGoogleSheet, onDetachGoogleSheet, onSyncSheetSuccess, onToggleTheme, onUpdateTrip, onReplaceTrip, onBackToAllTrips, onDeleteTrip, onOpenHelp }) => {
 	const [newMemberName, setNewMemberName] = (0, import_react.useState)("");
 	const [underHeads, setUnderHeads] = (0, import_react.useState)(0);
 	const [newCategory, setNewCategory] = (0, import_react.useState)("");
@@ -18023,7 +29768,102 @@ var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, on
 	const [memberNotice, setMemberNotice] = (0, import_react.useState)(null);
 	const [categoryNotice, setCategoryNotice] = (0, import_react.useState)(null);
 	const [busyExcel, setBusyExcel] = (0, import_react.useState)(false);
+	const [busySheet, setBusySheet] = (0, import_react.useState)(false);
+	const [existingSheetInput, setExistingSheetInput] = (0, import_react.useState)("");
+	const [driveSheets, setDriveSheets] = (0, import_react.useState)([]);
+	const [loadingDriveSheets, setLoadingDriveSheets] = (0, import_react.useState)(false);
+	const [pendingSheetAction, setPendingSheetAction] = (0, import_react.useState)(null);
 	const fileInputRef = (0, import_react.useRef)(null);
+	const ensureGoogleToken = async () => {
+		if (googleSession.accessToken) return {
+			token: googleSession.accessToken,
+			email: googleSession.user?.email ?? void 0
+		};
+		const res = await onGoogleSignIn();
+		return {
+			token: res.accessToken,
+			email: res.userEmail
+		};
+	};
+	const executePendingSheetAction = async () => {
+		if (!pendingSheetAction) return;
+		const action = pendingSheetAction;
+		setBusySheet(true);
+		setStatusNotice(null);
+		try {
+			if (action.type === "unlink_sheet") {
+				onDetachGoogleSheet();
+				setPendingSheetAction(null);
+				setStatusNotice({
+					type: "success",
+					text: "Unlinked Google Sheet from this trip. Your existing spreadsheet in Google Drive remains untouched."
+				});
+				return;
+			}
+			const { token, email } = await ensureGoogleToken();
+			if (action.type === "create_and_link") {
+				const link = await createFormattedGoogleSheetForTrip(trip, token, email);
+				onAttachGoogleSheet(link);
+				setPendingSheetAction(null);
+				setStatusNotice({
+					type: "success",
+					text: `Created "${link.spreadsheetTitle}" in your Google Drive and enabled live sync.`
+				});
+				return;
+			}
+			if (action.type === "manual_push") {
+				if (!trip.googleSheet?.spreadsheetId) return;
+				const result = await syncTripToGoogleSheet(trip, trip.googleSheet.spreadsheetId, token, {
+					applyFormatting: true,
+					updateTitle: true
+				});
+				onSyncSheetSuccess(result.syncedAt);
+				setPendingSheetAction(null);
+				setStatusNotice({
+					type: "success",
+					text: `Synced all 5 tabs of "${result.spreadsheetTitle}" to Google Sheets.`
+				});
+				return;
+			}
+			if (action.type === "link_existing_push") {
+				const result = await syncTripToGoogleSheet(trip, action.spreadsheetId, token, { applyFormatting: true });
+				const link = {
+					spreadsheetId: action.spreadsheetId,
+					spreadsheetUrl: buildCanonicalSheetUrl(action.spreadsheetId),
+					spreadsheetTitle: result.spreadsheetTitle || action.title,
+					ownerEmail: email,
+					lastSyncedAt: result.syncedAt
+				};
+				onAttachGoogleSheet(link);
+				setExistingSheetInput("");
+				setPendingSheetAction(null);
+				setStatusNotice({
+					type: "success",
+					text: `Linked & pushed "${trip.tripName}" to "${link.spreadsheetTitle}". Continuous live sync is now active.`
+				});
+				return;
+			}
+			if (action.type === "pull_from_sheet") {
+				const pulled = await readTripFromGoogleSheet(action.spreadsheetId, token, email, trip.id);
+				pulled.storageMode = trip.storageMode;
+				onReplaceTrip(pulled);
+				setExistingSheetInput("");
+				setPendingSheetAction(null);
+				setStatusNotice({
+					type: "success",
+					text: `Loaded latest trip data from "${pulled.googleSheet?.spreadsheetTitle || action.title}".`
+				});
+			}
+		} catch (err) {
+			setPendingSheetAction(null);
+			setStatusNotice({
+				type: "error",
+				text: formatGoogleAuthError(err)
+			});
+		} finally {
+			setBusySheet(false);
+		}
+	};
 	const expenseCountByCategory = /* @__PURE__ */ new Map();
 	for (const exp of trip.expenses) expenseCountByCategory.set(exp.category, (expenseCountByCategory.get(exp.category) ?? 0) + 1);
 	const memberSummaryById = new Map(analytics.memberSummaries.map((ms) => [ms.member.id, ms]));
@@ -18042,7 +29882,7 @@ var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, on
 		setStatusNotice(null);
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+				const { exportTripExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const outcome = await exportTripExcel(trip, mode);
@@ -18083,7 +29923,7 @@ var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, on
 		setStatusNotice(null);
 		try {
 			const { importTripFromExcel } = await __vitePreload(async () => {
-				const { importTripFromExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+				const { importTripFromExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 				return { importTripFromExcel };
 			}, __vite__mapDeps([2,1]));
 			const imported = await importTripFromExcel(file);
@@ -18502,6 +30342,64 @@ var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, on
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col sm:flex-row sm:items-start justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-3.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/20 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0",
+							children: trip.googleSheet ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudOff, { className: "w-5 h-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 flex-wrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "font-display text-lg font-bold text-slate-950 dark:text-white",
+								children: "Google Sheets Live Sync"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300/80 dark:border-amber-400/30 text-[11px] font-semibold text-amber-900 dark:text-amber-200",
+								children: "Under Development"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed",
+							children: "Direct sync with Google Sheets in your Google account is currently under development. Use the 5-Tab Excel Workbook Sync card below anytime to export, share, or import your trip offline."
+						})] })]
+					}), !trip.googleSheet && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "inline-flex items-center justify-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap",
+						children: "Coming Soon"
+					})]
+				}), trip.googleSheet && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "rounded-xl border border-teal-200/80 dark:border-teal-400/25 bg-teal-50/45 dark:bg-teal-500/[0.07] p-4 space-y-3",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-sm font-bold text-slate-950 dark:text-white truncate block",
+								children: trip.googleSheet.spreadsheetTitle || `${trip.tripName} — TripLedger`
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11px] text-slate-600 dark:text-slate-300 mt-0.5",
+								children: "Previously linked spreadsheet"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href: buildCanonicalSheetUrl(trip.googleSheet.spreadsheetId),
+								target: "_blank",
+								rel: "noopener noreferrer",
+								className: "min-h-[38px] px-3 py-1.5 rounded-xl border border-teal-300 dark:border-teal-400/35 bg-white dark:bg-[#192231] text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open Sheet" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: busySheet,
+								onClick: () => setPendingSheetAction({ type: "unlink_sheet" }),
+								className: "min-h-[38px] px-3 rounded-xl border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Unlink, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Unlink" })]
+							})]
+						})]
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 space-y-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start justify-between gap-3",
@@ -18605,7 +30503,7 @@ var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, on
 								setBusyExcel(true);
 								try {
 									const { exportTripExcel } = await __vitePreload(async () => {
-										const { exportTripExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+										const { exportTripExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 										return { exportTripExcel };
 									}, __vite__mapDeps([2,1]));
 									await exportTripExcel(createKonkanSampleTrip(), "download");
@@ -19253,6 +31151,75 @@ var SettingsSyncTab = ({ trip, analytics, theme, onToggleTheme, onUpdateTrip, on
 						})]
 					});
 				})()
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomSheet, {
+				open: Boolean(pendingSheetAction),
+				onClose: () => !busySheet && setPendingSheetAction(null),
+				title: pendingSheetAction?.type === "create_and_link" ? "Create & Link Google Sheet?" : pendingSheetAction?.type === "manual_push" ? "Update Linked Google Sheet?" : pendingSheetAction?.type === "link_existing_push" ? "Overwrite & Link Google Sheet?" : pendingSheetAction?.type === "pull_from_sheet" ? "Replace App Trip from Google Sheet?" : "Unlink Google Sheet?",
+				subtitle: pendingSheetAction?.type === "create_and_link" ? `${trip.tripName} — TripLedger` : pendingSheetAction && "title" in pendingSheetAction ? pendingSheetAction.title : trip.googleSheet?.spreadsheetTitle || trip.tripName,
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: busySheet,
+						onClick: () => setPendingSheetAction(null),
+						className: "flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold",
+						children: "Cancel"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: busySheet,
+						onClick: executePendingSheetAction,
+						className: `flex-1 min-h-[48px] rounded-xl text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 ${pendingSheetAction?.type === "unlink_sheet" ? "bg-rose-600 hover:bg-rose-700" : "bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"}`,
+						children: [busySheet && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: busySheet ? "Working..." : pendingSheetAction?.type === "unlink_sheet" ? "Confirm Unlink" : pendingSheetAction?.type === "pull_from_sheet" ? "Confirm Pull from Sheet" : "Confirm & Sync Sheet" })]
+					})]
+				}),
+				children: pendingSheetAction && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 text-xs sm:text-sm text-amber-950 dark:text-amber-100 leading-relaxed space-y-1.5",
+					children: [
+						pendingSheetAction.type === "create_and_link" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "font-semibold",
+							children: [
+								"Create a 5-tab formatted Google Sheet named “",
+								trip.tripName,
+								" — TripLedger” in your Google Drive?"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "All current members, pool deposits, expenses, and settlements will be uploaded, and future edits in this app will sync continuously while signed in." })] }),
+						pendingSheetAction.type === "manual_push" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "font-semibold",
+							children: [
+								"Overwrite all 5 TripLedger tabs in “",
+								trip.googleSheet?.spreadsheetTitle || trip.tripName,
+								"” with your current app data?"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This updates Settings, Pool Contributions, Common Expense Log, Expense & Summary, and Settlement & Live Report in Google Sheets." })] }),
+						pendingSheetAction.type === "link_existing_push" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "font-semibold",
+							children: [
+								"Write “",
+								trip.tripName,
+								"” into “",
+								pendingSheetAction.title,
+								"” and enable continuous live sync?"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Existing data inside the 5 TripLedger tabs of that spreadsheet will be replaced by this trip's current data." })] }),
+						pendingSheetAction.type === "pull_from_sheet" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "font-semibold",
+							children: [
+								"Load “",
+								pendingSheetAction.title,
+								"” from Google Sheets into this trip?"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Your current local trip view will be replaced with the members, pool deposits, expenses, and settlements stored in that spreadsheet, and live sync will link to it." })] }),
+						pendingSheetAction.type === "unlink_sheet" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "font-semibold",
+							children: [
+								"Stop live Google Sheets sync for “",
+								trip.tripName,
+								"”?"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Your trip stays open locally and the existing spreadsheet remains safely in your Google Drive, but future edits will no longer update it." })] })
+					]
+				})
 			})
 		]
 	});
@@ -19305,7 +31272,7 @@ var NAV_ITEMS = [
 	},
 	{
 		id: "settings",
-		label: "Settings & Excel",
+		label: "Settings & Sync",
 		mobileLabel: "Settings",
 		icon: SlidersHorizontal
 	}
@@ -19322,6 +31289,13 @@ function App() {
 	const [exportNotice, setExportNotice] = (0, import_react.useState)(null);
 	const [helpOpen, setHelpOpen] = (0, import_react.useState)(false);
 	const [theme, setTheme] = (0, import_react.useState)(() => loadTheme());
+	const [googleSession, setGoogleSession] = (0, import_react.useState)(() => getGoogleSessionSnapshot());
+	const [syncStatusByTrip, setSyncStatusByTrip] = (0, import_react.useState)({});
+	const [syncRetryTick, setSyncRetryTick] = (0, import_react.useState)(0);
+	const lastSyncedSignatureRef = (0, import_react.useRef)({});
+	const syncTimerRef = (0, import_react.useRef)(null);
+	const syncInFlightRef = (0, import_react.useRef)(false);
+	const pendingSyncRef = (0, import_react.useRef)(false);
 	const sidebarNavRef = (0, import_react.useRef)(null);
 	const sidebarBtnRefs = (0, import_react.useRef)({});
 	const sidebarMeasuredTripRef = (0, import_react.useRef)(null);
@@ -19345,9 +31319,15 @@ function App() {
 		});
 	};
 	(0, import_react.useEffect)(() => {
+		return subscribeGoogleAuthState((snapshot) => {
+			setGoogleSession(snapshot);
+		});
+	}, []);
+	(0, import_react.useEffect)(() => {
 		let active = true;
 		loadTripsVault().then((loaded) => {
 			if (!active) return;
+			for (const t of loaded.trips) if (t.googleSheet?.spreadsheetId) lastSyncedSignatureRef.current[t.id] = computeTripContentSignature(t);
 			setVault(loaded);
 			const current = loaded.trips.find((t) => t.id === loaded.activeTripId);
 			if (current) setSelectedMemberId(current.members[0]?.id ?? "");
@@ -19369,6 +31349,130 @@ function App() {
 		if (!trip) return null;
 		return computeTripAnalytics(trip);
 	}, [trip]);
+	const handleGoogleSignInAction = (0, import_react.useCallback)(async () => {
+		const res = await googleSignIn();
+		return {
+			accessToken: res.accessToken,
+			userEmail: res.user.email ?? void 0
+		};
+	}, []);
+	const handleGoogleSignOutAction = (0, import_react.useCallback)(async () => {
+		await googleSignOut();
+	}, []);
+	const updateTripSheetTimestamp = (0, import_react.useCallback)((tripId, spreadsheetTitle, syncedAt) => {
+		commitVault((prev) => ({
+			...prev,
+			trips: prev.trips.map((t) => t.id === tripId && t.googleSheet ? {
+				...t,
+				googleSheet: {
+					...t.googleSheet,
+					spreadsheetTitle,
+					lastSyncedAt: syncedAt
+				}
+			} : t)
+		}));
+	}, []);
+	const activeTripSignature = (0, import_react.useMemo)(() => trip?.googleSheet?.spreadsheetId ? computeTripContentSignature(trip) : "", [trip]);
+	(0, import_react.useEffect)(() => {
+		if (syncTimerRef.current !== null) {
+			window.clearTimeout(syncTimerRef.current);
+			syncTimerRef.current = null;
+		}
+		if (!trip || !trip.googleSheet?.spreadsheetId) return;
+		const tripId = trip.id;
+		const spreadsheetId = trip.googleSheet.spreadsheetId;
+		if (lastSyncedSignatureRef.current[tripId] === activeTripSignature) {
+			setSyncStatusByTrip((prev) => {
+				const cur = prev[tripId];
+				if (!cur || cur.state === "needs_auth" || cur.state === "error") return {
+					...prev,
+					[tripId]: {
+						state: googleSession.hasToken ? "synced" : "needs_auth",
+						lastSyncedAt: trip.googleSheet?.lastSyncedAt,
+						message: googleSession.hasToken ? void 0 : "Sign in with Google to keep live sync connected"
+					}
+				};
+				return prev;
+			});
+			return;
+		}
+		if (!googleSession.accessToken) {
+			setSyncStatusByTrip((prev) => ({
+				...prev,
+				[tripId]: {
+					state: "needs_auth",
+					lastSyncedAt: trip.googleSheet?.lastSyncedAt,
+					message: "Changes waiting — sign in with Google to sync"
+				}
+			}));
+			return;
+		}
+		const token = googleSession.accessToken;
+		const snapshotTrip = trip;
+		const snapshotSig = activeTripSignature;
+		setSyncStatusByTrip((prev) => ({
+			...prev,
+			[tripId]: {
+				state: "syncing",
+				lastSyncedAt: prev[tripId]?.lastSyncedAt || snapshotTrip.googleSheet?.lastSyncedAt
+			}
+		}));
+		syncTimerRef.current = window.setTimeout(async () => {
+			if (syncInFlightRef.current) {
+				pendingSyncRef.current = true;
+				return;
+			}
+			syncInFlightRef.current = true;
+			try {
+				const result = await syncTripToGoogleSheet(snapshotTrip, spreadsheetId, token, { updateTitle: true });
+				lastSyncedSignatureRef.current[tripId] = snapshotSig;
+				updateTripSheetTimestamp(tripId, result.spreadsheetTitle, result.syncedAt);
+				setSyncStatusByTrip((prev) => ({
+					...prev,
+					[tripId]: {
+						state: "synced",
+						lastSyncedAt: result.syncedAt
+					}
+				}));
+			} catch (err) {
+				if (err instanceof GoogleAuthExpiredError) setSyncStatusByTrip((prev) => ({
+					...prev,
+					[tripId]: {
+						state: "needs_auth",
+						lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
+						message: err.message
+					}
+				}));
+				else setSyncStatusByTrip((prev) => ({
+					...prev,
+					[tripId]: {
+						state: "error",
+						lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
+						message: formatGoogleAuthError(err)
+					}
+				}));
+			} finally {
+				syncInFlightRef.current = false;
+				if (pendingSyncRef.current) {
+					pendingSyncRef.current = false;
+					setSyncRetryTick((tick) => tick + 1);
+				}
+			}
+		}, 900);
+		return () => {
+			if (syncTimerRef.current !== null) {
+				window.clearTimeout(syncTimerRef.current);
+				syncTimerRef.current = null;
+			}
+		};
+	}, [
+		trip,
+		activeTripSignature,
+		googleSession.accessToken,
+		googleSession.hasToken,
+		updateTripSheetTimestamp,
+		syncRetryTick
+	]);
 	(0, import_react.useEffect)(() => {
 		window.scrollTo({
 			top: 0,
@@ -19477,6 +31581,16 @@ function App() {
 			...nextTrip,
 			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 		};
+		if (stamped.googleSheet?.spreadsheetId) {
+			lastSyncedSignatureRef.current[stamped.id] = computeTripContentSignature(stamped);
+			setSyncStatusByTrip((prev) => ({
+				...prev,
+				[stamped.id]: {
+					state: "synced",
+					lastSyncedAt: stamped.googleSheet?.lastSyncedAt || stamped.updatedAt
+				}
+			}));
+		}
 		commitVault((prev) => {
 			return {
 				trips: prev.trips.some((t) => t.id === stamped.id) ? prev.trips.map((t) => t.id === stamped.id ? stamped : t) : [stamped, ...prev.trips],
@@ -19485,6 +31599,45 @@ function App() {
 		});
 		setSelectedMemberId(stamped.members[0]?.id ?? "");
 		setActiveTab("overview");
+	};
+	const handleAttachGoogleSheetToTrip = (tripId, link) => {
+		const target = vault.trips.find((t) => t.id === tripId);
+		if (target) lastSyncedSignatureRef.current[tripId] = computeTripContentSignature(target);
+		setSyncStatusByTrip((prev) => ({
+			...prev,
+			[tripId]: {
+				state: "synced",
+				lastSyncedAt: link.lastSyncedAt || (/* @__PURE__ */ new Date()).toISOString()
+			}
+		}));
+		commitVault((prev) => ({
+			...prev,
+			trips: prev.trips.map((t) => t.id === tripId ? {
+				...t,
+				googleSheet: link,
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			} : t)
+		}));
+	};
+	const handleDetachGoogleSheetFromTrip = (tripId) => {
+		delete lastSyncedSignatureRef.current[tripId];
+		setSyncStatusByTrip((prev) => {
+			const next = { ...prev };
+			delete next[tripId];
+			return next;
+		});
+		commitVault((prev) => ({
+			...prev,
+			trips: prev.trips.map((t) => {
+				if (t.id !== tripId) return t;
+				const { googleSheet: _removed, ...rest } = t;
+				return {
+					...rest,
+					storageMode: "local_and_sheet",
+					updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+				};
+			})
+		}));
 	};
 	const handleOpenSavedTrip = (tripId) => {
 		const target = vault.trips.find((t) => t.id === tripId);
@@ -19580,7 +31733,7 @@ function App() {
 		if (!trip) return;
 		try {
 			const { exportTripExcel } = await __vitePreload(async () => {
-				const { exportTripExcel } = await import("./excelWorkbook-iv4Q11Ui.js");
+				const { exportTripExcel } = await import("./excelWorkbook-Cwj1C7uS.js");
 				return { exportTripExcel };
 			}, __vite__mapDeps([2,1]));
 			const res = await exportTripExcel(trip, "download");
@@ -19601,6 +31754,10 @@ function App() {
 	if (!trip || !analytics) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OnboardingSetup, {
 		savedTrips: vault.trips,
 		theme,
+		googleSession,
+		onGoogleSignIn: handleGoogleSignInAction,
+		onGoogleSignOut: handleGoogleSignOutAction,
+		onLinkSavedTripSheet: handleAttachGoogleSheetToTrip,
 		onToggleTheme: handleToggleTheme,
 		onOpenTrip: handleOpenSavedTrip,
 		onDeleteSavedTrip: handleDeleteSavedTrip,
@@ -19611,6 +31768,10 @@ function App() {
 		open: helpOpen,
 		onClose: () => setHelpOpen(false)
 	})] });
+	const activeSyncStatus = syncStatusByTrip[trip.id] ?? {
+		state: trip.googleSheet ? googleSession.hasToken ? "synced" : "needs_auth" : "idle",
+		lastSyncedAt: trip.googleSheet?.lastSyncedAt
+	};
 	const activeNavIndex = Math.max(0, NAV_ITEMS.findIndex((n) => n.id === activeTab));
 	const activeNav = NAV_ITEMS[activeNavIndex] ?? NAV_ITEMS[0];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -19729,6 +31890,23 @@ function App() {
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-1.5 sm:gap-2 shrink-0",
 								children: [
+									trip.googleSheet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: async () => {
+											if (activeSyncStatus.state === "needs_auth") try {
+												await handleGoogleSignInAction();
+											} catch {
+												setActiveTab("settings");
+											}
+											else setActiveTab("settings");
+										},
+										title: activeSyncStatus.message || (activeSyncStatus.state === "syncing" ? "Syncing to Google Sheets..." : "Google Sheets live sync active — open Settings & Sync"),
+										className: `min-h-[38px] px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${activeSyncStatus.state === "needs_auth" || activeSyncStatus.state === "error" ? "border-amber-300 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200" : "border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300"}`,
+										children: [activeSyncStatus.state === "syncing" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin shrink-0" }) : activeSyncStatus.state === "needs_auth" || activeSyncStatus.state === "error" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudAlert, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "hidden md:inline",
+											children: activeSyncStatus.state === "syncing" ? "Syncing..." : activeSyncStatus.state === "needs_auth" ? "Reconnect Sheets" : activeSyncStatus.state === "error" ? "Sync Issue" : "Sheets Live"
+										})]
+									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										htmlFor: "top-role-switch",
 										className: "sr-only",
@@ -19826,6 +32004,23 @@ function App() {
 									trip,
 									analytics,
 									theme,
+									googleSession,
+									syncStatus: activeSyncStatus,
+									onGoogleSignIn: handleGoogleSignInAction,
+									onGoogleSignOut: handleGoogleSignOutAction,
+									onAttachGoogleSheet: (link) => handleAttachGoogleSheetToTrip(trip.id, link),
+									onDetachGoogleSheet: () => handleDetachGoogleSheetFromTrip(trip.id),
+									onSyncSheetSuccess: (syncedAt) => {
+										lastSyncedSignatureRef.current[trip.id] = computeTripContentSignature(trip);
+										updateTripSheetTimestamp(trip.id, trip.googleSheet?.spreadsheetTitle || `${trip.tripName} — TripLedger`, syncedAt);
+										setSyncStatusByTrip((prev) => ({
+											...prev,
+											[trip.id]: {
+												state: "synced",
+												lastSyncedAt: syncedAt
+											}
+										}));
+									},
 									onToggleTheme: handleToggleTheme,
 									onUpdateTrip: updateTrip,
 									onReplaceTrip: handleCreateOrImportTrip,

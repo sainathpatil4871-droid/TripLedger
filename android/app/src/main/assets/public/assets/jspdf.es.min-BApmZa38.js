@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/html2canvas-DDxNQEXr.js","assets/index-C5FQM2Za.js","assets/index-Cg__CHf7.css","assets/index.es-DDew4U0k.js"])))=>i.map(i=>d[i]);
-import { c as __vitePreload, h as __toESM, m as __exportAll } from "./index-C5FQM2Za.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/html2canvas-BJ-IF9Rm.js","assets/index-A6MUGCJd.js","assets/index-BdQeZmLf.css","assets/index.es-ClTj8AR5.js"])))=>i.map(i=>d[i]);
+import { c as __vitePreload, h as __toESM, m as __exportAll } from "./index-A6MUGCJd.js";
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -19357,7 +19357,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DDxNQEXr.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]))).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-BJ-IF9Rm.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]))).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -20524,7 +20524,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-DDew4U0k.js"), __vite__mapDeps([3,1,2]))).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-ClTj8AR5.js"), __vite__mapDeps([3,1,2]))).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;

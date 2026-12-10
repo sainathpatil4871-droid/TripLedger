@@ -64,6 +64,22 @@ export interface SettledTransfer {
   remarks: string;
 }
 
+export interface GoogleSheetLink {
+  spreadsheetId: string;
+  spreadsheetUrl: string;
+  spreadsheetTitle?: string;
+  ownerEmail?: string;
+  lastSyncedAt?: string;
+}
+
+export type TripStorageMode = 'local_and_sheet' | 'sheet_only';
+
+export interface TripSheetSyncStatus {
+  state: 'idle' | 'syncing' | 'synced' | 'needs_auth' | 'error';
+  lastSyncedAt?: string;
+  message?: string;
+}
+
 export interface TripState {
   id: string;
   tripName: string;
@@ -74,6 +90,8 @@ export interface TripState {
   expenses: TripExpense[];
   settledTransfers: SettledTransfer[];
   updatedAt: string;
+  googleSheet?: GoogleSheetLink;
+  storageMode?: TripStorageMode;
 }
 
 export interface ExpenseComputed {

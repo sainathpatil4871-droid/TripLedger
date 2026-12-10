@@ -214,12 +214,22 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
   return { trips: [], activeTripId: null };
 }
 
+function filterVaultForLocalPersistence(vault: StoredTripsVault): StoredTripsVault {
+  const localTrips = vault.trips.filter((t) => t.storageMode !== 'sheet_only');
+  const activeTripId =
+    vault.activeTripId && localTrips.some((t) => t.id === vault.activeTripId)
+      ? vault.activeTripId
+      : null;
+  return {
+    trips: localTrips,
+    activeTripId,
+    savedAt: Date.now(),
+  };
+}
+
 export function saveTripsVaultSync(vault: StoredTripsVault): void {
   try {
-    const stamped: StoredTripsVault = {
-      ...vault,
-      savedAt: Date.now(),
-    };
+    const stamped = filterVaultForLocalPersistence(vault);
     localStorage.setItem(LS_VAULT_KEY, JSON.stringify(stamped));
   } catch {
     // ignore quota error
@@ -228,11 +238,12 @@ export function saveTripsVaultSync(vault: StoredTripsVault): void {
 
 export async function saveTripsVault(vault: StoredTripsVault): Promise<void> {
   requestPersistentStorage();
-  const stamped: StoredTripsVault = {
-    ...vault,
-    savedAt: Date.now(),
-  };
-  saveTripsVaultSync(stamped);
+  const stamped = filterVaultForLocalPersistence(vault);
+  try {
+    localStorage.setItem(LS_VAULT_KEY, JSON.stringify(stamped));
+  } catch {
+    // ignore quota error
+  }
 
   try {
     const db = await openDB();

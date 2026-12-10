@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/jspdf.es.min-BEfNsFUB.js","assets/index-C5FQM2Za.js","assets/index-Cg__CHf7.css"])))=>i.map(i=>d[i]);
-import { a as round2, c as __vitePreload, r as computeTripAnalytics } from "./index-C5FQM2Za.js";
-import { t as exportBinaryFile } from "./nativeBridge-DFCTrIeA.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/jspdf.es.min-BApmZa38.js","assets/index-A6MUGCJd.js","assets/index-BdQeZmLf.css"])))=>i.map(i=>d[i]);
+import { a as round2, c as __vitePreload, r as computeTripAnalytics } from "./index-A6MUGCJd.js";
+import { t as exportBinaryFile } from "./nativeBridge-DMMsFbdb.js";
 // src/utils/pdfReport.ts
 var SITE_URL = "https://tripledger.trip-portal.workers.dev/";
 var SITE_DISPLAY = "tripledger.trip-portal.workers.dev";
@@ -254,7 +254,7 @@ function getDateSpanLabel(trip) {
 	return first === last ? fmt(first) : `${fmt(first)} - ${fmt(last)}`;
 }
 async function buildTripPdfDocument(trip, precomputed) {
-	const [{ jsPDF: JsPDF }, { default: autoTable }] = await Promise.all([__vitePreload(() => import("./jspdf.es.min-BEfNsFUB.js").then((n) => n.t), __vite__mapDeps([0,1,2])), __vitePreload(() => import("./jspdf.plugin.autotable-Br1H0-4S.js"), [])]);
+	const [{ jsPDF: JsPDF }, { default: autoTable }] = await Promise.all([__vitePreload(() => import("./jspdf.es.min-BApmZa38.js").then((n) => n.t), __vite__mapDeps([0,1,2])), __vitePreload(() => import("./jspdf.plugin.autotable-Br1H0-4S.js"), [])]);
 	const analytics = precomputed ?? computeTripAnalytics(trip);
 	const doc = new JsPDF({
 		orientation: "portrait",

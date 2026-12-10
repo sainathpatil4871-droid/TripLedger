@@ -3,26 +3,37 @@ import {
   AlertCircle,
   AlertTriangle,
   Check,
+  CheckCircle2,
+  Cloud,
+  CloudOff,
   Download,
+  ExternalLink,
   FileSpreadsheet,
   FolderOpen,
   HelpCircle,
+  Link2,
+  Loader2,
+  LogOut,
   MessageSquarePlus,
   Minus,
   Moon,
   Plus,
+  RefreshCw,
   Share2,
   Sun,
   Trash2,
+  Unlink,
   UserPlus,
   Users,
 } from 'lucide-react';
 import {
   CURRENCY_OPTIONS,
   DEFAULT_CATEGORIES,
+  GoogleSheetLink,
   MAX_SLOTS,
   MemberSlot,
   TripAnalytics,
+  TripSheetSyncStatus,
   TripState,
 } from '../types/trip';
 import {
@@ -30,17 +41,38 @@ import {
   formatAmount,
   round2,
 } from '../utils/calculations';
+import {
+  formatGoogleAuthError,
+  GoogleSessionSnapshot,
+} from '../utils/googleAuth';
+import {
+  buildCanonicalSheetUrl,
+  createFormattedGoogleSheetForTrip,
+  extractSpreadsheetId,
+  listAppGoogleSheets,
+  readTripFromGoogleSheet,
+  RemoteTripSheetFile,
+  syncTripToGoogleSheet,
+} from '../utils/googleSheetsSync';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
 import { BottomSheet } from './BottomSheet';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface SettingsSyncTabProps {
   trip: TripState;
   analytics: TripAnalytics;
   theme: ThemeMode;
+  googleSession: GoogleSessionSnapshot;
+  syncStatus: TripSheetSyncStatus;
+  onGoogleSignIn: () => Promise<{ accessToken: string; userEmail?: string }>;
+  onGoogleSignOut: () => Promise<void>;
+  onAttachGoogleSheet: (link: GoogleSheetLink) => void;
+  onDetachGoogleSheet: () => void;
+  onSyncSheetSuccess: (syncedAt: string) => void;
   onToggleTheme: (nextTheme?: ThemeMode) => void;
   onUpdateTrip: (updater: (prev: TripState) => TripState) => void;
   onReplaceTrip: (next: TripState) => void;
@@ -53,6 +85,13 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   trip,
   analytics,
   theme,
+  googleSession,
+  syncStatus,
+  onGoogleSignIn,
+  onGoogleSignOut,
+  onAttachGoogleSheet,
+  onDetachGoogleSheet,
+  onSyncSheetSuccess,
   onToggleTheme,
   onUpdateTrip,
   onReplaceTrip,
@@ -92,7 +131,149 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   } | null>(null);
   const [busyExcel, setBusyExcel] = useState(false);
 
+  // Google Sheets Live Sync local state
+  const [busySheet, setBusySheet] = useState(false);
+  const [existingSheetInput, setExistingSheetInput] = useState('');
+  const [driveSheets, setDriveSheets] = useState<RemoteTripSheetFile[]>([]);
+  const [loadingDriveSheets, setLoadingDriveSheets] = useState(false);
+  const [pendingSheetAction, setPendingSheetAction] = useState<
+    | { type: 'create_and_link' }
+    | { type: 'manual_push' }
+    | { type: 'pull_from_sheet'; spreadsheetId: string; title: string }
+    | { type: 'link_existing_push'; spreadsheetId: string; title: string }
+    | { type: 'unlink_sheet' }
+    | null
+  >(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const ensureGoogleToken = async (): Promise<{
+    token: string;
+    email?: string;
+  }> => {
+    if (googleSession.accessToken) {
+      return {
+        token: googleSession.accessToken,
+        email: googleSession.user?.email ?? undefined,
+      };
+    }
+    const res = await onGoogleSignIn();
+    return { token: res.accessToken, email: res.userEmail };
+  };
+
+  const handleLoadDriveSheets = async () => {
+    setLoadingDriveSheets(true);
+    setStatusNotice(null);
+    try {
+      const { token } = await ensureGoogleToken();
+      const files = await listAppGoogleSheets(token);
+      setDriveSheets(files);
+    } catch (err) {
+      setStatusNotice({
+        type: 'error',
+        text: formatGoogleAuthError(err),
+      });
+    } finally {
+      setLoadingDriveSheets(false);
+    }
+  };
+
+  const executePendingSheetAction = async () => {
+    if (!pendingSheetAction) return;
+    const action = pendingSheetAction;
+    setBusySheet(true);
+    setStatusNotice(null);
+    try {
+      if (action.type === 'unlink_sheet') {
+        onDetachGoogleSheet();
+        setPendingSheetAction(null);
+        setStatusNotice({
+          type: 'success',
+          text: 'Unlinked Google Sheet from this trip. Your existing spreadsheet in Google Drive remains untouched.',
+        });
+        return;
+      }
+
+      const { token, email } = await ensureGoogleToken();
+
+      if (action.type === 'create_and_link') {
+        const link = await createFormattedGoogleSheetForTrip(trip, token, email);
+        onAttachGoogleSheet(link);
+        setPendingSheetAction(null);
+        setStatusNotice({
+          type: 'success',
+          text: `Created "${link.spreadsheetTitle}" in your Google Drive and enabled live sync.`,
+        });
+        return;
+      }
+
+      if (action.type === 'manual_push') {
+        if (!trip.googleSheet?.spreadsheetId) return;
+        const result = await syncTripToGoogleSheet(
+          trip,
+          trip.googleSheet.spreadsheetId,
+          token,
+          { applyFormatting: true, updateTitle: true },
+        );
+        onSyncSheetSuccess(result.syncedAt);
+        setPendingSheetAction(null);
+        setStatusNotice({
+          type: 'success',
+          text: `Synced all 5 tabs of "${result.spreadsheetTitle}" to Google Sheets.`,
+        });
+        return;
+      }
+
+      if (action.type === 'link_existing_push') {
+        const result = await syncTripToGoogleSheet(
+          trip,
+          action.spreadsheetId,
+          token,
+          { applyFormatting: true },
+        );
+        const link: GoogleSheetLink = {
+          spreadsheetId: action.spreadsheetId,
+          spreadsheetUrl: buildCanonicalSheetUrl(action.spreadsheetId),
+          spreadsheetTitle: result.spreadsheetTitle || action.title,
+          ownerEmail: email,
+          lastSyncedAt: result.syncedAt,
+        };
+        onAttachGoogleSheet(link);
+        setExistingSheetInput('');
+        setPendingSheetAction(null);
+        setStatusNotice({
+          type: 'success',
+          text: `Linked & pushed "${trip.tripName}" to "${link.spreadsheetTitle}". Continuous live sync is now active.`,
+        });
+        return;
+      }
+
+      if (action.type === 'pull_from_sheet') {
+        const pulled = await readTripFromGoogleSheet(
+          action.spreadsheetId,
+          token,
+          email,
+          trip.id,
+        );
+        pulled.storageMode = trip.storageMode;
+        onReplaceTrip(pulled);
+        setExistingSheetInput('');
+        setPendingSheetAction(null);
+        setStatusNotice({
+          type: 'success',
+          text: `Loaded latest trip data from "${pulled.googleSheet?.spreadsheetTitle || action.title}".`,
+        });
+      }
+    } catch (err) {
+      setPendingSheetAction(null);
+      setStatusNotice({
+        type: 'error',
+        text: formatGoogleAuthError(err),
+      });
+    } finally {
+      setBusySheet(false);
+    }
+  };
 
   const expenseCountByCategory = new Map<string, number>();
   for (const exp of trip.expenses) {
@@ -595,6 +776,75 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             },
           ]}
         />
+      </section>
+
+      {/* Google Sheets Live Sync Card */}
+      <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/20 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+              {trip.googleSheet ? (
+                <Cloud className="w-5 h-5" />
+              ) : (
+                <CloudOff className="w-5 h-5" />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                  Google Sheets Live Sync
+                </h2>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300/80 dark:border-amber-400/30 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                  Under Development
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                Direct sync with Google Sheets in your Google account is currently under development. Use the 5-Tab Excel Workbook Sync card below anytime to export, share, or import your trip offline.
+              </p>
+            </div>
+          </div>
+
+          {!trip.googleSheet && (
+            <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
+              Coming Soon
+            </span>
+          )}
+        </div>
+
+        {trip.googleSheet && (
+          <div className="rounded-xl border border-teal-200/80 dark:border-teal-400/25 bg-teal-50/45 dark:bg-teal-500/[0.07] p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="text-sm font-bold text-slate-950 dark:text-white truncate block">
+                  {trip.googleSheet.spreadsheetTitle || `${trip.tripName} — TripLedger`}
+                </span>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                  Previously linked spreadsheet
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={buildCanonicalSheetUrl(trip.googleSheet.spreadsheetId)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl border border-teal-300 dark:border-teal-400/35 bg-white dark:bg-[#192231] text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open Sheet</span>
+                </a>
+                <button
+                  type="button"
+                  disabled={busySheet}
+                  onClick={() => setPendingSheetAction({ type: 'unlink_sheet' })}
+                  className="min-h-[38px] px-3 rounded-xl border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Unlink className="w-3.5 h-3.5" />
+                  <span>Unlink</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Direct Excel Sync Card */}
@@ -1482,6 +1732,118 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             </div>
           );
         })()}
+      </BottomSheet>
+
+      {/* Explicit User Confirmation Sheet for Google Sheets API Actions */}
+      <BottomSheet
+        open={Boolean(pendingSheetAction)}
+        onClose={() => !busySheet && setPendingSheetAction(null)}
+        title={
+          pendingSheetAction?.type === 'create_and_link'
+            ? 'Create & Link Google Sheet?'
+            : pendingSheetAction?.type === 'manual_push'
+              ? 'Update Linked Google Sheet?'
+              : pendingSheetAction?.type === 'link_existing_push'
+                ? 'Overwrite & Link Google Sheet?'
+                : pendingSheetAction?.type === 'pull_from_sheet'
+                  ? 'Replace App Trip from Google Sheet?'
+                  : 'Unlink Google Sheet?'
+        }
+        subtitle={
+          pendingSheetAction?.type === 'create_and_link'
+            ? `${trip.tripName} — TripLedger`
+            : pendingSheetAction && 'title' in pendingSheetAction
+              ? pendingSheetAction.title
+              : trip.googleSheet?.spreadsheetTitle || trip.tripName
+        }
+        footer={
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={busySheet}
+              onClick={() => setPendingSheetAction(null)}
+              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={busySheet}
+              onClick={executePendingSheetAction}
+              className={`flex-1 min-h-[48px] rounded-xl text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 ${
+                pendingSheetAction?.type === 'unlink_sheet'
+                  ? 'bg-rose-600 hover:bg-rose-700'
+                  : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500'
+              }`}
+            >
+              {busySheet && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>
+                {busySheet
+                  ? 'Working...'
+                  : pendingSheetAction?.type === 'unlink_sheet'
+                    ? 'Confirm Unlink'
+                    : pendingSheetAction?.type === 'pull_from_sheet'
+                      ? 'Confirm Pull from Sheet'
+                      : 'Confirm & Sync Sheet'}
+              </span>
+            </button>
+          </div>
+        }
+      >
+        {pendingSheetAction && (
+          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 text-xs sm:text-sm text-amber-950 dark:text-amber-100 leading-relaxed space-y-1.5">
+            {pendingSheetAction.type === 'create_and_link' && (
+              <>
+                <p className="font-semibold">
+                  Create a 5-tab formatted Google Sheet named &ldquo;{trip.tripName} — TripLedger&rdquo; in your Google Drive?
+                </p>
+                <p>
+                  All current members, pool deposits, expenses, and settlements will be uploaded, and future edits in this app will sync continuously while signed in.
+                </p>
+              </>
+            )}
+            {pendingSheetAction.type === 'manual_push' && (
+              <>
+                <p className="font-semibold">
+                  Overwrite all 5 TripLedger tabs in &ldquo;{trip.googleSheet?.spreadsheetTitle || trip.tripName}&rdquo; with your current app data?
+                </p>
+                <p>
+                  This updates Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report in Google Sheets.
+                </p>
+              </>
+            )}
+            {pendingSheetAction.type === 'link_existing_push' && (
+              <>
+                <p className="font-semibold">
+                  Write &ldquo;{trip.tripName}&rdquo; into &ldquo;{pendingSheetAction.title}&rdquo; and enable continuous live sync?
+                </p>
+                <p>
+                  Existing data inside the 5 TripLedger tabs of that spreadsheet will be replaced by this trip&apos;s current data.
+                </p>
+              </>
+            )}
+            {pendingSheetAction.type === 'pull_from_sheet' && (
+              <>
+                <p className="font-semibold">
+                  Load &ldquo;{pendingSheetAction.title}&rdquo; from Google Sheets into this trip?
+                </p>
+                <p>
+                  Your current local trip view will be replaced with the members, pool deposits, expenses, and settlements stored in that spreadsheet, and live sync will link to it.
+                </p>
+              </>
+            )}
+            {pendingSheetAction.type === 'unlink_sheet' && (
+              <>
+                <p className="font-semibold">
+                  Stop live Google Sheets sync for &ldquo;{trip.tripName}&rdquo;?
+                </p>
+                <p>
+                  Your trip stays open locally and the existing spreadsheet remains safely in your Google Drive, but future edits will no longer update it.
+                </p>
+              </>
+            )}
+          </div>
+        )}
       </BottomSheet>
     </div>
   );
