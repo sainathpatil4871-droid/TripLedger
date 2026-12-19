@@ -23,12 +23,20 @@ const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3/files';
 
 export const TRIPLEDGER_SHEET_TABS = [
+  'Trip Dashboard',
   'Settings',
   'Pool Contributions',
   'Common Expense Log',
   'Expense & Summary',
   'Settlement & Live Report',
 ] as const;
+
+const DASHBOARD_TAB_NAME = 'Trip Dashboard';
+const DASHBOARD_PROTECTION_DESC = 'TripLedger Read-Only Dashboard';
+const SHEET_PROTECTION_DESC_PREFIX = 'TripLedger Read-Only';
+const TRIPLEDGER_SITE_URL = 'https://tripledger.trip-portal.workers.dev/';
+const TRIPLEDGER_SITE_DISPLAY = 'tripledger.trip-portal.workers.dev';
+const TRIPLEDGER_FEEDBACK_URL = 'https://forms.gle/Nnpv5G4ggEgiDK4Z9';
 
 export interface RemoteTripSheetFile {
   id: string;
@@ -97,44 +105,86 @@ function quoteSheetTab(tabName: string): string {
   return `'${tabName.replace(/'/g, "''")}'`;
 }
 
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function googleFetchJson<T>(
   url: string,
   accessToken: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-      ...(init.headers ?? {}),
-    },
-  });
+  const maxAttempts = 3;
+  let lastError: unknown;
 
-  if (res.status === 401) {
-    clearAccessToken();
-    throw new GoogleAuthExpiredError();
-  }
-
-  if (!res.ok) {
-    let message = `Google API request failed (${res.status}).`;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let res: Response;
     try {
-      const errBody = (await res.json()) as {
-        error?: { message?: string; status?: string };
-      };
-      if (errBody?.error?.message) {
-        message = errBody.error.message;
+      res = await fetch(url, {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          ...(init.headers ?? {}),
+        },
+      });
+    } catch (err) {
+      lastError = err;
+      const isOnline =
+        typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+      if (attempt < maxAttempts && isOnline) {
+        const backoff = Math.min(4000, 450 * Math.pow(2, attempt - 1));
+        await sleepMs(backoff + Math.floor(Math.random() * 250));
+        continue;
       }
-    } catch {
-      // ignore non-json body
+      throw err;
     }
-    throw new Error(message);
+
+    if (res.status === 401) {
+      clearAccessToken();
+      throw new GoogleAuthExpiredError();
+    }
+
+    if (!res.ok) {
+      if (attempt < maxAttempts && isRetryableStatus(res.status)) {
+        const retryAfterRaw = res.headers.get('retry-after');
+        const retryAfterSec = retryAfterRaw ? Number(retryAfterRaw) : NaN;
+        const waitMs =
+          Number.isFinite(retryAfterSec) && retryAfterSec > 0
+            ? Math.min(6000, retryAfterSec * 1000)
+            : Math.min(4000, 500 * Math.pow(2, attempt - 1)) +
+              Math.floor(Math.random() * 250);
+        await sleepMs(waitMs);
+        continue;
+      }
+
+      let message = `Google API request failed (${res.status}).`;
+      try {
+        const errBody = (await res.json()) as {
+          error?: { message?: string; status?: string };
+        };
+        if (errBody?.error?.message) {
+          message = errBody.error.message;
+        }
+      } catch {
+        // ignore non-json body
+      }
+      throw new Error(message);
+    }
+
+    if (res.status === 204) {
+      return {} as T;
+    }
+    return (await res.json()) as T;
   }
 
-  if (res.status === 204) {
-    return {} as T;
-  }
-  return (await res.json()) as T;
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('Google Sheets request failed after retries.');
 }
 
 export async function listAppGoogleSheets(
@@ -179,9 +229,35 @@ interface SheetMetadataResponse {
     properties?: {
       sheetId?: number;
       title?: string;
+      index?: number;
       gridProperties?: { rowCount?: number; columnCount?: number };
     };
+    protectedRanges?: Array<{
+      protectedRangeId?: number;
+      description?: string;
+    }>;
+    conditionalFormats?: Array<Record<string, unknown>>;
   }>;
+}
+
+function escapeFormulaStr(val: string): string {
+  return val.replace(/"/g, '""');
+}
+
+function formatReadableSyncTimestamp(iso: string): string {
+  try {
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return iso;
+    return dt.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
 }
 
 function buildFiveTabValueRanges(trip: TripState) {
@@ -529,12 +605,440 @@ function buildFiveTabValueRanges(trip: TripState) {
     }
   }
 
+  // -------------------------------------------------------------------------
+  // TAB 0 (FRONT PAGE): Trip Dashboard — Read-Only Live Shareable View
+  // Columns A..J (A & J are narrow outer margins; B..I hold clean cards)
+  // -------------------------------------------------------------------------
+  const dashboardRows: Array<Array<string | number>> = [];
+  const pushBlankRow = () => {
+    dashboardRows.push(Array(10).fill(''));
+  };
+  const nextRowNum = () => dashboardRows.length + 1;
+
+  // Row 1: Top canvas spacer
+  pushBlankRow();
+
+  // Row 2: Subtle tri-tone architectural accent ribbon
+  const accentRibbonRow = nextRowNum();
+  pushBlankRow();
+
+  // Row 3: Minimal Editorial Brand Bar — ONLY TripLedger (display serif) + LIVE SYNC status
+  const brandTopRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    'TripLedger',
+    '',
+    '',
+    '',
+    '',
+    '●  LIVE SYNC  ·  READ-ONLY',
+    '',
+    '',
+    '',
+  ]);
+
+  // Row 4: Clean White Trip Name Strip + live trip meta right-aligned
+  const heroTitleRow = nextRowNum();
+  const safeTripTitle = (trip.tripName.trim() || 'Trip Report').slice(0, 80);
+  dashboardRows.push([
+    '',
+    safeTripTitle,
+    '',
+    '',
+    '',
+    '',
+    `=IFERROR('Expense & Summary'!C4&" Leads  ·  "&'Expense & Summary'!C5&" Travellers  ·  "&Settings!B2,"")`,
+    '',
+    '',
+    '',
+  ]);
+
+  // Row 5: Spacer before KPI cards
+  pushBlankRow();
+
+  // Rows 5..7: 4 KPI Cards (B:C, D:E, F:G, H:I)
+  const kpiLabelRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    'TOTAL TRIP EXPENSE',
+    '',
+    'AVG PER PERSON',
+    '',
+    'POOL CASH LEFT',
+    '',
+    'UNSETTLED TRANSFERS',
+    '',
+    '',
+  ]);
+
+  const kpiValueRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    "=IFERROR('Expense & Summary'!C6,0)",
+    '',
+    "=IFERROR('Expense & Summary'!C7,0)",
+    '',
+    "=IFERROR('Expense & Summary'!G6,0)",
+    '',
+    "=IFERROR('Settlement & Live Report'!F5,0)",
+    '',
+    '',
+  ]);
+
+  const kpiSubRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    `=IFERROR(COUNTA('Common Expense Log'!D5:D${expLastDataRow})&" recorded bills","0 bills")`,
+    '',
+    `=IFERROR("Across "&'Expense & Summary'!C5&" total heads","")`,
+    '',
+    `=IFERROR("In: "&TEXT('Expense & Summary'!G4,"#,##0.00")&"  ·  Out: "&TEXT('Expense & Summary'!G5,"#,##0.00"),"")`,
+    '',
+    `=IF(ROUND(IFERROR('Settlement & Live Report'!F5,0),2)<=0,"All settled ✓",IFERROR("Settled: "&TEXT('Settlement & Live Report'!F4,"#,##0.00"),""))`,
+    '',
+    '',
+  ]);
+
+  // Spacer
+  pushBlankRow();
+
+  // Section 1: Who Pays Whom — Transfer Plan
+  const tSectionRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    'WHO PAYS WHOM  —  MINIMUM TRANSFER PLAN',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+  ]);
+
+  const tHeaderRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    '#',
+    'FROM (PAYER)',
+    '',
+    'TO (RECEIVER)',
+    'AMOUNT',
+    'STATUS',
+    'PAYMENT MODE',
+    'DATE / NOTES',
+    '',
+  ]);
+
+  const tStartRow = nextRowNum();
+  const transferCount = analytics.allTransfers.length;
+  let tEmpty = false;
+  if (transferCount === 0) {
+    tEmpty = true;
+    dashboardRows.push([
+      '',
+      'All member balances are currently settled — no pending transfers.',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+  } else {
+    for (let k = 0; k < transferCount; k++) {
+      const sr = 35 + k;
+      dashboardRows.push([
+        '',
+        `=IF('Settlement & Live Report'!B${sr}="","",'Settlement & Live Report'!A${sr})`,
+        `=IF('Settlement & Live Report'!B${sr}="","",'Settlement & Live Report'!B${sr})`,
+        '',
+        `=IF('Settlement & Live Report'!C${sr}="","",'Settlement & Live Report'!C${sr})`,
+        `=IF('Settlement & Live Report'!B${sr}="",0,'Settlement & Live Report'!E${sr})`,
+        `=IF('Settlement & Live Report'!B${sr}="","",'Settlement & Live Report'!F${sr})`,
+        `=IF('Settlement & Live Report'!B${sr}="","",'Settlement & Live Report'!G${sr})`,
+        `=IF('Settlement & Live Report'!B${sr}="","",TRIM('Settlement & Live Report'!H${sr}&IF('Settlement & Live Report'!I${sr}="",""," · "&'Settlement & Live Report'!I${sr})))`,
+        '',
+      ]);
+    }
+  }
+  const tEndRow = dashboardRows.length;
+
+  const tTotalRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    '',
+    'TRANSFER TOTALS',
+    '',
+    `=IFERROR(COUNTIF(G${tStartRow}:G${tEndRow},"Pending")&" pending  ·  "&COUNTIF(G${tStartRow}:G${tEndRow},"Paid / Settled")&" settled","0 pending")`,
+    tEmpty
+      ? 0
+      : `=IFERROR(SUMIF(G${tStartRow}:G${tEndRow},"Pending",F${tStartRow}:F${tEndRow}),0)`,
+    'Pending',
+    tEmpty
+      ? 0
+      : `=IFERROR(SUMIF(G${tStartRow}:G${tEndRow},"Paid / Settled",F${tStartRow}:F${tEndRow}),0)`,
+    'Paid / Settled',
+    '',
+  ]);
+
+  // Spacer
+  pushBlankRow();
+
+  // Section 2: Member Balance Summary
+  const mSectionRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    'MEMBER BALANCE SUMMARY',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+  ]);
+
+  const mHeaderRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    '#',
+    'FAMILY LEAD / MEMBER',
+    'HEADS',
+    'TOTAL PAID',
+    'FAIR SHARE',
+    'SETTLED',
+    'REMAINING',
+    'STATUS',
+    '',
+  ]);
+
+  const mStartRow = nextRowNum();
+  const memberCount = trip.members.length;
+  let mEmpty = false;
+  if (memberCount === 0) {
+    mEmpty = true;
+    dashboardRows.push([
+      '',
+      'No members added yet.',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+  } else {
+    for (let i = 0; i < memberCount; i++) {
+      const sr = 9 + i;
+      const dr = nextRowNum();
+      dashboardRows.push([
+        '',
+        `=IFERROR('Settlement & Live Report'!A${sr},"")`,
+        `=IFERROR('Settlement & Live Report'!B${sr},"")`,
+        `=IFERROR('Settlement & Live Report'!C${sr},0)`,
+        `=IFERROR('Settlement & Live Report'!D${sr},0)`,
+        `=IFERROR('Settlement & Live Report'!E${sr},0)`,
+        `=IFERROR('Settlement & Live Report'!H${sr},0)`,
+        `=IFERROR('Settlement & Live Report'!I${sr},0)`,
+        `=IF('Settlement & Live Report'!B${sr}="","",IF(ROUND(IFERROR(H${dr},0),2)>0,"To Receive",IF(ROUND(IFERROR(H${dr},0),2)<0,"Due to Pay","Settled")))`,
+        '',
+      ]);
+    }
+  }
+  const mEndRow = dashboardRows.length;
+
+  const mTotalRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    '',
+    'TOTAL',
+    mEmpty ? 0 : `=IFERROR(SUM(D${mStartRow}:D${mEndRow}),0)`,
+    mEmpty ? 0 : `=IFERROR(SUM(E${mStartRow}:E${mEndRow}),0)`,
+    mEmpty ? 0 : `=IFERROR(SUM(F${mStartRow}:F${mEndRow}),0)`,
+    mEmpty ? 0 : `=IFERROR(SUM(G${mStartRow}:G${mEndRow}),0)`,
+    mEmpty ? 0 : `=IFERROR(SUM(H${mStartRow}:H${mEndRow}),0)`,
+    mEmpty
+      ? 'Settled'
+      : `=IF(ABS(ROUND(H${mTotalRow},2))<=0.05,"Balanced ✓","Check")`,
+    '',
+  ]);
+
+  // Spacer (Spending by Category removed from dashboard per user preference)
+  pushBlankRow();
+
+  // Section 4: Recent Expenses (Latest 10)
+  const rSectionRow = nextRowNum();
+  const recentExpenseCount = Math.min(10, trip.expenses.length);
+  dashboardRows.push([
+    '',
+    trip.expenses.length > 10
+      ? `RECENT EXPENSES  (LATEST 10 OF ${trip.expenses.length})`
+      : 'RECENT EXPENSES',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+  ]);
+
+  const rHeaderRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    '#',
+    'DESCRIPTION',
+    'DATE',
+    'CATEGORY',
+    'HEADS',
+    'AMOUNT',
+    'PAID BY',
+    'SPLIT TYPE',
+    '',
+  ]);
+
+  const rStartRow = nextRowNum();
+  let rEmpty = false;
+  if (recentExpenseCount === 0) {
+    rEmpty = true;
+    dashboardRows.push([
+      '',
+      'No expenses recorded yet. Add bills in TripLedger to see them live here.',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+  } else {
+    const indexedExpenses = trip.expenses.map((exp, origIdx) => ({
+      exp,
+      origIdx,
+    }));
+    indexedExpenses.sort((a, b) => {
+      const dateCmp = (b.exp.date || '').localeCompare(a.exp.date || '');
+      if (dateCmp !== 0) return dateCmp;
+      return a.origIdx - b.origIdx;
+    });
+    const latest = indexedExpenses.slice(0, 10);
+    latest.forEach((item, displayIdx) => {
+      const expRow = 5 + item.origIdx;
+      dashboardRows.push([
+        '',
+        displayIdx + 1,
+        `=IFERROR('Common Expense Log'!D${expRow},"")`,
+        `=IFERROR('Common Expense Log'!B${expRow},"")`,
+        `=IFERROR('Common Expense Log'!C${expRow},"")`,
+        `=IFERROR('Common Expense Log'!H${expRow},0)`,
+        `=IFERROR('Common Expense Log'!E${expRow},0)`,
+        `=IFERROR('Common Expense Log'!F${expRow},"")`,
+        `=IFERROR(IF(COUNT('Common Expense Log'!I${expRow}:AB${expRow})>0,"Partial Split","Full Group"),"Full Group")`,
+        '',
+      ]);
+    });
+  }
+  const rEndRow = dashboardRows.length;
+
+  let rNoteRow: number | null = null;
+  if (trip.expenses.length > 10) {
+    rNoteRow = nextRowNum();
+    dashboardRows.push([
+      '',
+      `Showing the latest 10 of ${trip.expenses.length} expenses. Open the "Common Expense Log" tab for the complete ledger.`,
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+  }
+
+  // Spacer + Brand Showcase Footer CTA Banner (high-converting advertisement for TripLedger)
+  pushBlankRow();
+  const footerRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    'TripLedger  ·  Plan, split & settle group trips free.',
+    '',
+    '',
+    '',
+    '',
+    'Try TripLedger Free  ↗',
+    '',
+    '',
+    '',
+  ]);
+  const footerMetaRow = nextRowNum();
+  dashboardRows.push([
+    '',
+    'Pool advances, partial headcount splits & minimum Who-Pays-Whom transfers  ·  Share this sheet with "Viewer" access',
+    '',
+    '',
+    '',
+    '',
+    'Share Feedback / Report Issue  ↗',
+    '',
+    '',
+    '',
+  ]);
+  pushBlankRow();
+  const dashboardTotalRows = dashboardRows.length;
+
+  const dashboardLayout = {
+    totalRows: dashboardTotalRows,
+    accentRibbonRow,
+    brandTopRow,
+    heroTitleRow,
+    kpiLabelRow,
+    kpiValueRow,
+    kpiSubRow,
+    tSectionRow,
+    tHeaderRow,
+    tStartRow,
+    tEndRow,
+    tEmpty,
+    tTotalRow,
+    mSectionRow,
+    mHeaderRow,
+    mStartRow,
+    mEndRow,
+    mEmpty,
+    mTotalRow,
+    rSectionRow,
+    rHeaderRow,
+    rStartRow,
+    rEndRow,
+    rEmpty,
+    rNoteRow,
+    footerRow,
+    footerMetaRow,
+  };
+
   return {
     safeCurrency,
     poolTotalRow,
     expLastDataRow,
     transferLastRow,
+    dashboardLayout,
     data: [
+      {
+        range: `${quoteSheetTab(DASHBOARD_TAB_NAME)}!A1:J${dashboardTotalRows}`,
+        values: dashboardRows,
+      },
       { range: `${quoteSheetTab('Settings')}!A1:H25`, values: ws1Rows },
       {
         range: `${quoteSheetTab('Pool Contributions')}!A1:F${poolTotalRow}`,
@@ -553,25 +1057,39 @@ function buildFiveTabValueRanges(trip: TripState) {
   };
 }
 
-async function ensureFiveTabsAndSize(
+interface EnsureTabsResult {
+  title: string;
+  sheetIdByTitle: Record<string, number>;
+  unprotectedTabs: Array<{ title: string; sheetId: number }>;
+  dashboardConditionalFormatCount: number;
+}
+
+async function ensureSixTabsAndSize(
   spreadsheetId: string,
   accessToken: string,
+  minDashboardRows: number,
   minPoolRows: number,
   minExpenseRows: number,
   minTransferRows: number,
-): Promise<{
-  title: string;
-  sheetIdByTitle: Record<string, number>;
-}> {
+): Promise<EnsureTabsResult> {
+  const fieldsParam =
+    'spreadsheetId,properties.title,sheets(properties,protectedRanges(protectedRangeId,description),conditionalFormats)';
   const meta = await googleFetchJson<SheetMetadataResponse>(
-    `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=spreadsheetId,properties.title,sheets.properties`,
+    `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=${encodeURIComponent(fieldsParam)}`,
     accessToken,
     { method: 'GET' },
   );
 
   const existingByTitle: Record<
     string,
-    { sheetId: number; rowCount: number; columnCount: number }
+    {
+      sheetId: number;
+      index: number;
+      rowCount: number;
+      columnCount: number;
+      protectedRanges: Array<{ protectedRangeId?: number; description?: string }>;
+      conditionalFormatCount: number;
+    }
   > = {};
   for (const s of meta.sheets ?? []) {
     const t = s.properties?.title;
@@ -579,8 +1097,11 @@ async function ensureFiveTabsAndSize(
     if (t && typeof id === 'number') {
       existingByTitle[t] = {
         sheetId: id,
+        index: s.properties?.index ?? 0,
         rowCount: s.properties?.gridProperties?.rowCount ?? 1000,
         columnCount: s.properties?.gridProperties?.columnCount ?? 26,
+        protectedRanges: s.protectedRanges ?? [],
+        conditionalFormatCount: s.conditionalFormats?.length ?? 0,
       };
     }
   }
@@ -589,7 +1110,16 @@ async function ensureFiveTabsAndSize(
     title: string;
     rows: number;
     cols: number;
+    targetIndex?: number;
+    hideGridlines?: boolean;
   }> = [
+    {
+      title: DASHBOARD_TAB_NAME,
+      rows: Math.max(55, minDashboardRows + 6),
+      cols: 10,
+      targetIndex: 0,
+      hideGridlines: true,
+    },
     { title: 'Settings', rows: 35, cols: 10 },
     { title: 'Pool Contributions', rows: Math.max(80, minPoolRows + 10), cols: 8 },
     {
@@ -613,32 +1143,52 @@ async function ensureFiveTabsAndSize(
         addSheet: {
           properties: {
             title: spec.title,
+            ...(spec.targetIndex !== undefined ? { index: spec.targetIndex } : {}),
             gridProperties: {
               rowCount: spec.rows,
               columnCount: spec.cols,
+              ...(spec.hideGridlines ? { hideGridlines: true } : {}),
             },
           },
         },
       });
-    } else if (
-      existing.rowCount < spec.rows ||
-      existing.columnCount < spec.cols
-    ) {
-      requests.push({
-        updateSheetProperties: {
-          properties: {
-            sheetId: existing.sheetId,
-            gridProperties: {
-              rowCount: Math.max(existing.rowCount, spec.rows),
-              columnCount: Math.max(existing.columnCount, spec.cols),
-            },
+    } else {
+      const propUpdates: Record<string, unknown> = { sheetId: existing.sheetId };
+      const fields: string[] = [];
+
+      if (spec.targetIndex !== undefined && existing.index !== spec.targetIndex) {
+        propUpdates.index = spec.targetIndex;
+        fields.push('index');
+      }
+      const gridUpdates: Record<string, unknown> = {};
+      if (existing.rowCount < spec.rows) {
+        gridUpdates.rowCount = spec.rows;
+        fields.push('gridProperties.rowCount');
+      }
+      if (existing.columnCount < spec.cols) {
+        gridUpdates.columnCount = spec.cols;
+        fields.push('gridProperties.columnCount');
+      }
+      if (spec.hideGridlines) {
+        gridUpdates.hideGridlines = true;
+        fields.push('gridProperties.hideGridlines');
+      }
+      if (Object.keys(gridUpdates).length > 0) {
+        propUpdates.gridProperties = gridUpdates;
+      }
+
+      if (fields.length > 0) {
+        requests.push({
+          updateSheetProperties: {
+            properties: propUpdates,
+            fields: fields.join(','),
           },
-          fields: 'gridProperties(rowCount,columnCount)',
-        },
-      });
+        });
+      }
     }
   }
 
+  let finalMeta = meta;
   if (requests.length > 0) {
     await googleFetchJson(
       `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`,
@@ -648,31 +1198,927 @@ async function ensureFiveTabsAndSize(
         body: JSON.stringify({ requests }),
       },
     );
-    const refreshed = await googleFetchJson<SheetMetadataResponse>(
-      `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=properties.title,sheets.properties`,
+    finalMeta = await googleFetchJson<SheetMetadataResponse>(
+      `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=${encodeURIComponent(fieldsParam)}`,
       accessToken,
       { method: 'GET' },
     );
-    const map: Record<string, number> = {};
-    for (const s of refreshed.sheets ?? []) {
-      if (s.properties?.title && typeof s.properties.sheetId === 'number') {
-        map[s.properties.title] = s.properties.sheetId;
-      }
-    }
-    return {
-      title: refreshed.properties?.title || 'TripLedger Sheet',
-      sheetIdByTitle: map,
-    };
   }
 
   const map: Record<string, number> = {};
-  for (const [k, v] of Object.entries(existingByTitle)) {
-    map[k] = v.sheetId;
+  const unprotectedTabs: Array<{ title: string; sheetId: number }> = [];
+  let dashboardConditionalFormatCount = 0;
+
+  const tripTabSet = new Set<string>(TRIPLEDGER_SHEET_TABS);
+
+  for (const s of finalMeta.sheets ?? []) {
+    const t = s.properties?.title;
+    const id = s.properties?.sheetId;
+    if (t && typeof id === 'number') {
+      map[t] = id;
+      if (t === DASHBOARD_TAB_NAME) {
+        dashboardConditionalFormatCount = s.conditionalFormats?.length ?? 0;
+      }
+      if (tripTabSet.has(t)) {
+        const hasProtection = (s.protectedRanges ?? []).some(
+          (pr) =>
+            pr.description === DASHBOARD_PROTECTION_DESC ||
+            (typeof pr.description === 'string' &&
+              pr.description.startsWith(SHEET_PROTECTION_DESC_PREFIX)),
+        );
+        if (!hasProtection) {
+          unprotectedTabs.push({ title: t, sheetId: id });
+        }
+      }
+    }
   }
+
   return {
-    title: meta.properties?.title || 'TripLedger Sheet',
+    title: finalMeta.properties?.title || 'TripLedger Sheet',
     sheetIdByTitle: map,
+    unprotectedTabs,
+    dashboardConditionalFormatCount,
   };
+}
+
+type DashboardLayoutMeta = ReturnType<typeof buildFiveTabValueRanges>['dashboardLayout'];
+
+function buildDashboardFormattingRequests(
+  sheetId: number,
+  layout: DashboardLayoutMeta,
+  safeCurrency: string,
+  existingConditionalFormatCount: number,
+): Array<Record<string, unknown>> {
+  const currencyPattern = `"${safeCurrency}"#,##0.00`;
+  const signedCurrencyPattern = `+"${safeCurrency}"#,##0.00;-"${safeCurrency}"#,##0.00;"${safeCurrency}"0.00`;
+
+  // TripLedger Signature Coastal Teal & Deep Slate Showcase Palette
+  const canvasBg = { red: 0.945, green: 0.961, blue: 0.976 }; // #F1F5F9 cool app canvas
+  const whiteBg = { red: 1, green: 1, blue: 1 };
+  const deepSlate = { red: 0.059, green: 0.090, blue: 0.165 }; // #0F172A masthead & CTA dark
+  const slateBar = { red: 0.118, green: 0.161, blue: 0.231 }; // #1E293B secondary dark bar
+  const midnightSlate = { red: 0.043, green: 0.075, blue: 0.141 }; // #0B1324 deep luxury masthead
+  const glassSlate = { red: 0.086, green: 0.133, blue: 0.220 }; // #162238 secondary pill button
+  const glassBorder = { red: 0.278, green: 0.333, blue: 0.412 }; // #475569 subtle glass border
+  const tealHero = { red: 0.059, green: 0.463, blue: 0.431 }; // #0F766E signature TripLedger teal
+  const tealBright = { red: 0.078, green: 0.722, blue: 0.651 }; // #14B8A6 electric teal highlight
+  const tealGlowBorder = { red: 0.176, green: 0.831, blue: 0.749 }; // #2DD4BF crisp highlight frame
+  const tealDark = { red: 0.067, green: 0.369, blue: 0.349 }; // #115E59 deep teal accent
+  const tealSoftBg = { red: 0.941, green: 0.992, blue: 0.980 }; // #F0FDFA whisper teal tint
+  const mintText = { red: 0.800, green: 0.984, blue: 0.945 }; // #CCFBF1 crisp mint label
+  const mintLink = { red: 0.369, green: 0.918, blue: 0.831 }; // #5EEAD4 bright seafoam tagline/link
+  const sunGold = { red: 0.961, green: 0.620, blue: 0.043 }; // #F59E0B warm sun accent stripe
+  const metaSlate = { red: 0.580, green: 0.639, blue: 0.722 }; // #94A3B8 subtle hero micro-caption
+  const emeraldLine = { red: 0.063, green: 0.725, blue: 0.506 }; // #10B981 live status pill border
+  const oceanAccent = { red: 0.008, green: 0.518, blue: 0.780 }; // #0284C7 KPI 2 stripe
+  const emeraldAccent = { red: 0.020, green: 0.588, blue: 0.412 }; // #059669 KPI 3 stripe
+  const emeraldInk = { red: 0.016, green: 0.471, blue: 0.341 }; // #047857 KPI 3 value
+  const amberAccent = { red: 0.851, green: 0.467, blue: 0.024 }; // #D97706 KPI 4 stripe
+  const amberInk = { red: 0.706, green: 0.325, blue: 0.035 }; // #B45309 KPI 4 value
+
+  const tableHeaderBg = { red: 0.973, green: 0.980, blue: 0.988 }; // #F8FAFC
+  const zebraBg = { red: 0.973, green: 0.980, blue: 0.988 }; // #F8FAFC
+  const greenBg = { red: 0.925, green: 0.992, blue: 0.961 }; // #ECFDF5
+  const greenText = { red: 0.024, green: 0.373, blue: 0.275 }; // #065F46
+  const amberBg = { red: 1, green: 0.984, blue: 0.922 }; // #FFFBEB
+  const amberText = { red: 0.573, green: 0.251, blue: 0.055 }; // #92400E
+  const redBg = { red: 0.996, green: 0.949, blue: 0.949 }; // #FEF2F2
+  const redText = { red: 0.600, green: 0.106, blue: 0.106 }; // #991B1B
+  const slatePillBg = { red: 0.945, green: 0.961, blue: 0.976 }; // #F1F5F9
+  const slatePillText = { red: 0.200, green: 0.255, blue: 0.333 }; // #334155
+
+  const bodyInk = { red: 0.118, green: 0.161, blue: 0.231 }; // #1E293B
+  const headerInk = { red: 0.278, green: 0.333, blue: 0.412 }; // #475569
+  const mutedInk = { red: 0.392, green: 0.455, blue: 0.545 }; // #64748B
+  const footerMuted = { red: 0.796, green: 0.835, blue: 0.882 }; // #CBD5E1
+  const cardBorder = { red: 0.886, green: 0.910, blue: 0.941 }; // #E2E8F0
+  const medBorder = { red: 0.796, green: 0.835, blue: 0.882 }; // #CBD5E1
+
+  const thinBorder = { style: 'SOLID', color: cardBorder };
+  const medRule = { style: 'SOLID', color: medBorder };
+  const tealRule = { style: 'SOLID', color: tealHero };
+  const tealMedium = { style: 'SOLID_MEDIUM', color: tealHero };
+  const tealThick = { style: 'SOLID_THICK', color: tealHero };
+  const tealDouble = { style: 'DOUBLE', color: tealHero };
+  const noneBorder = { style: 'NONE' };
+
+  const requests: Array<Record<string, unknown>> = [];
+  const totalRows = Math.max(layout.totalRows + 2, 46);
+
+  const range = (r1: number, r2: number, c0: number, c1: number) => ({
+    sheetId,
+    startRowIndex: r1 - 1,
+    endRowIndex: r2,
+    startColumnIndex: c0,
+    endColumnIndex: c1,
+  });
+
+  const merge = (r1: number, r2: number, c0: number, c1: number) => {
+    requests.push({
+      mergeCells: {
+        range: range(r1, r2, c0, c1),
+        mergeType: 'MERGE_ALL',
+      },
+    });
+  };
+
+  const setRowHeight = (r1: number, r2: number, px: number) => {
+    requests.push({
+      updateDimensionProperties: {
+        range: {
+          sheetId,
+          dimension: 'ROWS',
+          startIndex: r1 - 1,
+          endIndex: r2,
+        },
+        properties: { pixelSize: px },
+        fields: 'pixelSize',
+      },
+    });
+  };
+
+  const styleCells = (
+    r1: number,
+    r2: number,
+    c0: number,
+    c1: number,
+    format: Record<string, unknown>,
+    fields: string,
+  ) => {
+    requests.push({
+      repeatCell: {
+        range: range(r1, r2, c0, c1),
+        cell: { userEnteredFormat: format },
+        fields: `userEnteredFormat(${fields})`,
+      },
+    });
+  };
+
+  const setBorders = (
+    r1: number,
+    r2: number,
+    c0: number,
+    c1: number,
+    borders: Record<string, unknown>,
+  ) => {
+    requests.push({
+      updateBorders: {
+        range: range(r1, r2, c0, c1),
+        ...borders,
+      },
+    });
+  };
+
+  // 1. Delete old conditional format rules cleanly (reverse order)
+  for (let i = existingConditionalFormatCount - 1; i >= 0; i--) {
+    requests.push({
+      deleteConditionalFormatRule: { sheetId, index: i },
+    });
+  }
+
+  // 2. Clear previous merges & paint clean cool-slate canvas backdrop
+  requests.push({
+    unmergeCells: { range: range(1, Math.max(totalRows, 100), 0, 10) },
+  });
+  styleCells(
+    1,
+    totalRows,
+    0,
+    10,
+    {
+      backgroundColor: canvasBg,
+      textFormat: {
+        fontFamily: 'Roboto',
+        fontSize: 9,
+        foregroundColor: bodyInk,
+        bold: false,
+      },
+      verticalAlignment: 'MIDDLE',
+      horizontalAlignment: 'LEFT',
+      wrapStrategy: 'CLIP',
+      padding: { top: 4, bottom: 4, left: 10, right: 10 },
+    },
+    'backgroundColor,textFormat,verticalAlignment,horizontalAlignment,wrapStrategy,padding',
+  );
+  setBorders(1, totalRows, 0, 10, {
+    top: noneBorder,
+    bottom: noneBorder,
+    left: noneBorder,
+    right: noneBorder,
+    innerHorizontal: noneBorder,
+    innerVertical: noneBorder,
+  });
+
+  // 3. Balanced column widths (square TL emblem col B + crisp header buttons + airy tables)
+  const colWidths = [28, 58, 208, 112, 152, 140, 148, 148, 168, 28];
+  colWidths.forEach((px, idx) => {
+    requests.push({
+      updateDimensionProperties: {
+        range: {
+          sheetId,
+          dimension: 'COLUMNS',
+          startIndex: idx,
+          endIndex: idx + 1,
+        },
+        properties: { pixelSize: px },
+        fields: 'pixelSize',
+      },
+    });
+  });
+
+  // 4. Signature TripLedger Teal tab color, hidden gridlines, full mobile scroll
+  requests.push({
+    updateSheetProperties: {
+      properties: {
+        sheetId,
+        tabColorStyle: { rgbColor: tealHero },
+        gridProperties: {
+          hideGridlines: true,
+          frozenRowCount: 0,
+        },
+      },
+      fields: 'tabColorStyle,gridProperties(hideGridlines,frozenRowCount)',
+    },
+  });
+
+  // 5. Clean Minimal Header: Tri-Tone Ribbon · Playfair Display TripLedger + LIVE SYNC · Trip Name Strip
+  setRowHeight(1, 1, 14);
+  setRowHeight(layout.accentRibbonRow, layout.accentRibbonRow, 5);
+  setRowHeight(layout.brandTopRow, layout.brandTopRow, 74);
+  setRowHeight(layout.heroTitleRow, layout.heroTitleRow, 48);
+
+  // Row 2: Tri-tone architectural accent ribbon
+  merge(layout.accentRibbonRow, layout.accentRibbonRow, 1, 4);
+  merge(layout.accentRibbonRow, layout.accentRibbonRow, 4, 7);
+  merge(layout.accentRibbonRow, layout.accentRibbonRow, 7, 9);
+  const ribbonBase = {
+    textFormat: { fontFamily: 'Montserrat', fontSize: 1 },
+    padding: { top: 0, bottom: 0, left: 0, right: 0 },
+  };
+  styleCells(
+    layout.accentRibbonRow,
+    layout.accentRibbonRow,
+    1,
+    4,
+    { backgroundColor: tealBright, ...ribbonBase },
+    'backgroundColor,textFormat,padding',
+  );
+  styleCells(
+    layout.accentRibbonRow,
+    layout.accentRibbonRow,
+    4,
+    7,
+    { backgroundColor: tealHero, ...ribbonBase },
+    'backgroundColor,textFormat,padding',
+  );
+  styleCells(
+    layout.accentRibbonRow,
+    layout.accentRibbonRow,
+    7,
+    9,
+    { backgroundColor: sunGold, ...ribbonBase },
+    'backgroundColor,textFormat,padding',
+  );
+
+  // Row 3: Deep Midnight Slate Brand Bar — TripLedger (Playfair Display) + ● LIVE SYNC · READ-ONLY ONLY
+  merge(layout.brandTopRow, layout.brandTopRow, 1, 6);
+  merge(layout.brandTopRow, layout.brandTopRow, 6, 9);
+
+  styleCells(
+    layout.brandTopRow,
+    layout.brandTopRow,
+    1,
+    6,
+    {
+      backgroundColor: midnightSlate,
+      textFormat: {
+        fontFamily: 'Playfair Display',
+        fontSize: 34,
+        bold: true,
+        foregroundColor: whiteBg,
+      },
+      horizontalAlignment: 'LEFT',
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 8, bottom: 8, left: 24, right: 12 },
+    },
+    'backgroundColor,textFormat,horizontalAlignment,verticalAlignment,padding',
+  );
+  styleCells(
+    layout.brandTopRow,
+    layout.brandTopRow,
+    6,
+    9,
+    {
+      backgroundColor: midnightSlate,
+      textFormat: {
+        fontFamily: 'Montserrat',
+        fontSize: 10,
+        bold: true,
+        foregroundColor: mintLink,
+      },
+      horizontalAlignment: 'RIGHT',
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 8, bottom: 8, left: 12, right: 24 },
+    },
+    'backgroundColor,textFormat,horizontalAlignment,verticalAlignment,padding',
+  );
+  setBorders(layout.brandTopRow, layout.brandTopRow, 1, 9, {
+    bottom: { style: 'SOLID_MEDIUM', color: tealBright },
+  });
+
+  // Row 4: Clean White Trip Name Strip + live trip meta
+  merge(layout.heroTitleRow, layout.heroTitleRow, 1, 6);
+  merge(layout.heroTitleRow, layout.heroTitleRow, 6, 9);
+
+  styleCells(
+    layout.heroTitleRow,
+    layout.heroTitleRow,
+    1,
+    6,
+    {
+      backgroundColor: whiteBg,
+      textFormat: {
+        fontFamily: 'Montserrat',
+        fontSize: 18,
+        bold: true,
+        foregroundColor: midnightSlate,
+      },
+      verticalAlignment: 'MIDDLE',
+      horizontalAlignment: 'LEFT',
+      padding: { top: 6, bottom: 6, left: 22, right: 12 },
+    },
+    'backgroundColor,textFormat,verticalAlignment,horizontalAlignment,padding',
+  );
+  styleCells(
+    layout.heroTitleRow,
+    layout.heroTitleRow,
+    6,
+    9,
+    {
+      backgroundColor: whiteBg,
+      textFormat: {
+        fontFamily: 'Roboto',
+        fontSize: 9,
+        bold: true,
+        foregroundColor: mutedInk,
+      },
+      verticalAlignment: 'MIDDLE',
+      horizontalAlignment: 'RIGHT',
+      padding: { top: 6, bottom: 6, left: 10, right: 22 },
+    },
+    'backgroundColor,textFormat,verticalAlignment,horizontalAlignment,padding',
+  );
+  setBorders(layout.heroTitleRow, layout.heroTitleRow, 1, 9, {
+    bottom: medRule,
+    right: thinBorder,
+  });
+  setBorders(layout.heroTitleRow, layout.heroTitleRow, 1, 2, {
+    left: tealThick,
+  });
+
+  // 6. Four Crisp Elevated Fintech KPI Cards with Colored Top Accent Stripes
+  setRowHeight(layout.heroTitleRow + 1, layout.heroTitleRow + 1, 14);
+  setRowHeight(layout.kpiLabelRow, layout.kpiLabelRow, 24);
+  setRowHeight(layout.kpiValueRow, layout.kpiValueRow, 38);
+  setRowHeight(layout.kpiSubRow, layout.kpiSubRow, 24);
+
+  const kpiCards: Array<{
+    c0: number;
+    c1: number;
+    stripe: { red: number; green: number; blue: number };
+    valueColor: { red: number; green: number; blue: number };
+  }> = [
+    { c0: 1, c1: 3, stripe: tealHero, valueColor: deepSlate },
+    { c0: 3, c1: 5, stripe: oceanAccent, valueColor: deepSlate },
+    { c0: 5, c1: 7, stripe: emeraldAccent, valueColor: emeraldInk },
+    { c0: 7, c1: 9, stripe: amberAccent, valueColor: amberInk },
+  ];
+  kpiCards.forEach(({ c0, c1, stripe, valueColor }) => {
+    merge(layout.kpiLabelRow, layout.kpiLabelRow, c0, c1);
+    merge(layout.kpiValueRow, layout.kpiValueRow, c0, c1);
+    merge(layout.kpiSubRow, layout.kpiSubRow, c0, c1);
+
+    styleCells(
+      layout.kpiLabelRow,
+      layout.kpiSubRow,
+      c0,
+      c1,
+      {
+        backgroundColor: whiteBg,
+        padding: { top: 3, bottom: 3, left: 14, right: 12 },
+      },
+      'backgroundColor,padding',
+    );
+    styleCells(
+      layout.kpiLabelRow,
+      layout.kpiLabelRow,
+      c0,
+      c1,
+      {
+        textFormat: {
+          fontFamily: 'Roboto',
+          fontSize: 8,
+          bold: true,
+          foregroundColor: mutedInk,
+        },
+        verticalAlignment: 'BOTTOM',
+      },
+      'textFormat,verticalAlignment',
+    );
+    styleCells(
+      layout.kpiValueRow,
+      layout.kpiValueRow,
+      c0,
+      c1,
+      {
+        textFormat: {
+          fontFamily: 'Roboto',
+          fontSize: 17,
+          bold: true,
+          foregroundColor: valueColor,
+        },
+        numberFormat: { type: 'CURRENCY', pattern: currencyPattern },
+        verticalAlignment: 'MIDDLE',
+      },
+      'textFormat,numberFormat,verticalAlignment',
+    );
+    styleCells(
+      layout.kpiSubRow,
+      layout.kpiSubRow,
+      c0,
+      c1,
+      {
+        textFormat: {
+          fontFamily: 'Roboto',
+          fontSize: 8,
+          foregroundColor: mutedInk,
+        },
+        verticalAlignment: 'TOP',
+      },
+      'textFormat,verticalAlignment',
+    );
+    setBorders(layout.kpiLabelRow, layout.kpiSubRow, c0, c1, {
+      top: { style: 'SOLID_MEDIUM', color: stripe },
+      bottom: medRule,
+      left: thinBorder,
+      right: thinBorder,
+    });
+  });
+
+  // Helper: Modern Card Section Header with crisp Coastal Teal left bar
+  const styleSectionBanner = (row: number) => {
+    setRowHeight(row - 1, row - 1, 16);
+    setRowHeight(row, row, 34);
+    merge(row, row, 1, 9);
+    styleCells(
+      row,
+      row,
+      1,
+      9,
+      {
+        backgroundColor: whiteBg,
+        textFormat: {
+          fontFamily: 'Roboto',
+          fontSize: 10,
+          bold: true,
+          foregroundColor: deepSlate,
+        },
+        verticalAlignment: 'MIDDLE',
+        horizontalAlignment: 'LEFT',
+        padding: { top: 6, bottom: 6, left: 14, right: 12 },
+      },
+      'backgroundColor,textFormat,verticalAlignment,horizontalAlignment,padding',
+    );
+    setBorders(row, row, 1, 9, {
+      top: thinBorder,
+      bottom: thinBorder,
+      left: tealThick,
+      right: thinBorder,
+    });
+  };
+
+  const styleTableHeader = (row: number) => {
+    setRowHeight(row, row, 28);
+    styleCells(
+      row,
+      row,
+      1,
+      9,
+      {
+        backgroundColor: tableHeaderBg,
+        textFormat: {
+          fontFamily: 'Roboto',
+          fontSize: 8,
+          bold: true,
+          foregroundColor: headerInk,
+        },
+        verticalAlignment: 'MIDDLE',
+        padding: { top: 4, bottom: 4, left: 10, right: 10 },
+      },
+      'backgroundColor,textFormat,verticalAlignment,padding',
+    );
+    setBorders(row, row, 1, 9, {
+      bottom: medRule,
+      left: thinBorder,
+      right: thinBorder,
+    });
+  };
+
+  const styleDataZebra = (startRow: number, endRow: number) => {
+    setRowHeight(startRow, endRow, 30);
+    for (let r = startRow; r <= endRow; r++) {
+      styleCells(
+        r,
+        r,
+        1,
+        9,
+        {
+          backgroundColor: (r - startRow) % 2 === 1 ? zebraBg : whiteBg,
+          textFormat: {
+            fontFamily: 'Roboto',
+            fontSize: 9,
+            foregroundColor: bodyInk,
+          },
+          verticalAlignment: 'MIDDLE',
+          padding: { top: 4, bottom: 4, left: 10, right: 10 },
+        },
+        'backgroundColor,textFormat,verticalAlignment,padding',
+      );
+    }
+    setBorders(startRow, endRow, 1, 9, {
+      innerHorizontal: thinBorder,
+      bottom: thinBorder,
+      left: thinBorder,
+      right: thinBorder,
+    });
+  };
+
+  const styleEmptyMessage = (row: number) => {
+    setRowHeight(row, row, 36);
+    merge(row, row, 1, 9);
+    styleCells(
+      row,
+      row,
+      1,
+      9,
+      {
+        backgroundColor: whiteBg,
+        textFormat: {
+          fontFamily: 'Roboto',
+          fontSize: 9,
+          italic: true,
+          foregroundColor: mutedInk,
+        },
+        horizontalAlignment: 'CENTER',
+        verticalAlignment: 'MIDDLE',
+      },
+      'backgroundColor,textFormat,horizontalAlignment,verticalAlignment',
+    );
+    setBorders(row, row, 1, 9, {
+      bottom: thinBorder,
+      left: thinBorder,
+      right: thinBorder,
+    });
+  };
+
+  const addStatusRule = (
+    r1: number,
+    r2: number,
+    c0: number,
+    c1: number,
+    matchText: string,
+    bg: { red: number; green: number; blue: number },
+    fg: { red: number; green: number; blue: number },
+    index: number,
+  ) => {
+    requests.push({
+      addConditionalFormatRule: {
+        rule: {
+          ranges: [range(r1, r2, c0, c1)],
+          booleanRule: {
+            condition: {
+              type: 'TEXT_EQ',
+              values: [{ userEnteredValue: matchText }],
+            },
+            format: {
+              backgroundColor: bg,
+              textFormat: { foregroundColor: fg, bold: true },
+            },
+          },
+        },
+        index,
+      },
+    });
+  };
+
+  let cfIndex = 0;
+
+  // 7. Section 1: Who Pays Whom
+  styleSectionBanner(layout.tSectionRow);
+  styleTableHeader(layout.tHeaderRow);
+  merge(layout.tHeaderRow, layout.tHeaderRow, 2, 4);
+  styleCells(layout.tHeaderRow, layout.tHeaderRow, 1, 2, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+  styleCells(layout.tHeaderRow, layout.tHeaderRow, 5, 6, { horizontalAlignment: 'RIGHT' }, 'horizontalAlignment');
+  styleCells(layout.tHeaderRow, layout.tHeaderRow, 6, 7, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+
+  if (layout.tEmpty) {
+    styleEmptyMessage(layout.tStartRow);
+  } else {
+    styleDataZebra(layout.tStartRow, layout.tEndRow);
+    for (let r = layout.tStartRow; r <= layout.tEndRow; r++) {
+      merge(r, r, 2, 4);
+    }
+    styleCells(layout.tStartRow, layout.tEndRow, 1, 2, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 9, foregroundColor: mutedInk } }, 'horizontalAlignment,textFormat');
+    styleCells(layout.tStartRow, layout.tEndRow, 2, 4, { textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate } }, 'textFormat');
+    styleCells(layout.tStartRow, layout.tEndRow, 4, 5, { textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: tealHero } }, 'textFormat');
+    styleCells(
+      layout.tStartRow,
+      layout.tEndRow,
+      5,
+      6,
+      {
+        horizontalAlignment: 'RIGHT',
+        numberFormat: { type: 'CURRENCY', pattern: currencyPattern },
+        textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate },
+      },
+      'horizontalAlignment,numberFormat,textFormat',
+    );
+    styleCells(layout.tStartRow, layout.tEndRow, 6, 7, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+    styleCells(layout.tStartRow, layout.tEndRow, 7, 9, { textFormat: { fontFamily: 'Roboto', fontSize: 9, foregroundColor: mutedInk } }, 'textFormat');
+    addStatusRule(layout.tStartRow, layout.tEndRow, 6, 7, 'Pending', amberBg, amberText, cfIndex++);
+    addStatusRule(layout.tStartRow, layout.tEndRow, 6, 7, 'Paid / Settled', greenBg, greenText, cfIndex++);
+  }
+
+  setRowHeight(layout.tTotalRow, layout.tTotalRow, 32);
+  merge(layout.tTotalRow, layout.tTotalRow, 2, 4);
+  styleCells(
+    layout.tTotalRow,
+    layout.tTotalRow,
+    1,
+    9,
+    {
+      backgroundColor: tealSoftBg,
+      textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate },
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 4, bottom: 4, left: 10, right: 10 },
+    },
+    'backgroundColor,textFormat,verticalAlignment,padding',
+  );
+  styleCells(
+    layout.tTotalRow,
+    layout.tTotalRow,
+    5,
+    6,
+    {
+      horizontalAlignment: 'RIGHT',
+      numberFormat: { type: 'CURRENCY', pattern: currencyPattern },
+      textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: amberText },
+    },
+    'horizontalAlignment,numberFormat,textFormat',
+  );
+  styleCells(layout.tTotalRow, layout.tTotalRow, 6, 7, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 8, bold: true, foregroundColor: mutedInk } }, 'horizontalAlignment,textFormat');
+  styleCells(
+    layout.tTotalRow,
+    layout.tTotalRow,
+    7,
+    8,
+    {
+      horizontalAlignment: 'RIGHT',
+      numberFormat: { type: 'CURRENCY', pattern: currencyPattern },
+      textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: greenText },
+    },
+    'horizontalAlignment,numberFormat,textFormat',
+  );
+  styleCells(layout.tTotalRow, layout.tTotalRow, 8, 9, { textFormat: { fontFamily: 'Roboto', fontSize: 8, bold: true, foregroundColor: mutedInk } }, 'textFormat');
+  setBorders(layout.tTotalRow, layout.tTotalRow, 1, 9, {
+    top: tealRule,
+    bottom: tealDouble,
+    left: thinBorder,
+    right: thinBorder,
+  });
+
+  // 8. Section 2: Member Balance Summary
+  styleSectionBanner(layout.mSectionRow);
+  styleTableHeader(layout.mHeaderRow);
+  styleCells(layout.mHeaderRow, layout.mHeaderRow, 1, 2, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+  styleCells(layout.mHeaderRow, layout.mHeaderRow, 3, 8, { horizontalAlignment: 'RIGHT' }, 'horizontalAlignment');
+  styleCells(layout.mHeaderRow, layout.mHeaderRow, 8, 9, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+
+  if (layout.mEmpty) {
+    styleEmptyMessage(layout.mStartRow);
+  } else {
+    styleDataZebra(layout.mStartRow, layout.mEndRow);
+    styleCells(layout.mStartRow, layout.mEndRow, 1, 2, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 9, foregroundColor: mutedInk } }, 'horizontalAlignment,textFormat');
+    styleCells(layout.mStartRow, layout.mEndRow, 2, 3, { textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate } }, 'textFormat');
+    styleCells(
+      layout.mStartRow,
+      layout.mEndRow,
+      3,
+      4,
+      { horizontalAlignment: 'RIGHT', numberFormat: { type: 'NUMBER', pattern: '#,##0' } },
+      'horizontalAlignment,numberFormat',
+    );
+    styleCells(
+      layout.mStartRow,
+      layout.mEndRow,
+      4,
+      7,
+      { horizontalAlignment: 'RIGHT', numberFormat: { type: 'CURRENCY', pattern: currencyPattern } },
+      'horizontalAlignment,numberFormat',
+    );
+    styleCells(
+      layout.mStartRow,
+      layout.mEndRow,
+      7,
+      8,
+      {
+        horizontalAlignment: 'RIGHT',
+        numberFormat: { type: 'CURRENCY', pattern: signedCurrencyPattern },
+        textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate },
+      },
+      'horizontalAlignment,numberFormat,textFormat',
+    );
+    styleCells(layout.mStartRow, layout.mEndRow, 8, 9, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+    addStatusRule(layout.mStartRow, layout.mEndRow, 8, 9, 'To Receive', greenBg, greenText, cfIndex++);
+    addStatusRule(layout.mStartRow, layout.mEndRow, 8, 9, 'Due to Pay', redBg, redText, cfIndex++);
+    addStatusRule(layout.mStartRow, layout.mEndRow, 8, 9, 'Settled', slatePillBg, slatePillText, cfIndex++);
+  }
+
+  setRowHeight(layout.mTotalRow, layout.mTotalRow, 32);
+  styleCells(
+    layout.mTotalRow,
+    layout.mTotalRow,
+    1,
+    9,
+    {
+      backgroundColor: tealSoftBg,
+      textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate },
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 4, bottom: 4, left: 10, right: 10 },
+    },
+    'backgroundColor,textFormat,verticalAlignment,padding',
+  );
+  styleCells(layout.mTotalRow, layout.mTotalRow, 3, 4, { horizontalAlignment: 'RIGHT', numberFormat: { type: 'NUMBER', pattern: '#,##0' } }, 'horizontalAlignment,numberFormat');
+  styleCells(layout.mTotalRow, layout.mTotalRow, 4, 8, { horizontalAlignment: 'RIGHT', numberFormat: { type: 'CURRENCY', pattern: currencyPattern } }, 'horizontalAlignment,numberFormat');
+  styleCells(layout.mTotalRow, layout.mTotalRow, 8, 9, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: greenText } }, 'horizontalAlignment,textFormat');
+  setBorders(layout.mTotalRow, layout.mTotalRow, 1, 9, {
+    top: tealRule,
+    bottom: tealDouble,
+    left: thinBorder,
+    right: thinBorder,
+  });
+
+  // 9. Section 3: Recent Expenses (Latest 10) — Spending by Category removed per user preference
+  styleSectionBanner(layout.rSectionRow);
+  styleTableHeader(layout.rHeaderRow);
+  styleCells(layout.rHeaderRow, layout.rHeaderRow, 1, 2, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+  styleCells(layout.rHeaderRow, layout.rHeaderRow, 3, 4, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+  styleCells(layout.rHeaderRow, layout.rHeaderRow, 5, 7, { horizontalAlignment: 'RIGHT' }, 'horizontalAlignment');
+  styleCells(layout.rHeaderRow, layout.rHeaderRow, 8, 9, { horizontalAlignment: 'CENTER' }, 'horizontalAlignment');
+
+  if (layout.rEmpty) {
+    styleEmptyMessage(layout.rStartRow);
+  } else {
+    styleDataZebra(layout.rStartRow, layout.rEndRow);
+    styleCells(layout.rStartRow, layout.rEndRow, 1, 2, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 9, foregroundColor: mutedInk } }, 'horizontalAlignment,textFormat');
+    styleCells(layout.rStartRow, layout.rEndRow, 2, 3, { textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate } }, 'textFormat');
+    styleCells(layout.rStartRow, layout.rEndRow, 3, 4, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 9, foregroundColor: mutedInk }, numberFormat: { type: 'DATE', pattern: 'yyyy-mm-dd' } }, 'horizontalAlignment,textFormat,numberFormat');
+    styleCells(layout.rStartRow, layout.rEndRow, 4, 5, { textFormat: { fontFamily: 'Roboto', fontSize: 9, foregroundColor: bodyInk } }, 'textFormat');
+    styleCells(layout.rStartRow, layout.rEndRow, 5, 6, { horizontalAlignment: 'RIGHT', numberFormat: { type: 'NUMBER', pattern: '#,##0' } }, 'horizontalAlignment,numberFormat');
+    styleCells(
+      layout.rStartRow,
+      layout.rEndRow,
+      6,
+      7,
+      {
+        horizontalAlignment: 'RIGHT',
+        numberFormat: { type: 'CURRENCY', pattern: currencyPattern },
+        textFormat: { fontFamily: 'Roboto', fontSize: 9, bold: true, foregroundColor: deepSlate },
+      },
+      'horizontalAlignment,numberFormat,textFormat',
+    );
+    styleCells(layout.rStartRow, layout.rEndRow, 8, 9, { horizontalAlignment: 'CENTER', textFormat: { fontFamily: 'Roboto', fontSize: 8, bold: true, foregroundColor: slatePillText } }, 'horizontalAlignment,textFormat');
+    addStatusRule(layout.rStartRow, layout.rEndRow, 8, 9, 'Partial Split', tealSoftBg, tealHero, cfIndex++);
+    addStatusRule(layout.rStartRow, layout.rEndRow, 8, 9, 'Full Group', slatePillBg, slatePillText, cfIndex++);
+  }
+
+  if (layout.rNoteRow !== null) {
+    setRowHeight(layout.rNoteRow, layout.rNoteRow, 26);
+    merge(layout.rNoteRow, layout.rNoteRow, 1, 9);
+    styleCells(
+      layout.rNoteRow,
+      layout.rNoteRow,
+      1,
+      9,
+      {
+        backgroundColor: whiteBg,
+        textFormat: { fontFamily: 'Roboto', fontSize: 8, italic: true, foregroundColor: mutedInk },
+        horizontalAlignment: 'CENTER',
+        verticalAlignment: 'MIDDLE',
+      },
+      'backgroundColor,textFormat,horizontalAlignment,verticalAlignment',
+    );
+    setBorders(layout.rNoteRow, layout.rNoteRow, 1, 9, {
+      bottom: medRule,
+      left: thinBorder,
+      right: thinBorder,
+    });
+  }
+
+  // 11. High-Converting TripLedger Brand CTA Footer Banner
+  setRowHeight(layout.footerRow - 1, layout.footerRow - 1, 20);
+  setRowHeight(layout.footerRow, layout.footerRow, 46);
+  merge(layout.footerRow, layout.footerRow, 1, 6);
+  merge(layout.footerRow, layout.footerRow, 6, 9);
+
+  styleCells(
+    layout.footerRow,
+    layout.footerRow,
+    1,
+    6,
+    {
+      backgroundColor: deepSlate,
+      textFormat: {
+        fontFamily: 'Roboto',
+        fontSize: 13,
+        bold: true,
+        foregroundColor: whiteBg,
+      },
+      horizontalAlignment: 'LEFT',
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 8, bottom: 8, left: 18, right: 12 },
+    },
+    'backgroundColor,textFormat,horizontalAlignment,verticalAlignment,padding',
+  );
+  styleCells(
+    layout.footerRow,
+    layout.footerRow,
+    6,
+    9,
+    {
+      backgroundColor: tealHero,
+      textFormat: {
+        fontFamily: 'Montserrat',
+        fontSize: 11,
+        bold: true,
+        foregroundColor: whiteBg,
+        underline: false,
+        link: { uri: TRIPLEDGER_SITE_URL },
+      },
+      horizontalAlignment: 'CENTER',
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 8, bottom: 8, left: 12, right: 12 },
+    },
+    'backgroundColor,textFormat,horizontalAlignment,verticalAlignment,padding',
+  );
+  setBorders(layout.footerRow, layout.footerRow, 1, 9, {
+    top: tealMedium,
+  });
+
+  setRowHeight(layout.footerMetaRow, layout.footerMetaRow, 28);
+  merge(layout.footerMetaRow, layout.footerMetaRow, 1, 6);
+  merge(layout.footerMetaRow, layout.footerMetaRow, 6, 9);
+  styleCells(
+    layout.footerMetaRow,
+    layout.footerMetaRow,
+    1,
+    6,
+    {
+      backgroundColor: slateBar,
+      textFormat: { fontFamily: 'Roboto', fontSize: 8, foregroundColor: footerMuted },
+      horizontalAlignment: 'LEFT',
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 4, bottom: 4, left: 16, right: 12 },
+    },
+    'backgroundColor,textFormat,horizontalAlignment,verticalAlignment,padding',
+  );
+  styleCells(
+    layout.footerMetaRow,
+    layout.footerMetaRow,
+    6,
+    9,
+    {
+      backgroundColor: slateBar,
+      textFormat: {
+        fontFamily: 'Roboto',
+        fontSize: 8,
+        bold: true,
+        foregroundColor: mintLink,
+        underline: true,
+        link: { uri: TRIPLEDGER_FEEDBACK_URL },
+      },
+      horizontalAlignment: 'CENTER',
+      verticalAlignment: 'MIDDLE',
+      padding: { top: 4, bottom: 4, left: 12, right: 12 },
+    },
+    'backgroundColor,textFormat,horizontalAlignment,verticalAlignment,padding',
+  );
+  setBorders(layout.footerMetaRow, layout.footerMetaRow, 1, 9, {
+    bottom: { style: 'SOLID', color: deepSlate },
+  });
+  setRowHeight(layout.footerMetaRow + 1, layout.footerMetaRow + 1, 18);
+
+  return requests;
 }
 
 function buildFormattingRequests(
@@ -824,15 +2270,49 @@ export async function syncTripToGoogleSheet(
   }
 
   const built = buildFiveTabValueRanges(trip);
-  const { title, sheetIdByTitle } = await ensureFiveTabsAndSize(
+  const {
+    title,
+    sheetIdByTitle,
+    unprotectedTabs,
+    dashboardConditionalFormatCount,
+  } = await ensureSixTabsAndSize(
     spreadsheetId,
     accessToken,
+    built.dashboardLayout.totalRows,
     built.poolTotalRow,
     built.expLastDataRow,
     built.transferLastRow,
   );
 
-  // Clear existing 5-tab ranges cleanly so deletions/edits leave zero stale rows
+  // CRITICAL: Unmerge Trip Dashboard BEFORE clearing/writing values so Google Sheets never
+  // discards new values landing in non-top-left cells of older merged header regions!
+  const preDashSheetId = sheetIdByTitle[DASHBOARD_TAB_NAME];
+  if (typeof preDashSheetId === 'number') {
+    await googleFetchJson(
+      `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`,
+      accessToken,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          requests: [
+            {
+              unmergeCells: {
+                range: {
+                  sheetId: preDashSheetId,
+                  startRowIndex: 0,
+                  endRowIndex: Math.max(100, built.dashboardLayout.totalRows + 10),
+                  startColumnIndex: 0,
+                  endColumnIndex: 10,
+                },
+              },
+            },
+          ],
+        }),
+      },
+    );
+  }
+
+  // Clear existing 6-tab ranges cleanly so deletions/edits leave zero stale rows
   await googleFetchJson(
     `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchClear`,
     accessToken,
@@ -840,6 +2320,7 @@ export async function syncTripToGoogleSheet(
       method: 'POST',
       body: JSON.stringify({
         ranges: [
+          `${quoteSheetTab(DASHBOARD_TAB_NAME)}!A1:J${Math.max(100, built.dashboardLayout.totalRows + 10)}`,
           `${quoteSheetTab('Settings')}!A1:H30`,
           `${quoteSheetTab('Pool Contributions')}!A1:F${Math.max(80, built.poolTotalRow + 5)}`,
           `${quoteSheetTab('Common Expense Log')}!A1:AV${Math.max(115, built.expLastDataRow + 5)}`,
@@ -850,7 +2331,7 @@ export async function syncTripToGoogleSheet(
     },
   );
 
-  // Write all 5 tabs atomically
+  // Write all 6 tabs atomically
   await googleFetchJson(
     `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchUpdate`,
     accessToken,
@@ -863,7 +2344,7 @@ export async function syncTripToGoogleSheet(
     },
   );
 
-  // Apply formatting & optional spreadsheet title update
+  // Always refresh the Trip Dashboard layout (its row counts adapt dynamically as members/transfers/categories grow)
   const styleRequests: Array<Record<string, unknown>> = [];
   if (options.updateTitle && trip.tripName.trim()) {
     styleRequests.push({
@@ -872,6 +2353,17 @@ export async function syncTripToGoogleSheet(
         fields: 'title',
       },
     });
+  }
+  const dashSheetId = sheetIdByTitle[DASHBOARD_TAB_NAME];
+  if (typeof dashSheetId === 'number') {
+    styleRequests.push(
+      ...buildDashboardFormattingRequests(
+        dashSheetId,
+        built.dashboardLayout,
+        built.safeCurrency,
+        dashboardConditionalFormatCount,
+      ),
+    );
   }
   if (options.applyFormatting) {
     styleRequests.push(
@@ -893,6 +2385,32 @@ export async function syncTripToGoogleSheet(
         body: JSON.stringify({ requests: styleRequests }),
       },
     );
+  }
+
+  // Best-effort read-only protection on ALL TripLedger tabs (owner/account holder retains full live-sync edit access)
+  if (unprotectedTabs.length > 0) {
+    try {
+      await googleFetchJson(
+        `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`,
+        accessToken,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            requests: unprotectedTabs.map(({ title: tabTitle, sheetId: tabId }) => ({
+              addProtectedRange: {
+                protectedRange: {
+                  range: { sheetId: tabId },
+                  description: `${SHEET_PROTECTION_DESC_PREFIX} — ${tabTitle}`,
+                  warningOnly: false,
+                },
+              },
+            })),
+          }),
+        },
+      );
+    } catch {
+      // Non-fatal if caller is not the spreadsheet owner or sheet protection cannot be added
+    }
   }
 
   return {
@@ -919,36 +2437,53 @@ export async function createFormattedGoogleSheetForTrip(
         sheets: [
           {
             properties: {
-              title: 'Settings',
+              title: DASHBOARD_TAB_NAME,
               sheetId: 0,
+              index: 0,
+              gridProperties: {
+                rowCount: 65,
+                columnCount: 10,
+                hideGridlines: true,
+              },
+            },
+          },
+          {
+            properties: {
+              title: 'Settings',
+              sheetId: 1,
+              index: 1,
               gridProperties: { rowCount: 35, columnCount: 10 },
             },
           },
           {
             properties: {
               title: 'Pool Contributions',
-              sheetId: 1,
+              sheetId: 2,
+              index: 2,
               gridProperties: { rowCount: 80, columnCount: 8 },
             },
           },
           {
             properties: {
               title: 'Common Expense Log',
-              sheetId: 2,
+              sheetId: 3,
+              index: 3,
               gridProperties: { rowCount: 120, columnCount: 50 },
             },
           },
           {
             properties: {
               title: 'Expense & Summary',
-              sheetId: 3,
+              sheetId: 4,
+              index: 4,
               gridProperties: { rowCount: 65, columnCount: 10 },
             },
           },
           {
             properties: {
               title: 'Settlement & Live Report',
-              sheetId: 4,
+              sheetId: 5,
+              index: 5,
               gridProperties: { rowCount: 70, columnCount: 12 },
             },
           },

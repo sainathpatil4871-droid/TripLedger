@@ -114,9 +114,15 @@ export default function App() {
     Record<string, TripSheetSyncStatus>
   >({});
   const [syncRetryTick, setSyncRetryTick] = useState(0);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+  );
 
   const lastSyncedSignatureRef = useRef<Record<string, string>>({});
+  const latestSignatureRef = useRef<Record<string, string>>({});
   const syncTimerRef = useRef<number | null>(null);
+  const retryTimerRef = useRef<number | null>(null);
+  const retryAttemptRef = useRef<number>(0);
   const syncInFlightRef = useRef<boolean>(false);
   const pendingSyncRef = useRef<boolean>(false);
 
@@ -158,7 +164,8 @@ export default function App() {
       if (!active) return;
       for (const t of loaded.trips) {
         if (t.googleSheet?.spreadsheetId) {
-          lastSyncedSignatureRef.current[t.id] = computeTripContentSignature(t);
+          lastSyncedSignatureRef.current[t.id] =
+            t.googleSheet.lastSyncedSignature ?? computeTripContentSignature(t);
         }
       }
       setVault(loaded);
@@ -201,7 +208,12 @@ export default function App() {
   }, []);
 
   const updateTripSheetTimestamp = useCallback(
-    (tripId: string, spreadsheetTitle: string, syncedAt: string) => {
+    (
+      tripId: string,
+      spreadsheetTitle: string,
+      syncedAt: string,
+      lastSyncedSignature?: string,
+    ) => {
       commitVault((prev) => ({
         ...prev,
         trips: prev.trips.map((t) =>
@@ -212,6 +224,9 @@ export default function App() {
                   ...t.googleSheet,
                   spreadsheetTitle,
                   lastSyncedAt: syncedAt,
+                  ...(lastSyncedSignature !== undefined
+                    ? { lastSyncedSignature }
+                    : {}),
                 },
               }
             : t,
@@ -221,6 +236,39 @@ export default function App() {
     [],
   );
 
+  // Track connectivity & tab visibility so queued edits auto-sync the moment connection returns
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      retryAttemptRef.current = 0;
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+      setSyncRetryTick((tick) => tick + 1);
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+    const handleVisibility = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        (typeof navigator === 'undefined' || navigator.onLine !== false)
+      ) {
+        retryAttemptRef.current = 0;
+        setSyncRetryTick((tick) => tick + 1);
+      }
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   // Continuous live sync watcher for trips linked to Google Sheets
   const activeTripSignature = useMemo(
     () => (trip?.googleSheet?.spreadsheetId ? computeTripContentSignature(trip) : ''),
@@ -228,9 +276,37 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (trip?.id && activeTripSignature) {
+      latestSignatureRef.current[trip.id] = activeTripSignature;
+    }
+  }, [trip?.id, activeTripSignature]);
+
+  // Warn before closing tab if a linked trip still has unsynced edits waiting to push
+  useEffect(() => {
+    if (!trip?.googleSheet?.spreadsheetId || !googleSession.hasToken) return;
+    const isDirty =
+      Boolean(activeTripSignature) &&
+      lastSyncedSignatureRef.current[trip.id] !== activeTripSignature;
+    if (!isDirty) return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [trip?.id, trip?.googleSheet?.spreadsheetId, googleSession.hasToken, activeTripSignature]);
+
+  useEffect(() => {
     if (syncTimerRef.current !== null) {
       window.clearTimeout(syncTimerRef.current);
       syncTimerRef.current = null;
+    }
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
     }
 
     if (!trip || !trip.googleSheet?.spreadsheetId) {
@@ -243,17 +319,30 @@ export default function App() {
 
     // Nothing new to sync since initial load or last successful push
     if (lastSyncedSig === activeTripSignature) {
+      retryAttemptRef.current = 0;
       setSyncStatusByTrip((prev) => {
         const cur = prev[tripId];
-        if (!cur || cur.state === 'needs_auth' || cur.state === 'error') {
+        if (
+          !cur ||
+          cur.state === 'needs_auth' ||
+          cur.state === 'error' ||
+          cur.state === 'offline' ||
+          cur.state === 'syncing'
+        ) {
           return {
             ...prev,
             [tripId]: {
-              state: googleSession.hasToken ? 'synced' : 'needs_auth',
+              state: !googleSession.hasToken
+                ? 'needs_auth'
+                : !isOnline
+                  ? 'offline'
+                  : 'synced',
               lastSyncedAt: trip.googleSheet?.lastSyncedAt,
-              message: googleSession.hasToken
-                ? undefined
-                : 'Sign in with Google to keep live sync connected',
+              message: !googleSession.hasToken
+                ? 'Sign in with Google to keep live sync connected'
+                : !isOnline
+                  ? 'Offline — viewing saved trip; edits will sync when back online'
+                  : undefined,
             },
           };
         }
@@ -268,7 +357,19 @@ export default function App() {
         [tripId]: {
           state: 'needs_auth',
           lastSyncedAt: trip.googleSheet?.lastSyncedAt,
-          message: 'Changes waiting — sign in with Google to sync',
+          message: 'Changes saved locally — sign in with Google to sync automatically',
+        },
+      }));
+      return;
+    }
+
+    if (!isOnline) {
+      setSyncStatusByTrip((prev) => ({
+        ...prev,
+        [tripId]: {
+          state: 'offline',
+          lastSyncedAt: prev[tripId]?.lastSyncedAt || trip.googleSheet?.lastSyncedAt,
+          message: 'Offline — changes saved locally & will sync automatically when online',
         },
       }));
       return;
@@ -292,6 +393,7 @@ export default function App() {
         return;
       }
       syncInFlightRef.current = true;
+      let shouldScheduleRetry = false;
       try {
         const result = await syncTripToGoogleSheet(
           snapshotTrip,
@@ -299,21 +401,29 @@ export default function App() {
           token,
           { updateTitle: true },
         );
+        retryAttemptRef.current = 0;
         lastSyncedSignatureRef.current[tripId] = snapshotSig;
         updateTripSheetTimestamp(
           tripId,
           result.spreadsheetTitle,
           result.syncedAt,
+          snapshotSig,
         );
-        setSyncStatusByTrip((prev) => ({
-          ...prev,
-          [tripId]: {
-            state: 'synced',
-            lastSyncedAt: result.syncedAt,
-          },
-        }));
+        // If another edit happened while this request was in flight, immediately keep syncing
+        if (latestSignatureRef.current[tripId] !== snapshotSig) {
+          pendingSyncRef.current = true;
+        } else {
+          setSyncStatusByTrip((prev) => ({
+            ...prev,
+            [tripId]: {
+              state: 'synced',
+              lastSyncedAt: result.syncedAt,
+            },
+          }));
+        }
       } catch (err) {
         if (err instanceof GoogleAuthExpiredError) {
+          retryAttemptRef.current = 0;
           setSyncStatusByTrip((prev) => ({
             ...prev,
             [tripId]: {
@@ -322,24 +432,42 @@ export default function App() {
               message: err.message,
             },
           }));
+        } else if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setIsOnline(false);
+          setSyncStatusByTrip((prev) => ({
+            ...prev,
+            [tripId]: {
+              state: 'offline',
+              lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
+              message: 'Offline — changes saved locally & will sync automatically when online',
+            },
+          }));
         } else {
+          shouldScheduleRetry = true;
+          const attempt = retryAttemptRef.current + 1;
+          retryAttemptRef.current = attempt;
+          const delaySec = Math.min(30, Math.pow(2, attempt));
           setSyncStatusByTrip((prev) => ({
             ...prev,
             [tripId]: {
               state: 'error',
               lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
-              message: formatGoogleAuthError(err),
+              message: `${formatGoogleAuthError(err)} — retrying automatically in ${delaySec}s`,
             },
           }));
+          retryTimerRef.current = window.setTimeout(() => {
+            retryTimerRef.current = null;
+            setSyncRetryTick((tick) => tick + 1);
+          }, delaySec * 1000);
         }
       } finally {
         syncInFlightRef.current = false;
-        if (pendingSyncRef.current) {
+        if (!shouldScheduleRetry && pendingSyncRef.current) {
           pendingSyncRef.current = false;
           setSyncRetryTick((tick) => tick + 1);
         }
       }
-    }, 900);
+    }, 650);
 
     return () => {
       if (syncTimerRef.current !== null) {
@@ -352,6 +480,7 @@ export default function App() {
     activeTripSignature,
     googleSession.accessToken,
     googleSession.hasToken,
+    isOnline,
     updateTripSheetTimestamp,
     syncRetryTick,
   ]);
@@ -482,13 +611,21 @@ export default function App() {
   };
 
   const handleCreateOrImportTrip = (nextTrip: TripState) => {
+    const sig = nextTrip.googleSheet?.spreadsheetId
+      ? computeTripContentSignature(nextTrip)
+      : undefined;
     const stamped: TripState = {
       ...nextTrip,
+      googleSheet: nextTrip.googleSheet
+        ? {
+            ...nextTrip.googleSheet,
+            lastSyncedSignature: sig,
+          }
+        : undefined,
       updatedAt: new Date().toISOString(),
     };
-    if (stamped.googleSheet?.spreadsheetId) {
-      lastSyncedSignatureRef.current[stamped.id] =
-        computeTripContentSignature(stamped);
+    if (stamped.googleSheet?.spreadsheetId && sig) {
+      lastSyncedSignatureRef.current[stamped.id] = sig;
       setSyncStatusByTrip((prev) => ({
         ...prev,
         [stamped.id]: {
@@ -516,9 +653,9 @@ export default function App() {
     link: GoogleSheetLink,
   ) => {
     const target = vault.trips.find((t) => t.id === tripId);
-    if (target) {
-      lastSyncedSignatureRef.current[tripId] =
-        computeTripContentSignature(target);
+    const sig = target ? computeTripContentSignature(target) : undefined;
+    if (sig) {
+      lastSyncedSignatureRef.current[tripId] = sig;
     }
     setSyncStatusByTrip((prev) => ({
       ...prev,
@@ -533,7 +670,10 @@ export default function App() {
         t.id === tripId
           ? {
               ...t,
-              googleSheet: link,
+              googleSheet: {
+                ...link,
+                ...(sig ? { lastSyncedSignature: sig } : {}),
+              },
               updatedAt: new Date().toISOString(),
             }
           : t,
@@ -885,7 +1025,8 @@ export default function App() {
                   }
                   className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                     activeSyncStatus.state === 'needs_auth' ||
-                    activeSyncStatus.state === 'error'
+                    activeSyncStatus.state === 'error' ||
+                    activeSyncStatus.state === 'offline'
                       ? 'border-amber-300 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200'
                       : 'border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
                   }`}
@@ -893,7 +1034,8 @@ export default function App() {
                   {activeSyncStatus.state === 'syncing' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                   ) : activeSyncStatus.state === 'needs_auth' ||
-                    activeSyncStatus.state === 'error' ? (
+                    activeSyncStatus.state === 'error' ||
+                    activeSyncStatus.state === 'offline' ? (
                     <CloudAlert className="w-3.5 h-3.5 shrink-0" />
                   ) : (
                     <Cloud className="w-3.5 h-3.5 shrink-0" />
@@ -901,11 +1043,13 @@ export default function App() {
                   <span className="hidden md:inline">
                     {activeSyncStatus.state === 'syncing'
                       ? 'Syncing...'
-                      : activeSyncStatus.state === 'needs_auth'
-                        ? 'Reconnect Sheets'
-                        : activeSyncStatus.state === 'error'
-                          ? 'Sync Issue'
-                          : 'Sheets Live'}
+                      : activeSyncStatus.state === 'offline'
+                        ? 'Offline · Queued'
+                        : activeSyncStatus.state === 'needs_auth'
+                          ? 'Reconnect Sheets'
+                          : activeSyncStatus.state === 'error'
+                            ? 'Retrying Sync'
+                            : 'Sheets Live'}
                   </span>
                 </button>
               )}
@@ -1035,13 +1179,15 @@ export default function App() {
                   handleDetachGoogleSheetFromTrip(trip.id)
                 }
                 onSyncSheetSuccess={(syncedAt) => {
-                  lastSyncedSignatureRef.current[trip.id] =
-                    computeTripContentSignature(trip);
+                  const sig = computeTripContentSignature(trip);
+                  lastSyncedSignatureRef.current[trip.id] = sig;
+                  retryAttemptRef.current = 0;
                   updateTripSheetTimestamp(
                     trip.id,
                     trip.googleSheet?.spreadsheetTitle ||
                       `${trip.tripName} — TripLedger`,
                     syncedAt,
+                    sig,
                   );
                   setSyncStatusByTrip((prev) => ({
                     ...prev,

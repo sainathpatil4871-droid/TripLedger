@@ -801,7 +801,14 @@ export async function exportTripExcel(
 ): Promise<'shared' | 'downloaded'> {
   const XLSX = await loadXlsx();
   const wb = await buildTripWorkbook(trip, XLSX);
-  const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+  let bytes: Uint8Array;
+  try {
+    const { buildStyledExcelBuffer } = await import('./styledExcelExport');
+    bytes = await buildStyledExcelBuffer(trip, XLSX, wb);
+  } catch {
+    const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+    bytes = new Uint8Array(data);
+  }
   const safeName =
     trip.tripName
       .trim()
@@ -810,12 +817,12 @@ export async function exportTripExcel(
   const filename = `${safeName}_Expense_Report.xlsx`;
 
   return exportBinaryFile(
-    new Uint8Array(data),
+    bytes,
     filename,
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     mode,
-    `${trip.tripName} — Expense Report`,
-    `5-tab expense workbook for ${trip.tripName}`,
+    `${trip.tripName} — TripLedger Report`,
+    `Styled TripLedger Dashboard + 5-tab formula workbook for ${trip.tripName}`,
   );
 }
 

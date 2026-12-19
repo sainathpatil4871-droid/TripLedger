@@ -70,12 +70,13 @@ export interface GoogleSheetLink {
   spreadsheetTitle?: string;
   ownerEmail?: string;
   lastSyncedAt?: string;
+  lastSyncedSignature?: string;
 }
 
 export type TripStorageMode = 'local_and_sheet' | 'sheet_only';
 
 export interface TripSheetSyncStatus {
-  state: 'idle' | 'syncing' | 'synced' | 'needs_auth' | 'error';
+  state: 'idle' | 'syncing' | 'synced' | 'offline' | 'needs_auth' | 'error';
   lastSyncedAt?: string;
   message?: string;
 }

@@ -51,6 +51,7 @@ import {
   GoogleSessionSnapshot,
 } from '../utils/googleAuth';
 import {
+  buildCanonicalSheetUrl,
   createFormattedGoogleSheetForTrip,
   listAppGoogleSheets,
   readTripFromGoogleSheet,
@@ -80,7 +81,7 @@ interface OnboardingSetupProps {
   onOpenHelp: () => void;
 }
 
-type SetupView = 'welcome' | 'basics' | 'members';
+type SetupView = 'welcome' | 'basics' | 'members' | 'cloud';
 type SamplePreviewTab = 'headcounts' | 'splits' | 'transfers';
 
 const WORKFLOW_STEPS = [
@@ -418,6 +419,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       });
       setPendingLinkSavedTrip(null);
       await refreshDriveSheets(token);
+      navigateSetupView('welcome');
     } catch (err) {
       setPendingLinkSavedTrip(null);
       setSheetNotice({
@@ -610,11 +612,21 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 className="min-h-[42px] -ml-2 px-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192231] flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>{view === 'members' ? 'Trip Details' : 'Welcome'}</span>
+                <span>
+                  {view === 'members'
+                    ? 'Trip Details'
+                    : view === 'cloud'
+                      ? 'Home'
+                      : 'Welcome'}
+                </span>
               </button>
 
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                {view === 'basics' ? 'Step 01 of 02' : 'Step 02 of 02'}
+                {view === 'basics'
+                  ? 'Step 01 of 02'
+                  : view === 'members'
+                    ? 'Step 02 of 02'
+                    : 'Google Sheets Sync'}
               </span>
 
               <div className="flex items-center gap-1.5 shrink-0">
@@ -858,11 +870,32 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                                 <FolderOpen className="w-4 h-4 shrink-0" />
                                 <span>Open Trip</span>
                               </button>
+                              {isSheetLinked && saved.googleSheet?.spreadsheetId ? (
+                                <a
+                                  href={buildCanonicalSheetUrl(saved.googleSheet.spreadsheetId)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="min-h-[44px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Open Sheet</span>
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={sheetBusy}
+                                  onClick={() => setPendingLinkSavedTrip(saved)}
+                                  className="min-h-[44px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 disabled:opacity-50 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                                >
+                                  <Link2 className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Link Now</span>
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(saved.id)}
                                 aria-label={`Delete ${saved.tripName}`}
-                                className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors"
+                                className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors shrink-0"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -876,155 +909,56 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </section>
             )}
 
-            {/* Google Sheets Live Vault & Cloud Recovery (Always visible for previous or new users) */}
+            {/* Compact Google Sheets Sync Bar — opens dedicated Link page */}
             <section
               id="cloud-sync"
-              className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs p-5 sm:p-6 space-y-4 scroll-mt-20"
+              className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 scroll-mt-20 space-y-3"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
-                    <Cloud className="w-5 h-5" />
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <Cloud className="w-4 h-4" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
-                        Google Sheets Live Vault &amp; Recovery
-                      </h2>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300/80 dark:border-amber-400/30 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
-                        <Clock className="w-3 h-3 shrink-0" />
-                        <span>Under Development</span>
-                      </span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                      Direct sync with your Google Sheets account is currently under development. Until then, trips stay saved locally on your device and can be exported anytime as a 5-tab Excel (.xlsx) backup.
+                  <div className="min-w-0">
+                    <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white leading-tight truncate">
+                      Google Sheets Sync
+                    </h2>
+                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {googleSession.hasToken
+                        ? `Linked · ${googleSession.user?.email || 'Connected'}`
+                        : 'Not linked · Auto-sync & read-only dashboard'}
                     </p>
                   </div>
                 </div>
 
-                <span className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
-                  <Clock className="w-3.5 h-3.5 shrink-0" />
-                  <span>Coming Soon</span>
-                </span>
+                <button
+                  type="button"
+                  onClick={() => navigateSetupView('cloud')}
+                  className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                    googleSession.hasToken
+                      ? 'border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300'
+                      : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white'
+                  }`}
+                >
+                  <span>{googleSession.hasToken ? 'Manage' : 'Link Now'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
               </div>
 
               {sheetNotice && (
                 <div
-                  className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium animate-pop-in ${
+                  className={`flex items-start gap-2 px-3 py-2.5 rounded-xl border text-xs font-medium animate-pop-in ${
                     sheetNotice.type === 'success'
                       ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
                       : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
                   }`}
                 >
                   {sheetNotice.type === 'success' ? (
-                    <Check className="w-4 h-4 shrink-0 mt-0.5" />
+                    <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   )}
                   <span>{sheetNotice.text}</span>
-                </div>
-              )}
-
-              {googleSession.hasToken && (
-                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.07] space-y-4">
-                  {loadingDriveSheets ? (
-                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-teal-700 dark:text-teal-400" />
-                      <span>Checking your Google Drive for TripLedger sheets...</span>
-                    </div>
-                  ) : driveSheets.length > 0 ? (
-                    <div className="space-y-2.5">
-                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Your Google Sheets ({driveSheets.length})
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {driveSheets.map((file) => {
-                          const matchingSaved = savedTrips.find(
-                            (st) => st.googleSheet?.spreadsheetId === file.id,
-                          );
-                          const modifiedStr = file.modifiedTime
-                            ? new Date(file.modifiedTime).toLocaleDateString(
-                                undefined,
-                                { day: 'numeric', month: 'short', year: 'numeric' },
-                              )
-                            : '';
-                          return (
-                            <div
-                              key={file.id}
-                              className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
-                            >
-                              <div className="min-w-0">
-                                <p className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate">
-                                  {file.name}
-                                </p>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                                  {matchingSaved
-                                    ? 'Also saved locally'
-                                    : 'Cloud backup available'}
-                                  {modifiedStr ? ` · Updated ${modifiedStr}` : ''}
-                                </p>
-                              </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <a
-                                  href={file.webViewLink}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={`Open ${file.name} in Google Sheets`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-600 dark:text-slate-300 flex items-center justify-center"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                </a>
-                                <button
-                                  type="button"
-                                  disabled={sheetBusy}
-                                  onClick={() =>
-                                    setPendingRestoreSheet({
-                                      spreadsheetId: file.id,
-                                      label: file.name,
-                                      matchingSavedTrip: matchingSaved,
-                                    })
-                                  }
-                                  className="min-h-[36px] px-3 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold whitespace-nowrap"
-                                >
-                                  {matchingSaved ? 'Pull & Open' : 'Restore Trip'}
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      No TripLedger spreadsheets found in this Google Drive yet. Create a new trip with Google Sheets sync or paste a Sheet URL below.
-                    </p>
-                  )}
-
-                  {/* Paste any existing TripLedger Google Sheet URL/ID */}
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      autoComplete="off"
-                      value={manualSheetUrl}
-                      onChange={(e) => setManualSheetUrl(e.target.value)}
-                      placeholder="Paste an existing TripLedger Google Sheet link or Spreadsheet ID..."
-                      className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                    />
-                    <button
-                      type="button"
-                      disabled={sheetBusy || !manualSheetUrl.trim()}
-                      onClick={() =>
-                        setPendingRestoreSheet({
-                          spreadsheetId: manualSheetUrl.trim(),
-                          label: 'Linked Google Sheet',
-                        })
-                      }
-                      className="min-h-[42px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-                    >
-                      <Link2 className="w-3.5 h-3.5" />
-                      <span>Load from Sheet URL</span>
-                    </button>
-                  </div>
                 </div>
               )}
             </section>
@@ -1834,7 +1768,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     Where should this trip be saved?
                   </p>
                   <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Choose on-device storage or link a live 5-tab Google Sheet in your Google account so clearing browser data will never lose your trip.
+                    Choose on-device storage or link a live Google Sheet with a read-only <strong>Trip Dashboard</strong> front tab so clearing browser data will never lose your trip.
                   </p>
                 </div>
               </div>
@@ -1868,22 +1802,26 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
                 <button
                   type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="p-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-slate-100/70 dark:bg-[#131A26]/40 text-left flex items-start gap-2.5 opacity-75 cursor-not-allowed"
+                  onClick={() => setNewTripSyncToSheets(true)}
+                  className={`p-3.5 rounded-xl border text-left transition-colors flex items-start gap-2.5 ${
+                    newTripSyncToSheets
+                      ? 'bg-white dark:bg-[#131A26] border-teal-600 dark:border-teal-400 ring-1 ring-teal-600/20'
+                      : 'bg-white/60 dark:bg-[#131A26]/60 border-slate-200 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#131A26]'
+                  }`}
                 >
-                  <Cloud className="w-4 h-4 shrink-0 mt-0.5 text-slate-400 dark:text-slate-500" />
+                  <Cloud
+                    className={`w-4 h-4 shrink-0 mt-0.5 ${
+                      newTripSyncToSheets
+                        ? 'text-teal-700 dark:text-teal-400'
+                        : 'text-slate-400 dark:text-slate-500'
+                    }`}
+                  />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                        Link Google Sheets (Live)
-                      </span>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-[10px] font-semibold text-amber-900 dark:text-amber-200">
-                        Under Development
-                      </span>
-                    </div>
+                    <span className="block text-xs font-bold text-slate-950 dark:text-white">
+                      Link Google Sheets (Live)
+                    </span>
                     <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Direct cloud sync coming soon
+                      Auto-sync + shareable Trip Dashboard
                     </span>
                   </div>
                 </button>
@@ -1942,6 +1880,249 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
             </button>
           </form>
         )}
+
+        {/* VIEW 4: DEDICATED GOOGLE SHEETS LINK & RECOVERY PAGE */}
+        {view === 'cloud' && (
+          <div
+            className={`max-w-xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-20 space-y-5 ${
+              animateView ? 'animate-fade-in-up' : ''
+            }`}
+          >
+            <div className="space-y-1.5">
+              <div className="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-3">
+                <Cloud className="w-5 h-5" />
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
+                Link Google Sheets
+              </h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                Sign in with your Google email to link trips to your own Google Sheet, keep them auto-synced live, and share a protected read-only <strong>Trip Dashboard</strong>.
+              </p>
+            </div>
+
+            {sheetNotice && (
+              <div
+                className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium animate-pop-in ${
+                  sheetNotice.type === 'success'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+                }`}
+              >
+                {sheetNotice.type === 'success' ? (
+                  <Check className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                )}
+                <span>{sheetNotice.text}</span>
+              </div>
+            )}
+
+            {/* Google Account Card */}
+            <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-4">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                    Google Account
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {googleSession.hasToken
+                      ? googleSession.user?.email || 'Connected to Google Drive'
+                      : 'Sign in with your email to link or restore a trip sheet.'}
+                  </p>
+                </div>
+                {googleSession.hasToken && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/25 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
+                    <CheckCircle2 className="w-3 h-3 shrink-0" />
+                    <span>Connected</span>
+                  </span>
+                )}
+              </div>
+
+              {googleSession.hasToken ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={loadingDriveSheets || !googleSession.accessToken}
+                    onClick={() => {
+                      if (googleSession.accessToken) {
+                        refreshDriveSheets(googleSession.accessToken);
+                      }
+                    }}
+                    className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${
+                        loadingDriveSheets ? 'animate-spin' : ''
+                      }`}
+                    />
+                    <span>Refresh Sheets</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onGoogleSignOut}
+                    className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              ) : (
+                <GoogleSignInButton
+                  onClick={handleWelcomeGoogleSignIn}
+                  loading={sheetBusy}
+                  className="w-full"
+                />
+              )}
+            </section>
+
+            {/* Unlinked Saved Trips (quick one-tap link) */}
+            {googleSession.hasToken &&
+              savedTrips.some((st) => !st.googleSheet?.spreadsheetId) && (
+                <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-3">
+                  <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                    Link an Existing Saved Trip
+                  </h2>
+                  <div className="space-y-2">
+                    {savedTrips
+                      .filter((st) => !st.googleSheet?.spreadsheetId)
+                      .map((st) => (
+                        <div
+                          key={st.id}
+                          className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                              {st.tripName}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {st.members.length} leads · {st.expenses.length} expenses
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={sheetBusy}
+                            onClick={() => setPendingLinkSavedTrip(st)}
+                            className="min-h-[38px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                          >
+                            <Link2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>Link Now</span>
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                </section>
+              )}
+
+            {/* Existing Drive Sheets & Paste URL */}
+            {googleSession.hasToken && (
+              <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-4">
+                <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                  Open or Restore from Google Drive
+                </h2>
+
+                {loadingDriveSheets ? (
+                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-teal-700 dark:text-teal-400" />
+                    <span>Checking your Google Drive for TripLedger sheets...</span>
+                  </div>
+                ) : driveSheets.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {driveSheets.map((file) => {
+                      const matchingSaved = savedTrips.find(
+                        (st) => st.googleSheet?.spreadsheetId === file.id,
+                      );
+                      const modifiedStr = file.modifiedTime
+                        ? new Date(file.modifiedTime).toLocaleDateString(
+                            undefined,
+                            { day: 'numeric', month: 'short', year: 'numeric' },
+                          )
+                        : '';
+                      return (
+                        <div
+                          key={file.id}
+                          className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate">
+                              {file.name}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                              {matchingSaved ? 'Also saved locally' : 'Cloud backup available'}
+                              {modifiedStr ? ` · Updated ${modifiedStr}` : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <a
+                              href={file.webViewLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open ${file.name} in Google Sheets`}
+                              className="min-h-[36px] min-w-[36px] rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-600 dark:text-slate-300 flex items-center justify-center"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                            <button
+                              type="button"
+                              disabled={sheetBusy}
+                              onClick={() =>
+                                setPendingRestoreSheet({
+                                  spreadsheetId: file.id,
+                                  label: file.name,
+                                  matchingSavedTrip: matchingSaved,
+                                })
+                              }
+                              className="min-h-[36px] px-3 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold whitespace-nowrap"
+                            >
+                              {matchingSaved ? 'Pull & Open' : 'Restore Trip'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    No TripLedger spreadsheets found in this Google Drive yet. Link a saved trip above or paste a Sheet URL below.
+                  </p>
+                )}
+
+                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.07] space-y-2">
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    value={manualSheetUrl}
+                    onChange={(e) => setManualSheetUrl(e.target.value)}
+                    placeholder="Paste an existing Google Sheet link or Spreadsheet ID..."
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  />
+                  <button
+                    type="button"
+                    disabled={sheetBusy || !manualSheetUrl.trim()}
+                    onClick={() =>
+                      setPendingRestoreSheet({
+                        spreadsheetId: manualSheetUrl.trim(),
+                        label: 'Linked Google Sheet',
+                      })
+                    }
+                    className="w-full min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    <span>Load from Sheet URL</span>
+                  </button>
+                </div>
+              </section>
+            )}
+
+            <button
+              type="button"
+              onClick={() => navigateSetupView('welcome')}
+              className="w-full min-h-[48px] px-5 py-3 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#131A26] hover:bg-slate-50 dark:hover:bg-[#192231] text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{googleSession.hasToken ? 'Done · Back to Home' : 'Back to Home'}</span>
+            </button>
+          </div>
+        )}
       </main>
 
       {/* Confirmation Sheet: Create New Trip + Linked 5-Tab Google Sheet */}
@@ -1985,11 +2166,11 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 What will be created in your Google Drive:
               </p>
               <p>
-                A formatted 5-tab spreadsheet named{' '}
+                A formatted spreadsheet named{' '}
                 <strong>
                   &ldquo;{pendingCreateWithSheets.tripName} — TripLedger&rdquo;
                 </strong>{' '}
-                with Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report.
+                opening on a protected read-only <strong>Trip Dashboard</strong> front tab (live KPIs, Who Pays Whom, member balances, categories &amp; recent bills) plus the 5 data tabs: Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report.
               </p>
               <p>
                 Future expenses, pool deposits, member changes, and settlements will sync live to that spreadsheet while signed in.
@@ -2035,7 +2216,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               Create &ldquo;{pendingLinkSavedTrip.tripName} — TripLedger&rdquo; in Google Sheets?
             </p>
             <p className="text-teal-900/90 dark:text-teal-200/90">
-              All {pendingLinkSavedTrip.members.length} leads, {pendingLinkSavedTrip.poolDeposits.length} pool deposits, and {pendingLinkSavedTrip.expenses.length} expenses will be written into a 5-tab formatted sheet in your Google Drive and synced continuously.
+              All {pendingLinkSavedTrip.members.length} leads, {pendingLinkSavedTrip.poolDeposits.length} pool deposits, and {pendingLinkSavedTrip.expenses.length} expenses will be written into a live Google Sheet opening on the read-only <strong>Trip Dashboard</strong> front tab plus 5 automated data tabs, synced continuously.
             </p>
           </div>
         )}
@@ -2081,7 +2262,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
             <p className="text-slate-600 dark:text-slate-400">
               {pendingRestoreSheet.matchingSavedTrip
                 ? 'This refreshes your local copy with the spreadsheet’s current Settings, Pool Contributions, Expense Log, and Settlements.'
-                : 'This reads the 5-tab TripLedger spreadsheet from your Google account and opens it with continuous sync linked.'}
+                : 'This reads the TripLedger spreadsheet from your Google account (including older 5-tab sheets, automatically upgrading them with the read-only Trip Dashboard front tab on sync) and opens it with continuous sync linked.'}
             </p>
           </div>
         )}
