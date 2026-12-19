@@ -926,7 +926,9 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       {googleSession.hasToken
                         ? `Linked · ${googleSession.user?.email || 'Connected'}`
-                        : 'Not linked · Auto-sync & read-only dashboard'}
+                        : googleSession.user?.email
+                          ? `Signed in · ${googleSession.user.email} (refresh sync)`
+                          : 'Not linked · Auto-sync & read-only dashboard'}
                     </p>
                   </div>
                 </div>
@@ -935,12 +937,12 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   type="button"
                   onClick={() => navigateSetupView('cloud')}
                   className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                    googleSession.hasToken
+                    googleSession.hasToken || googleSession.user
                       ? 'border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300'
                       : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white'
                   }`}
                 >
-                  <span>{googleSession.hasToken ? 'Manage' : 'Link Now'}</span>
+                  <span>{googleSession.hasToken || googleSession.user ? 'Manage' : 'Link Now'}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </button>
               </div>

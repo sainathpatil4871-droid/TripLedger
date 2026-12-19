@@ -835,7 +835,9 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                   {googleSession.hasToken
                     ? googleSession.user?.email || 'Connected to Google Drive'
-                    : 'Connect your Google email to link, sync, or pull sheets.'}
+                    : googleSession.user?.email
+                      ? `${googleSession.user.email} · Session paused — tap to refresh`
+                      : 'Connect your Google email to link, sync, or pull sheets.'}
                 </p>
               </div>
               {googleSession.hasToken ? (
@@ -848,24 +850,37 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                   <span>Sign Out</span>
                 </button>
               ) : (
-                <GoogleSignInButton
-                  onClick={async () => {
-                    setBusySheet(true);
-                    setStatusNotice(null);
-                    try {
-                      await onGoogleSignIn();
-                    } catch (err) {
-                      setStatusNotice({
-                        type: 'error',
-                        text: formatGoogleAuthError(err),
-                      });
-                    } finally {
-                      setBusySheet(false);
-                    }
-                  }}
-                  loading={busySheet}
-                  className="w-full sm:w-auto"
-                />
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <GoogleSignInButton
+                    onClick={async () => {
+                      setBusySheet(true);
+                      setStatusNotice(null);
+                      try {
+                        await onGoogleSignIn();
+                      } catch (err) {
+                        setStatusNotice({
+                          type: 'error',
+                          text: formatGoogleAuthError(err),
+                        });
+                      } finally {
+                        setBusySheet(false);
+                      }
+                    }}
+                    loading={busySheet}
+                    label={googleSession.user ? 'Refresh Access' : undefined}
+                    className="flex-1 sm:flex-none"
+                  />
+                  {googleSession.user && (
+                    <button
+                      type="button"
+                      onClick={onGoogleSignOut}
+                      className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </section>

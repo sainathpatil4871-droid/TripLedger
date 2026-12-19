@@ -201,7 +201,7 @@
             </li>
           </ul>
           <p>
-            Your Google OAuth access token is kept strictly <strong>in memory</strong> during your active browser session and is never saved to <code>localStorage</code>, <code>sessionStorage</code>, cookies, or any TripLedger server. TripLedger reads your Google account email only to display which account is currently linked and to confirm ownership when syncing or protecting tabs.
+            Your Google session and short-lived OAuth access token are stored only locally on your device (in browser <code>localStorage</code>) so you remain signed in across visits until the token expires, is revoked, or you sign out. They are never sent to any TripLedger server or third party. TripLedger reads your Google account email only to display which account is currently linked and to confirm ownership when syncing or protecting tabs.
           </p>
 
           <h2>4. Google API Services User Data Policy (Limited Use)</h2>
