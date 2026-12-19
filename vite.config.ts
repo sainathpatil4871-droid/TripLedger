@@ -39,6 +39,8 @@ export default defineConfig(() => {
           'apple-touch-icon.png',
           'robots.txt',
           'sitemap.xml',
+          'privacy.html',
+          'terms.html',
         ],
         workbox: {
           globPatterns: ['**/*.{js,css,ico,png,jpg,webp,svg,woff,woff2}'],
@@ -51,7 +53,7 @@ export default defineConfig(() => {
             {
               urlPattern: ({request, url}) =>
                 request.mode === 'navigate' &&
-                !/^\/(robots\.txt|sitemap\.xml|google[a-z0-9]+\.html)$/i.test(
+                !/^\/(robots\.txt|sitemap\.xml|privacy\.html|terms\.html|google[a-z0-9]+\.html)$/i.test(
                   url.pathname,
                 ),
               handler: 'NetworkFirst',

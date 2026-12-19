@@ -1414,6 +1414,28 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           )}
         </div>
 
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-teal-700 dark:hover:text-teal-400 underline underline-offset-2 transition-colors"
+          >
+            Privacy Policy
+          </a>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+            ·
+          </span>
+          <a
+            href="/terms.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-teal-700 dark:hover:text-teal-400 underline underline-offset-2 transition-colors"
+          >
+            Terms of Service
+          </a>
+        </div>
+
         <div className="pt-3 border-t border-slate-100 dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <span className="text-xs text-slate-500 dark:text-slate-400">
             Want a ready-to-import 5-lead Konkan Trip workbook?

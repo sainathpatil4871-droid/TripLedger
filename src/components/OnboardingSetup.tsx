@@ -1386,6 +1386,24 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 <span>
                   Offline on-device storage · Zero account setup · 5-Tab Excel &amp; PDF reports
                 </span>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                  ·
+                </span>
+                <a
+                  href="/privacy.html"
+                  className="font-medium text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 underline underline-offset-2 transition-colors"
+                >
+                  Privacy Policy
+                </a>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                  ·
+                </span>
+                <a
+                  href="/terms.html"
+                  className="font-medium text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 underline underline-offset-2 transition-colors"
+                >
+                  Terms
+                </a>
               </div>
 
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
