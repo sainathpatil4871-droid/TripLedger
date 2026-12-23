@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  QrCode,
   Receipt,
   Wallet,
 } from 'lucide-react';
@@ -17,13 +18,16 @@ import {
 } from '../types/trip';
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
+import { isInrCurrency } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
+import { UpiPaySheet } from './UpiPaySheet';
 
 interface MyViewTabProps {
   trip: TripState;
   analytics: TripAnalytics;
   selectedMemberId: string;
+  readOnly?: boolean;
   onSelectMemberId: (id: string) => void;
   onAddSettledTransfer: (record: SettledTransfer) => void;
 }
@@ -32,6 +36,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
   trip,
   analytics,
   selectedMemberId,
+  readOnly = false,
   onSelectMemberId,
   onAddSettledTransfer,
 }) => {
@@ -43,6 +48,16 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
   const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
   const [settleDate, setSettleDate] = useState(todayISO());
   const [settleRemarks, setSettleRemarks] = useState('');
+  const [upiTransfer, setUpiTransfer] = useState<PlannedTransfer | null>(null);
+
+  const memberById = useMemo(() => {
+    const map = new Map<string, TripState['members'][number]>();
+    for (const m of trip.members) map.set(m.id, m);
+    return map;
+  }, [trip.members]);
+
+  const canShowUpiLinks =
+    isInrCurrency(trip.currency) && (trip.cloud?.showUpiInLobby ?? true);
 
   const memberSummary = useMemo(() => {
     return (
@@ -265,34 +280,36 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                 myTransfers.map((t) => {
                   const isPayer = t.fromId === memberId;
                   const isPending = t.status === 'Pending';
+                  const receiver = memberById.get(t.toId);
+                  const hasUpi = Boolean(isPending && canShowUpiLinks && receiver?.upiId);
                   return (
                     <div
                       key={t.key}
-                      className="p-4 flex items-center justify-between gap-3"
+                      className="p-4 flex flex-col gap-2.5"
                     >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-white flex-wrap">
-                          <span>{isPayer ? 'Pay to' : 'Receive from'}</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                          <span className="truncate">
-                            {isPayer ? t.toName : t.fromName}
-                          </span>
-                        </div>
-                        {isPending ? (
-                          <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300 font-medium">
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>Pending</span>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-white flex-wrap">
+                            <span>{isPayer ? 'Pay to' : 'Receive from'}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                            <span className="truncate">
+                              {isPayer ? t.toName : t.fromName}
+                            </span>
                           </div>
-                        ) : (
-                          <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                            Paid / Settled · {t.settledRecord?.paymentMode} ·{' '}
-                            {t.settledRecord?.datePaid}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                          {isPending ? (
+                            <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300 font-medium">
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>Pending</span>
+                            </div>
+                          ) : (
+                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                              Paid / Settled · {t.settledRecord?.paymentMode} ·{' '}
+                              {t.settledRecord?.datePaid}
+                            </p>
+                          )}
+                        </div>
                         <span
-                          className={`text-sm font-bold font-display tabular-nums ${
+                          className={`text-sm font-bold font-display tabular-nums shrink-0 ${
                             isPending
                               ? isPayer
                                 ? 'text-rose-700 dark:text-rose-400'
@@ -302,16 +319,30 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                         >
                           {formatAmount(t.amount, trip.currency)}
                         </span>
-                        {isPending && (
-                          <button
-                            type="button"
-                            onClick={() => openSettle(t)}
-                            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold transition-colors whitespace-nowrap"
-                          >
-                            Settle
-                          </button>
-                        )}
                       </div>
+                      {isPending && (hasUpi || !readOnly) && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {hasUpi && (
+                            <button
+                              type="button"
+                              onClick={() => setUpiTransfer(t)}
+                              className="min-h-[36px] px-3 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/12 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <QrCode className="w-3.5 h-3.5 shrink-0" />
+                              <span>Pay / UPI QR</span>
+                            </button>
+                          )}
+                          {!readOnly && (
+                            <button
+                              type="button"
+                              onClick={() => openSettle(t)}
+                              className="min-h-[36px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                            >
+                              Settle
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })
@@ -576,6 +607,17 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
           </div>
         </form>
       </BottomSheet>
+
+      <UpiPaySheet
+        open={Boolean(upiTransfer)}
+        onClose={() => setUpiTransfer(null)}
+        trip={trip}
+        transfer={upiTransfer}
+        receiverUpiId={upiTransfer ? memberById.get(upiTransfer.toId)?.upiId : undefined}
+        receiverVerified={Boolean(
+          upiTransfer && memberById.get(upiTransfer.toId)?.upiVerified,
+        )}
+      />
     </div>
   );
 };

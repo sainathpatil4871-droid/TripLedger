@@ -2,10 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import {
+  AlertCircle,
   ArrowLeft,
   Cloud,
-  CloudAlert,
   Download,
+  Eye,
+  FileText,
   FolderOpen,
   HelpCircle,
   LayoutDashboard,
@@ -18,24 +20,46 @@ import {
   Wallet,
 } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
+import { CombinedReportView } from './components/CombinedReportView';
 import { CreatorOverviewTab } from './components/CreatorOverviewTab';
 import { ExpensesTab } from './components/ExpensesTab';
 import { HelpModal } from './components/HelpModal';
+import { LobbyViewerActionsSheet } from './components/LobbyViewerActionsSheet';
 import { MyViewTab } from './components/MyViewTab';
 import { OnboardingSetup } from './components/OnboardingSetup';
 import { PoolDepositsTab } from './components/PoolDepositsTab';
 import { SettingsSyncTab } from './components/SettingsSyncTab';
+import { testConnection } from './lib/firebase';
 import {
-  GoogleSheetLink,
-  MAX_SLOTS,
+  CloudSyncStatus,
+  MAX_CATEGORIES,
+  MemberSlot,
   PoolDeposit,
   SettledTransfer,
   TabId,
   TripExpense,
-  TripSheetSyncStatus,
   TripState,
+  UserInviteSummary,
 } from './types/trip';
 import { computeTripAnalytics } from './utils/calculations';
+import {
+  acceptCoEditorInvite,
+  declineCoEditorInvite,
+  deleteCloudDeposit,
+  deleteCloudExpense,
+  deleteCloudSettlement,
+  deleteCloudTripPermanently,
+  listMyCloudTrips,
+  listMyPendingInvites,
+  lookupLobbyTripId,
+  normalizeLobbyCode,
+  publishTripToCloud,
+  saveCloudDeposit,
+  saveCloudExpense,
+  saveCloudSettlement,
+  subscribeActiveCloudTrip,
+  updateCloudTripHeader,
+} from './utils/firestoreTrips';
 import {
   formatGoogleAuthError,
   getGoogleSessionSnapshot,
@@ -45,11 +69,6 @@ import {
   subscribeGoogleAuthState,
 } from './utils/googleAuth';
 import {
-  computeTripContentSignature,
-  GoogleAuthExpiredError,
-  syncTripToGoogleSheet,
-} from './utils/googleSheetsSync';
-import {
   loadTripsVault,
   saveTripsVault,
   saveTripsVaultSync,
@@ -57,15 +76,17 @@ import {
 } from './utils/storage';
 import { applyTheme, loadTheme, ThemeMode } from './utils/theme';
 
-const NAV_ITEMS: Array<{
-  id: TabId;
+type ActiveWorkspaceTab = TabId | 'report';
+
+const EDITOR_NAV_ITEMS: Array<{
+  id: ActiveWorkspaceTab;
   label: string;
   mobileLabel: string;
   icon: typeof LayoutDashboard;
 }> = [
   {
     id: 'overview',
-    label: 'Creator Overview',
+    label: 'Dashboard',
     mobileLabel: 'Overview',
     icon: LayoutDashboard,
   },
@@ -89,9 +110,35 @@ const NAV_ITEMS: Array<{
   },
   {
     id: 'settings',
-    label: 'Settings & Sync',
+    label: 'Settings & Lobby',
     mobileLabel: 'Settings',
     icon: SlidersHorizontal,
+  },
+];
+
+const VIEWER_NAV_ITEMS: Array<{
+  id: ActiveWorkspaceTab;
+  label: string;
+  mobileLabel: string;
+  icon: typeof LayoutDashboard;
+}> = [
+  {
+    id: 'overview',
+    label: 'Live Dashboard',
+    mobileLabel: 'Dashboard',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'report',
+    label: 'Combined Report',
+    mobileLabel: 'Combined',
+    icon: FileText,
+  },
+  {
+    id: 'myview',
+    label: 'My View',
+    mobileLabel: 'My View',
+    icon: User,
   },
 ];
 
@@ -101,30 +148,36 @@ export default function App() {
     trips: [],
     activeTripId: null,
   });
-  const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>('overview');
   const [selectedMemberId, setSelectedMemberId] = useState<string>('');
   const [openAddExpenseRequest, setOpenAddExpenseRequest] = useState(false);
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [toastNotice, setToastNotice] = useState<{
+    text: string;
+    tone?: 'default' | 'error';
+  } | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [viewerActionsOpen, setViewerActionsOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [googleSession, setGoogleSession] = useState<GoogleSessionSnapshot>(() =>
     getGoogleSessionSnapshot(),
   );
-  const [syncStatusByTrip, setSyncStatusByTrip] = useState<
-    Record<string, TripSheetSyncStatus>
-  >({});
-  const [syncRetryTick, setSyncRetryTick] = useState(0);
+
+  // Cloud Trips & Live Lobby State
+  const [cloudTrips, setCloudTrips] = useState<TripState[]>([]);
+  const [pendingInvites, setPendingInvites] = useState<UserInviteSummary[]>([]);
+  const [loadingCloud, setLoadingCloud] = useState(false);
+  const [activeCloudTripId, setActiveCloudTripId] = useState<string | null>(null);
+  const [cloudActiveTrip, setCloudActiveTrip] = useState<TripState | null>(null);
+  const [cloudLoadingActive, setCloudLoadingActive] = useState(false);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>({
+    state: 'idle',
+  });
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine !== false,
   );
 
-  const lastSyncedSignatureRef = useRef<Record<string, string>>({});
-  const latestSignatureRef = useRef<Record<string, string>>({});
-  const syncTimerRef = useRef<number | null>(null);
-  const retryTimerRef = useRef<number | null>(null);
-  const retryAttemptRef = useRef<number>(0);
-  const syncInFlightRef = useRef<boolean>(false);
-  const pendingSyncRef = useRef<boolean>(false);
+  const cloudHeaderDebounceRef = useRef<number | null>(null);
+  const urlLobbyCheckedRef = useRef(false);
 
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -136,6 +189,13 @@ export default function App() {
     ready: boolean;
   }>({ top: 0, height: 44, ready: false });
 
+  const showToast = useCallback((text: string, tone: 'default' | 'error' = 'default') => {
+    setToastNotice({ text, tone });
+    window.setTimeout(() => {
+      setToastNotice((prev) => (prev?.text === text ? null : prev));
+    }, 3200);
+  }, []);
+
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
@@ -144,30 +204,42 @@ export default function App() {
     setTheme((prev) => nextTheme ?? (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const commitVault = (updater: (prev: StoredTripsVault) => StoredTripsVault) => {
-    setVault((prev) => {
-      const next = updater(prev);
-      saveTripsVaultSync(next);
-      return next;
-    });
-  };
+  const commitVault = useCallback(
+    (updater: (prev: StoredTripsVault) => StoredTripsVault) => {
+      setVault((prev) => {
+        const next = updater(prev);
+        saveTripsVaultSync(next);
+        return next;
+      });
+    },
+    [],
+  );
 
+  // One-time Firestore connectivity probe & Auth listener
   useEffect(() => {
+    testConnection();
     return subscribeGoogleAuthState((snapshot) => {
       setGoogleSession(snapshot);
     });
   }, []);
 
+  // Track online/offline status for cloud sync indicator
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Load local offline trips vault
   useEffect(() => {
     let active = true;
     loadTripsVault().then((loaded) => {
       if (!active) return;
-      for (const t of loaded.trips) {
-        if (t.googleSheet?.spreadsheetId) {
-          lastSyncedSignatureRef.current[t.id] =
-            t.googleSheet.lastSyncedSignature ?? computeTripContentSignature(t);
-        }
-      }
       setVault(loaded);
       const current = loaded.trips.find((t) => t.id === loaded.activeTripId);
       if (current) {
@@ -185,10 +257,146 @@ export default function App() {
     saveTripsVault(vault);
   }, [hydrated, vault]);
 
+  // Refresh signed-in user's cloud trips & pending Co-Editor invites
+  const refreshCloudLists = useCallback(async () => {
+    const user = googleSession.user;
+    if (!user?.uid) {
+      setCloudTrips([]);
+      setPendingInvites([]);
+      return;
+    }
+    setLoadingCloud(true);
+    try {
+      const [trips, invites] = await Promise.all([
+        listMyCloudTrips(user.uid),
+        user.email ? listMyPendingInvites(user.email) : Promise.resolve([]),
+      ]);
+      setCloudTrips(trips);
+      setPendingInvites(invites);
+    } catch {
+      // Quietly avoid noisy errors if offline
+    } finally {
+      setLoadingCloud(false);
+    }
+  }, [googleSession.user]);
+
+  useEffect(() => {
+    if (!googleSession.ready) return;
+    refreshCloudLists();
+  }, [googleSession.ready, googleSession.user?.uid, refreshCloudLists]);
+
+  // Live Firestore subscription for the currently opened cloud trip (owner, co-editor, or lobby viewer)
+  useEffect(() => {
+    if (!activeCloudTripId) {
+      setCloudActiveTrip(null);
+      setCloudLoadingActive(false);
+      setCloudSyncStatus({ state: 'idle' });
+      return;
+    }
+
+    setCloudLoadingActive(true);
+    setCloudSyncStatus({ state: isOnline ? 'syncing' : 'offline' });
+
+    const currentUid = googleSession.user?.uid ?? null;
+    const unsub = subscribeActiveCloudTrip(activeCloudTripId, currentUid, {
+      onTripHeader: (header) => {
+        setCloudActiveTrip((prev) => {
+          const base: TripState =
+            prev && prev.id === activeCloudTripId
+              ? prev
+              : {
+                  id: activeCloudTripId,
+                  ...header,
+                  poolDeposits: [],
+                  expenses: [],
+                  settledTransfers: [],
+                };
+          return {
+            ...base,
+            ...header,
+            id: activeCloudTripId,
+          };
+        });
+        setCloudLoadingActive(false);
+        setCloudSyncStatus({
+          state: isOnline ? 'synced' : 'offline',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      },
+      onExpenses: (expenses) => {
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId ? { ...prev, expenses } : prev,
+        );
+      },
+      onDeposits: (poolDeposits) => {
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId ? { ...prev, poolDeposits } : prev,
+        );
+      },
+      onSettlements: (settledTransfers) => {
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId
+            ? { ...prev, settledTransfers }
+            : prev,
+        );
+      },
+      onMissingOrClosed: () => {
+        setActiveCloudTripId(null);
+        setCloudActiveTrip(null);
+        setCloudLoadingActive(false);
+        setActiveTab('overview');
+        showToast(
+          'This Trip Lobby is paused, rotated, or was deleted by the owner.',
+          'error',
+        );
+      },
+      onError: (err) => {
+        setCloudLoadingActive(false);
+        setCloudSyncStatus({
+          state: isOnline ? 'error' : 'offline',
+          message: err.message,
+        });
+      },
+    });
+
+    return () => {
+      unsub();
+    };
+  }, [activeCloudTripId, googleSession.user?.uid, isOnline, showToast]);
+
+  // Clear pending header debounce on unmount or trip switch
+  useEffect(() => {
+    return () => {
+      if (cloudHeaderDebounceRef.current !== null) {
+        window.clearTimeout(cloudHeaderDebounceRef.current);
+        cloudHeaderDebounceRef.current = null;
+      }
+    };
+  }, [activeCloudTripId]);
+
+  // Active trip: cloud trip takes precedence over local vault trip
   const trip = useMemo(() => {
+    if (activeCloudTripId && cloudActiveTrip && cloudActiveTrip.id === activeCloudTripId) {
+      return cloudActiveTrip;
+    }
     if (!vault.activeTripId) return null;
     return vault.trips.find((t) => t.id === vault.activeTripId) ?? null;
-  }, [vault]);
+  }, [activeCloudTripId, cloudActiveTrip, vault]);
+
+  const isCloudTrip = Boolean(trip?.cloud);
+  const tripRole = trip?.cloud?.role ?? 'owner';
+  const isReadOnlyLobby = isCloudTrip && tripRole === 'viewer';
+  const navItems = isReadOnlyLobby ? VIEWER_NAV_ITEMS : EDITOR_NAV_ITEMS;
+
+  // Ensure a Viewer can never stay on an edit-only tab after role changes
+  useEffect(() => {
+    if (isReadOnlyLobby && !['overview', 'report', 'myview'].includes(activeTab)) {
+      setActiveTab('overview');
+    }
+    if (!isReadOnlyLobby && activeTab === 'report') {
+      setActiveTab('overview');
+    }
+  }, [isReadOnlyLobby, activeTab]);
 
   const analytics = useMemo(() => {
     if (!trip) return null;
@@ -196,294 +404,59 @@ export default function App() {
   }, [trip]);
 
   const handleGoogleSignInAction = useCallback(async () => {
-    const res = await googleSignIn();
-    return {
-      accessToken: res.accessToken,
-      userEmail: res.user.email ?? undefined,
-    };
+    await googleSignIn();
   }, []);
 
   const handleGoogleSignOutAction = useCallback(async () => {
     await googleSignOut();
-  }, []);
+    setCloudTrips([]);
+    setPendingInvites([]);
+    if (activeCloudTripId && tripRole !== 'viewer') {
+      setActiveCloudTripId(null);
+      setCloudActiveTrip(null);
+      setActiveTab('overview');
+    }
+  }, [activeCloudTripId, tripRole]);
 
-  const updateTripSheetTimestamp = useCallback(
-    (
-      tripId: string,
-      spreadsheetTitle: string,
-      syncedAt: string,
-      lastSyncedSignature?: string,
-    ) => {
-      commitVault((prev) => ({
-        ...prev,
-        trips: prev.trips.map((t) =>
-          t.id === tripId && t.googleSheet
-            ? {
-                ...t,
-                googleSheet: {
-                  ...t.googleSheet,
-                  spreadsheetTitle,
-                  lastSyncedAt: syncedAt,
-                  ...(lastSyncedSignature !== undefined
-                    ? { lastSyncedSignature }
-                    : {}),
-                },
-              }
-            : t,
-        ),
-      }));
-    },
-    [],
-  );
-
-  // Track connectivity & tab visibility so queued edits auto-sync the moment connection returns
-  useEffect(() => {
-    const handleOnline = () => {
-      setIsOnline(true);
-      retryAttemptRef.current = 0;
-      if (retryTimerRef.current !== null) {
-        window.clearTimeout(retryTimerRef.current);
-        retryTimerRef.current = null;
+  const handleEnterLobby = useCallback(
+    async (rawCode: string): Promise<string | null> => {
+      const code = normalizeLobbyCode(rawCode);
+      if (code.length < 6) {
+        return 'Enter a valid Lobby code (example: 7K2M-9P4X).';
       }
-      setSyncRetryTick((tick) => tick + 1);
-    };
-    const handleOffline = () => {
-      setIsOnline(false);
-    };
-    const handleVisibility = () => {
-      if (
-        document.visibilityState === 'visible' &&
-        (typeof navigator === 'undefined' || navigator.onLine !== false)
-      ) {
-        retryAttemptRef.current = 0;
-        setSyncRetryTick((tick) => tick + 1);
-      }
-    };
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, []);
-
-  // Continuous live sync watcher for trips linked to Google Sheets
-  const activeTripSignature = useMemo(
-    () => (trip?.googleSheet?.spreadsheetId ? computeTripContentSignature(trip) : ''),
-    [trip],
-  );
-
-  useEffect(() => {
-    if (trip?.id && activeTripSignature) {
-      latestSignatureRef.current[trip.id] = activeTripSignature;
-    }
-  }, [trip?.id, activeTripSignature]);
-
-  // Warn before closing tab if a linked trip still has unsynced edits waiting to push
-  useEffect(() => {
-    if (!trip?.googleSheet?.spreadsheetId || !googleSession.hasToken) return;
-    const isDirty =
-      Boolean(activeTripSignature) &&
-      lastSyncedSignatureRef.current[trip.id] !== activeTripSignature;
-    if (!isDirty) return;
-
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, [trip?.id, trip?.googleSheet?.spreadsheetId, googleSession.hasToken, activeTripSignature]);
-
-  useEffect(() => {
-    if (syncTimerRef.current !== null) {
-      window.clearTimeout(syncTimerRef.current);
-      syncTimerRef.current = null;
-    }
-    if (retryTimerRef.current !== null) {
-      window.clearTimeout(retryTimerRef.current);
-      retryTimerRef.current = null;
-    }
-
-    if (!trip || !trip.googleSheet?.spreadsheetId) {
-      return;
-    }
-
-    const tripId = trip.id;
-    const spreadsheetId = trip.googleSheet.spreadsheetId;
-    const lastSyncedSig = lastSyncedSignatureRef.current[tripId];
-
-    // Nothing new to sync since initial load or last successful push
-    if (lastSyncedSig === activeTripSignature) {
-      retryAttemptRef.current = 0;
-      setSyncStatusByTrip((prev) => {
-        const cur = prev[tripId];
-        if (
-          !cur ||
-          cur.state === 'needs_auth' ||
-          cur.state === 'error' ||
-          cur.state === 'offline' ||
-          cur.state === 'syncing'
-        ) {
-          return {
-            ...prev,
-            [tripId]: {
-              state: !googleSession.hasToken
-                ? 'needs_auth'
-                : !isOnline
-                  ? 'offline'
-                  : 'synced',
-              lastSyncedAt: trip.googleSheet?.lastSyncedAt,
-              message: !googleSession.hasToken
-                ? 'Sign in with Google to keep live sync connected'
-                : !isOnline
-                  ? 'Offline — viewing saved trip; edits will sync when back online'
-                  : undefined,
-            },
-          };
-        }
-        return prev;
-      });
-      return;
-    }
-
-    if (!googleSession.accessToken) {
-      setSyncStatusByTrip((prev) => ({
-        ...prev,
-        [tripId]: {
-          state: 'needs_auth',
-          lastSyncedAt: trip.googleSheet?.lastSyncedAt,
-          message: 'Changes saved locally — sign in with Google to sync automatically',
-        },
-      }));
-      return;
-    }
-
-    if (!isOnline) {
-      setSyncStatusByTrip((prev) => ({
-        ...prev,
-        [tripId]: {
-          state: 'offline',
-          lastSyncedAt: prev[tripId]?.lastSyncedAt || trip.googleSheet?.lastSyncedAt,
-          message: 'Offline — changes saved locally & will sync automatically when online',
-        },
-      }));
-      return;
-    }
-
-    const token = googleSession.accessToken;
-    const snapshotTrip = trip;
-    const snapshotSig = activeTripSignature;
-
-    setSyncStatusByTrip((prev) => ({
-      ...prev,
-      [tripId]: {
-        state: 'syncing',
-        lastSyncedAt: prev[tripId]?.lastSyncedAt || snapshotTrip.googleSheet?.lastSyncedAt,
-      },
-    }));
-
-    syncTimerRef.current = window.setTimeout(async () => {
-      if (syncInFlightRef.current) {
-        pendingSyncRef.current = true;
-        return;
-      }
-      syncInFlightRef.current = true;
-      let shouldScheduleRetry = false;
       try {
-        const result = await syncTripToGoogleSheet(
-          snapshotTrip,
-          spreadsheetId,
-          token,
-          { updateTitle: true },
-        );
-        retryAttemptRef.current = 0;
-        lastSyncedSignatureRef.current[tripId] = snapshotSig;
-        updateTripSheetTimestamp(
-          tripId,
-          result.spreadsheetTitle,
-          result.syncedAt,
-          snapshotSig,
-        );
-        // If another edit happened while this request was in flight, immediately keep syncing
-        if (latestSignatureRef.current[tripId] !== snapshotSig) {
-          pendingSyncRef.current = true;
-        } else {
-          setSyncStatusByTrip((prev) => ({
-            ...prev,
-            [tripId]: {
-              state: 'synced',
-              lastSyncedAt: result.syncedAt,
-            },
-          }));
+        const result = await lookupLobbyTripId(code);
+        if (!result || !result.tripId) {
+          return 'No active Trip Lobby matches that code. Double-check the code or ask the trip owner.';
         }
+        if (!result.enabled) {
+          return 'This Trip Lobby is currently paused by the owner.';
+        }
+        commitVault((prev) => ({ ...prev, activeTripId: null }));
+        setActiveCloudTripId(result.tripId);
+        setActiveTab('overview');
+        return null;
       } catch (err) {
-        if (err instanceof GoogleAuthExpiredError) {
-          retryAttemptRef.current = 0;
-          setSyncStatusByTrip((prev) => ({
-            ...prev,
-            [tripId]: {
-              state: 'needs_auth',
-              lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
-              message: err.message,
-            },
-          }));
-        } else if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          setIsOnline(false);
-          setSyncStatusByTrip((prev) => ({
-            ...prev,
-            [tripId]: {
-              state: 'offline',
-              lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
-              message: 'Offline — changes saved locally & will sync automatically when online',
-            },
-          }));
-        } else {
-          shouldScheduleRetry = true;
-          const attempt = retryAttemptRef.current + 1;
-          retryAttemptRef.current = attempt;
-          const delaySec = Math.min(30, Math.pow(2, attempt));
-          setSyncStatusByTrip((prev) => ({
-            ...prev,
-            [tripId]: {
-              state: 'error',
-              lastSyncedAt: snapshotTrip.googleSheet?.lastSyncedAt,
-              message: `${formatGoogleAuthError(err)} — retrying automatically in ${delaySec}s`,
-            },
-          }));
-          retryTimerRef.current = window.setTimeout(() => {
-            retryTimerRef.current = null;
-            setSyncRetryTick((tick) => tick + 1);
-          }, delaySec * 1000);
-        }
-      } finally {
-        syncInFlightRef.current = false;
-        if (!shouldScheduleRetry && pendingSyncRef.current) {
-          pendingSyncRef.current = false;
-          setSyncRetryTick((tick) => tick + 1);
-        }
+        return formatGoogleAuthError(err);
       }
-    }, 650);
+    },
+    [commitVault],
+  );
 
-    return () => {
-      if (syncTimerRef.current !== null) {
-        window.clearTimeout(syncTimerRef.current);
-        syncTimerRef.current = null;
+  // Auto-enter Trip Lobby if the URL contains ?lobby=CODE
+  useEffect(() => {
+    if (!hydrated || urlLobbyCheckedRef.current) return;
+    urlLobbyCheckedRef.current = true;
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const lobbyParam = params.get('lobby');
+    if (!lobbyParam) return;
+    handleEnterLobby(lobbyParam).then((err) => {
+      if (err) {
+        showToast(err, 'error');
       }
-    };
-  }, [
-    trip,
-    activeTripSignature,
-    googleSession.accessToken,
-    googleSession.hasToken,
-    isOnline,
-    updateTripSheetTimestamp,
-    syncRetryTick,
-  ]);
+    });
+  }, [hydrated, handleEnterLobby, showToast]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -525,7 +498,7 @@ export default function App() {
       return;
     }
     updateSidebarIndicator();
-  }, [trip, updateSidebarIndicator]);
+  }, [trip, updateSidebarIndicator, isReadOnlyLobby]);
 
   useEffect(() => {
     const navEl = sidebarNavRef.current;
@@ -539,11 +512,13 @@ export default function App() {
 
   const backNavRef = useRef({
     helpOpen: false,
+    viewerActionsOpen: false,
     hasActiveTrip: false,
-    activeTab: 'overview' as TabId,
+    activeTab: 'overview' as ActiveWorkspaceTab,
   });
   backNavRef.current = {
     helpOpen,
+    viewerActionsOpen,
     hasActiveTrip: Boolean(trip),
     activeTab,
   };
@@ -552,20 +527,22 @@ export default function App() {
     if (!Capacitor.isNativePlatform()) return;
     let active = true;
     const listenerPromise = CapacitorApp.addListener('backButton', () => {
-      const {
-        helpOpen: isHelpOpen,
-        hasActiveTrip,
-        activeTab: currentTab,
-      } = backNavRef.current;
-      if (isHelpOpen) {
+      const state = backNavRef.current;
+      if (state.viewerActionsOpen) {
+        setViewerActionsOpen(false);
+        return;
+      }
+      if (state.helpOpen) {
         setHelpOpen(false);
         return;
       }
-      if (hasActiveTrip && currentTab !== 'overview') {
+      if (state.hasActiveTrip && state.activeTab !== 'overview') {
         setActiveTab('overview');
         return;
       }
-      if (hasActiveTrip) {
+      if (state.hasActiveTrip) {
+        setActiveCloudTripId(null);
+        setCloudActiveTrip(null);
         commitVault((prev) => ({
           ...prev,
           activeTripId: null,
@@ -583,7 +560,7 @@ export default function App() {
         }
       });
     };
-  }, []);
+  }, [commitVault]);
 
   const effectiveSelectedMemberId = useMemo(() => {
     if (!trip || trip.members.length === 0) return '';
@@ -593,7 +570,63 @@ export default function App() {
     return trip.members[0].id;
   }, [trip, selectedMemberId]);
 
+  const scheduleCloudHeaderUpdate = useCallback(
+    (
+      tripId: string,
+      role: 'owner' | 'editor',
+      patch: {
+        tripName?: string;
+        currency?: string;
+        categories?: string[];
+        members?: MemberSlot[];
+        showUpiInLobby?: boolean;
+      },
+    ) => {
+      if (cloudHeaderDebounceRef.current !== null) {
+        window.clearTimeout(cloudHeaderDebounceRef.current);
+      }
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      cloudHeaderDebounceRef.current = window.setTimeout(async () => {
+        cloudHeaderDebounceRef.current = null;
+        try {
+          await updateCloudTripHeader(tripId, role, patch);
+          setCloudSyncStatus({
+            state: 'synced',
+            lastSyncedAt: new Date().toISOString(),
+          });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Cloud save failed';
+          setCloudSyncStatus({ state: 'error', message: msg });
+          showToast(msg, 'error');
+        }
+      }, 650);
+    },
+    [showToast],
+  );
+
   const updateTrip = (updater: (prev: TripState) => TripState) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      const role = cloudActiveTrip.cloud?.role === 'owner' ? 'owner' : 'editor';
+      const next = {
+        ...updater(cloudActiveTrip),
+        updatedAt: new Date().toISOString(),
+      };
+      setCloudActiveTrip(next);
+      scheduleCloudHeaderUpdate(activeCloudTripId, role, {
+        tripName: next.tripName,
+        currency: next.currency,
+        categories: next.categories,
+        ...(role === 'owner'
+          ? {
+              members: next.members,
+              showUpiInLobby: next.cloud?.showUpiInLobby,
+            }
+          : {}),
+      });
+      return;
+    }
+
     commitVault((prev) => {
       if (!prev.activeTripId) return prev;
       return {
@@ -610,30 +643,66 @@ export default function App() {
     });
   };
 
-  const handleCreateOrImportTrip = (nextTrip: TripState) => {
-    const sig = nextTrip.googleSheet?.spreadsheetId
-      ? computeTripContentSignature(nextTrip)
-      : undefined;
+  const handlePublishLocalTripToCloud = useCallback(
+    async (localTripId: string) => {
+      const target =
+        vault.trips.find((t) => t.id === localTripId) ??
+        (trip && !trip.cloud && trip.id === localTripId ? trip : null);
+      if (!target) {
+        throw new Error('Could not find that local trip to publish.');
+      }
+      const user = googleSession.user;
+      if (!user) {
+        throw new Error('Please sign in with Google first.');
+      }
+      const created = await publishTripToCloud(target, {
+        uid: user.uid,
+        displayName: user.displayName || user.email || 'Trip Organizer',
+      });
+      commitVault((prev) => ({
+        trips: prev.trips.filter((t) => t.id !== localTripId),
+        activeTripId: prev.activeTripId === localTripId ? null : prev.activeTripId,
+      }));
+      setCloudTrips((prev) => [created, ...prev.filter((c) => c.id !== created.id)]);
+      setActiveCloudTripId(created.id);
+      setCloudActiveTrip(created);
+      setSelectedMemberId(created.members[0]?.id ?? '');
+      setActiveTab('overview');
+      showToast('Trip synced to cloud with a live Lobby code.');
+    },
+    [vault.trips, trip, googleSession.user, commitVault, showToast],
+  );
+
+  const handleCreateTrip = async (
+    nextTrip: TripState,
+    options?: { syncToCloud?: boolean },
+  ) => {
     const stamped: TripState = {
       ...nextTrip,
-      googleSheet: nextTrip.googleSheet
-        ? {
-            ...nextTrip.googleSheet,
-            lastSyncedSignature: sig,
-          }
-        : undefined,
       updatedAt: new Date().toISOString(),
     };
-    if (stamped.googleSheet?.spreadsheetId && sig) {
-      lastSyncedSignatureRef.current[stamped.id] = sig;
-      setSyncStatusByTrip((prev) => ({
-        ...prev,
-        [stamped.id]: {
-          state: 'synced',
-          lastSyncedAt: stamped.googleSheet?.lastSyncedAt || stamped.updatedAt,
-        },
-      }));
+
+    if (options?.syncToCloud) {
+      const user = googleSession.user;
+      if (!user) {
+        throw new Error('Sign in with Google to enable cloud sync.');
+      }
+      const created = await publishTripToCloud(stamped, {
+        uid: user.uid,
+        displayName: user.displayName || user.email || 'Trip Organizer',
+      });
+      commitVault((prev) => ({ ...prev, activeTripId: null }));
+      setCloudTrips((prev) => [created, ...prev.filter((c) => c.id !== created.id)]);
+      setActiveCloudTripId(created.id);
+      setCloudActiveTrip(created);
+      setSelectedMemberId(created.members[0]?.id ?? '');
+      setActiveTab('overview');
+      showToast('Cloud trip created & Live Lobby is ON.');
+      return;
     }
+
+    setActiveCloudTripId(null);
+    setCloudActiveTrip(null);
     commitVault((prev) => {
       const exists = prev.trips.some((t) => t.id === stamped.id);
       const updatedList = exists
@@ -648,63 +717,30 @@ export default function App() {
     setActiveTab('overview');
   };
 
-  const handleAttachGoogleSheetToTrip = (
-    tripId: string,
-    link: GoogleSheetLink,
-  ) => {
-    const target = vault.trips.find((t) => t.id === tripId);
-    const sig = target ? computeTripContentSignature(target) : undefined;
-    if (sig) {
-      lastSyncedSignatureRef.current[tripId] = sig;
+  const handleReplaceTrip = (nextTrip: TripState) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      // Importing a workbook while inside a cloud trip opens it as a new local trip safely
+      setActiveCloudTripId(null);
+      setCloudActiveTrip(null);
     }
-    setSyncStatusByTrip((prev) => ({
-      ...prev,
-      [tripId]: {
-        state: 'synced',
-        lastSyncedAt: link.lastSyncedAt || new Date().toISOString(),
-      },
-    }));
-    commitVault((prev) => ({
-      ...prev,
-      trips: prev.trips.map((t) =>
-        t.id === tripId
-          ? {
-              ...t,
-              googleSheet: {
-                ...link,
-                ...(sig ? { lastSyncedSignature: sig } : {}),
-              },
-              updatedAt: new Date().toISOString(),
-            }
-          : t,
-      ),
-    }));
+    handleCreateTrip(nextTrip, { syncToCloud: false });
   };
 
-  const handleDetachGoogleSheetFromTrip = (tripId: string) => {
-    delete lastSyncedSignatureRef.current[tripId];
-    setSyncStatusByTrip((prev) => {
-      const next = { ...prev };
-      delete next[tripId];
-      return next;
-    });
-    commitVault((prev) => ({
-      ...prev,
-      trips: prev.trips.map((t) => {
-        if (t.id !== tripId) return t;
-        const { googleSheet: _removed, ...rest } = t;
-        return {
-          ...rest,
-          storageMode: 'local_and_sheet',
-          updatedAt: new Date().toISOString(),
-        };
-      }),
-    }));
-  };
-
-  const handleOpenSavedTrip = (tripId: string) => {
+  const handleOpenTrip = (tripId: string, isCloud?: boolean) => {
+    if (isCloud) {
+      commitVault((prev) => ({ ...prev, activeTripId: null }));
+      setActiveCloudTripId(tripId);
+      setActiveTab('overview');
+      const existing = cloudTrips.find((t) => t.id === tripId);
+      if (existing) {
+        setSelectedMemberId(existing.members[0]?.id ?? '');
+      }
+      return;
+    }
     const target = vault.trips.find((t) => t.id === tripId);
     if (!target) return;
+    setActiveCloudTripId(null);
+    setCloudActiveTrip(null);
     commitVault((prev) => ({
       ...prev,
       activeTripId: tripId,
@@ -713,22 +749,75 @@ export default function App() {
     setActiveTab('overview');
   };
 
-  const handleDeleteSavedTrip = (tripId: string) => {
+  const handleDeleteSavedTrip = async (tripId: string, isCloud?: boolean) => {
+    if (isCloud) {
+      const target = cloudTrips.find((t) => t.id === tripId);
+      await deleteCloudTripPermanently(tripId, target?.cloud?.lobbyCode);
+      setCloudTrips((prev) => prev.filter((t) => t.id !== tripId));
+      if (activeCloudTripId === tripId) {
+        setActiveCloudTripId(null);
+        setCloudActiveTrip(null);
+      }
+      showToast('Cloud trip permanently deleted from database.');
+      return;
+    }
     commitVault((prev) => ({
       trips: prev.trips.filter((t) => t.id !== tripId),
       activeTripId: prev.activeTripId === tripId ? null : prev.activeTripId,
     }));
   };
 
+  const handleAcceptInvite = async (invite: UserInviteSummary) => {
+    const user = googleSession.user;
+    if (!user?.email) return;
+    await acceptCoEditorInvite(invite, {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName || user.email,
+    });
+    setPendingInvites((prev) => prev.filter((i) => i.tripId !== invite.tripId));
+    await refreshCloudLists();
+    commitVault((prev) => ({ ...prev, activeTripId: null }));
+    setActiveCloudTripId(invite.tripId);
+    setActiveTab('overview');
+    showToast(`Joined "${invite.tripName}" as Co-Editor.`);
+  };
+
+  const handleDeclineInvite = async (invite: UserInviteSummary) => {
+    const user = googleSession.user;
+    if (!user?.email) return;
+    await declineCoEditorInvite(invite.tripId, user.email);
+    setPendingInvites((prev) => prev.filter((i) => i.tripId !== invite.tripId));
+  };
+
   const handleBackToWelcome = () => {
+    if (typeof window !== 'undefined' && window.location.search.includes('lobby=')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    setActiveCloudTripId(null);
+    setCloudActiveTrip(null);
     commitVault((prev) => ({
       ...prev,
       activeTripId: null,
     }));
+    setActiveTab('overview');
+    if (googleSession.isSignedIn) {
+      refreshCloudLists();
+    }
   };
 
-  const handleDeleteActiveTrip = () => {
+  const handleDeleteActiveTrip = async () => {
     if (!trip) return;
+    if (trip.cloud) {
+      await deleteCloudTripPermanently(trip.id, trip.cloud.lobbyCode);
+      setCloudTrips((prev) => prev.filter((t) => t.id !== trip.id));
+      setActiveCloudTripId(null);
+      setCloudActiveTrip(null);
+      setSelectedMemberId('');
+      setActiveTab('overview');
+      showToast('Trip & Lobby permanently deleted from database.');
+      return;
+    }
     const idToDelete = trip.id;
     commitVault((prev) => ({
       trips: prev.trips.filter((t) => t.id !== idToDelete),
@@ -738,7 +827,50 @@ export default function App() {
     setActiveTab('overview');
   };
 
-  const handleSaveExpense = (expense: TripExpense) => {
+  const handleToggleShowUpiInLobby = async (show: boolean) => {
+    if (!trip?.cloud || trip.cloud.role !== 'owner') return;
+    setCloudActiveTrip((prev) =>
+      prev && prev.cloud
+        ? { ...prev, cloud: { ...prev.cloud, showUpiInLobby: show } }
+        : prev,
+    );
+    await updateCloudTripHeader(trip.id, 'owner', { showUpiInLobby: show });
+  };
+
+  // Expense, Deposit & Settlement CRUD (routes directly to Firestore when in a cloud trip)
+  const handleSaveExpense = async (expense: TripExpense) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      const role = cloudActiveTrip.cloud?.role === 'owner' ? 'owner' : 'editor';
+      const cleanCat = expense.category.trim();
+      const hasCat = cloudActiveTrip.categories.some(
+        (c) => c.toLowerCase() === cleanCat.toLowerCase(),
+      );
+      const nextCategories =
+        cleanCat && !hasCat && cloudActiveTrip.categories.length < MAX_CATEGORIES
+          ? [...cloudActiveTrip.categories, cleanCat]
+          : cloudActiveTrip.categories;
+
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      try {
+        await saveCloudExpense(activeCloudTripId, expense);
+        if (nextCategories !== cloudActiveTrip.categories) {
+          await updateCloudTripHeader(activeCloudTripId, role, {
+            categories: nextCategories,
+          });
+        }
+        setCloudSyncStatus({
+          state: 'synced',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to save expense.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+      }
+      return;
+    }
+
     updateTrip((prev) => {
       const exists = prev.expenses.some((e) => e.id === expense.id);
       const cleanCat = expense.category.trim();
@@ -746,7 +878,7 @@ export default function App() {
         (c) => c.toLowerCase() === cleanCat.toLowerCase(),
       );
       const nextCategories =
-        cleanCat && !hasCat && prev.categories.length < MAX_SLOTS
+        cleanCat && !hasCat && prev.categories.length < MAX_CATEGORIES
           ? [...prev.categories, cleanCat]
           : prev.categories;
       return {
@@ -763,7 +895,7 @@ export default function App() {
     const clean = categoryName.trim();
     if (!clean) return;
     updateTrip((prev) => {
-      if (prev.categories.length >= MAX_SLOTS) return prev;
+      if (prev.categories.length >= MAX_CATEGORIES) return prev;
       if (prev.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
         return prev;
       }
@@ -774,14 +906,46 @@ export default function App() {
     });
   };
 
-  const handleDeleteExpense = (id: string) => {
+  const handleDeleteExpense = async (id: string) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      try {
+        await deleteCloudExpense(activeCloudTripId, id);
+        setCloudSyncStatus({
+          state: 'synced',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to delete expense.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+      }
+      return;
+    }
     updateTrip((prev) => ({
       ...prev,
       expenses: prev.expenses.filter((e) => e.id !== id),
     }));
   };
 
-  const handleSaveDeposit = (deposit: PoolDeposit) => {
+  const handleSaveDeposit = async (deposit: PoolDeposit) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      try {
+        await saveCloudDeposit(activeCloudTripId, deposit);
+        setCloudSyncStatus({
+          state: 'synced',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to save deposit.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+      }
+      return;
+    }
     updateTrip((prev) => {
       const exists = prev.poolDeposits.some((d) => d.id === deposit.id);
       return {
@@ -793,21 +957,69 @@ export default function App() {
     });
   };
 
-  const handleDeleteDeposit = (id: string) => {
+  const handleDeleteDeposit = async (id: string) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      try {
+        await deleteCloudDeposit(activeCloudTripId, id);
+        setCloudSyncStatus({
+          state: 'synced',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to delete deposit.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+      }
+      return;
+    }
     updateTrip((prev) => ({
       ...prev,
       poolDeposits: prev.poolDeposits.filter((d) => d.id !== id),
     }));
   };
 
-  const handleAddSettledTransfer = (record: SettledTransfer) => {
+  const handleAddSettledTransfer = async (record: SettledTransfer) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      try {
+        await saveCloudSettlement(activeCloudTripId, record);
+        setCloudSyncStatus({
+          state: 'synced',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to mark transfer paid.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+      }
+      return;
+    }
     updateTrip((prev) => ({
       ...prev,
       settledTransfers: [...prev.settledTransfers, record],
     }));
   };
 
-  const handleRemoveSettledTransfer = (id: string) => {
+  const handleRemoveSettledTransfer = async (id: string) => {
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role === 'viewer') return;
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      try {
+        await deleteCloudSettlement(activeCloudTripId, id);
+        setCloudSyncStatus({
+          state: 'synced',
+          lastSyncedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to undo settlement.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+      }
+      return;
+    }
     updateTrip((prev) => ({
       ...prev,
       settledTransfers: prev.settledTransfers.filter((s) => s.id !== id),
@@ -819,13 +1031,9 @@ export default function App() {
     try {
       const { exportTripExcel } = await import('./utils/excelWorkbook');
       const res = await exportTripExcel(trip, 'download');
-      setExportNotice(
-        res === 'shared' ? 'Workbook shared' : 'Excel (.xlsx) downloaded',
-      );
-      setTimeout(() => setExportNotice(null), 2600);
+      showToast(res === 'shared' ? 'Workbook shared' : 'Excel (.xlsx) downloaded');
     } catch {
-      setExportNotice('Could not export Excel');
-      setTimeout(() => setExportNotice(null), 2600);
+      showToast('Could not export Excel', 'error');
     }
   };
 
@@ -833,8 +1041,19 @@ export default function App() {
     return (
       <div className="min-h-dvh bg-[#F5F7F8] dark:bg-[#0B0F17] flex items-center justify-center">
         <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
-          Loading local trip data...
+          Loading TripLedger...
         </div>
+      </div>
+    );
+  }
+
+  if (activeCloudTripId && cloudLoadingActive && !cloudActiveTrip) {
+    return (
+      <div className="min-h-dvh bg-[#F5F7F8] dark:bg-[#0B0F17] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-6 h-6 animate-spin text-teal-700 dark:text-teal-400" />
+        <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+          Connecting to live Trip Lobby...
+        </p>
       </div>
     );
   }
@@ -844,37 +1063,47 @@ export default function App() {
       <>
         <OnboardingSetup
           savedTrips={vault.trips}
+          cloudTrips={cloudTrips}
+          pendingInvites={pendingInvites}
+          loadingCloud={loadingCloud}
           theme={theme}
           googleSession={googleSession}
           onGoogleSignIn={handleGoogleSignInAction}
           onGoogleSignOut={handleGoogleSignOutAction}
-          onLinkSavedTripSheet={handleAttachGoogleSheetToTrip}
+          onPublishSavedTripToCloud={handlePublishLocalTripToCloud}
+          onAcceptInvite={handleAcceptInvite}
+          onDeclineInvite={handleDeclineInvite}
+          onEnterLobby={handleEnterLobby}
+          onRefreshCloud={refreshCloudLists}
           onToggleTheme={handleToggleTheme}
-          onOpenTrip={handleOpenSavedTrip}
+          onOpenTrip={handleOpenTrip}
           onDeleteSavedTrip={handleDeleteSavedTrip}
-          onCreateTrip={handleCreateOrImportTrip}
-          onImportTrip={handleCreateOrImportTrip}
+          onCreateTrip={handleCreateTrip}
+          onImportTrip={(imported) => handleCreateTrip(imported, { syncToCloud: false })}
           onOpenHelp={() => setHelpOpen(true)}
         />
         <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+        {toastNotice && (
+          <div
+            className={`fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl text-white text-xs font-semibold shadow-lg animate-pop-in flex items-center gap-2 ${
+              toastNotice.tone === 'error'
+                ? 'bg-rose-700'
+                : 'bg-slate-900 dark:bg-[#192231] border border-slate-700/60 dark:border-teal-400/30'
+            }`}
+          >
+            {toastNotice.tone === 'error' && <AlertCircle className="w-3.5 h-3.5 shrink-0" />}
+            <span>{toastNotice.text}</span>
+          </div>
+        )}
       </>
     );
   }
 
-  const activeSyncStatus: TripSheetSyncStatus = syncStatusByTrip[trip.id] ?? {
-    state: trip.googleSheet
-      ? googleSession.hasToken
-        ? 'synced'
-        : 'needs_auth'
-      : 'idle',
-    lastSyncedAt: trip.googleSheet?.lastSyncedAt,
-  };
-
   const activeNavIndex = Math.max(
     0,
-    NAV_ITEMS.findIndex((n) => n.id === activeTab),
+    navItems.findIndex((n) => n.id === activeTab),
   );
-  const activeNav = NAV_ITEMS[activeNavIndex] ?? NAV_ITEMS[0];
+  const activeNav = navItems[activeNavIndex] ?? navItems[0];
 
   return (
     <div className="min-h-dvh bg-[#F5F7F8] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
@@ -903,6 +1132,12 @@ export default function App() {
               {analytics.activeLeadsCount} leads · {analytics.defaultTotalTravellers}{' '}
               travellers
             </p>
+            {isReadOnlyLobby && (
+              <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/25 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+                <Eye className="w-3 h-3 shrink-0" />
+                <span>Read-Only Lobby</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -911,7 +1146,6 @@ export default function App() {
           className="relative flex-1 px-3 py-4 space-y-1"
           aria-label="Main navigation"
         >
-          {/* Sliding Active Sidebar Highlight */}
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute left-3 right-3 top-0 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/60 dark:border-teal-400/20 flex items-center ${
@@ -926,7 +1160,7 @@ export default function App() {
             <span className="w-[3px] h-5 rounded-r-full bg-teal-700 dark:bg-teal-400" />
           </span>
 
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -956,6 +1190,16 @@ export default function App() {
         </nav>
 
         <div className="p-4 border-t border-slate-100 dark:border-white/[0.07] space-y-2">
+          {isReadOnlyLobby && (
+            <button
+              type="button"
+              onClick={() => setViewerActionsOpen(true)}
+              className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <User className="w-4 h-4" />
+              <span>Lobby Options &amp; UPI</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
@@ -979,15 +1223,15 @@ export default function App() {
 
       {/* Main Column */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-dvh">
-        {/* Compact Sticky Top App Bar (52px + safe top on mobile) */}
+        {/* Compact Sticky Top App Bar */}
         <header className="sticky top-0 z-30 pt-safe bg-white/95 dark:bg-[#111824]/92 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08]">
           <div className="h-[52px] lg:h-16 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1 flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleBackToWelcome}
-                aria-label="Back to all saved trips"
-                title="All Saved Trips"
+                aria-label="Back to all trips"
+                title="All Trips"
                 className="lg:hidden min-h-[44px] min-w-[40px] -ml-1.5 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -1001,57 +1245,34 @@ export default function App() {
               </span>
             </div>
 
-            {/* Role / Member Quick Switcher + Live Sheet Indicator + Quick Export */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {trip.googleSheet && (
+              {isReadOnlyLobby ? (
                 <button
                   type="button"
-                  onClick={async () => {
-                    if (activeSyncStatus.state === 'needs_auth') {
-                      try {
-                        await handleGoogleSignInAction();
-                      } catch {
-                        setActiveTab('settings');
-                      }
-                    } else {
-                      setActiveTab('settings');
-                    }
-                  }}
-                  title={
-                    activeSyncStatus.message ||
-                    (activeSyncStatus.state === 'syncing'
-                      ? 'Syncing to Google Sheets...'
-                      : 'Google Sheets live sync active — open Settings & Sync')
-                  }
-                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                    activeSyncStatus.state === 'needs_auth' ||
-                    activeSyncStatus.state === 'error' ||
-                    activeSyncStatus.state === 'offline'
-                      ? 'border-amber-300 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200'
-                      : 'border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
-                  }`}
+                  onClick={() => setViewerActionsOpen(true)}
+                  className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-300/80 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 >
-                  {activeSyncStatus.state === 'syncing' ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                  ) : activeSyncStatus.state === 'needs_auth' ||
-                    activeSyncStatus.state === 'error' ||
-                    activeSyncStatus.state === 'offline' ? (
-                    <CloudAlert className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
-                    <Cloud className="w-3.5 h-3.5 shrink-0" />
-                  )}
-                  <span className="hidden md:inline">
-                    {activeSyncStatus.state === 'syncing'
-                      ? 'Syncing...'
-                      : activeSyncStatus.state === 'offline'
-                        ? 'Offline · Queued'
-                        : activeSyncStatus.state === 'needs_auth'
-                          ? 'Reconnect Sheets'
-                          : activeSyncStatus.state === 'error'
-                            ? 'Retrying Sync'
-                            : 'Sheets Live'}
-                  </span>
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  <span>Lobby Options</span>
                 </button>
+              ) : (
+                isCloudTrip && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    title="Manage live Trip Lobby & Co-Editors"
+                    className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  >
+                    {cloudSyncStatus.state === 'syncing' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <Cloud className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span className="hidden md:inline font-mono">
+                      {trip.cloud?.lobbyCode || 'Live'}
+                    </span>
+                  </button>
+                )
               )}
 
               <label htmlFor="top-role-switch" className="sr-only">
@@ -1069,9 +1290,11 @@ export default function App() {
                     setActiveTab('myview');
                   }
                 }}
-                className="min-h-[40px] max-w-[120px] sm:max-w-[170px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-800 dark:text-slate-100 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25"
+                className="min-h-[40px] max-w-[115px] sm:max-w-[165px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-800 dark:text-slate-100 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25"
               >
-                <option value="__creator__">Creator View</option>
+                <option value="__creator__">
+                  {isReadOnlyLobby ? 'Overview' : 'Creator View'}
+                </option>
                 {trip.members.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
@@ -1083,8 +1306,7 @@ export default function App() {
                 type="button"
                 onClick={() => setHelpOpen(true)}
                 aria-label="Open help guide"
-                title="How to use TripLedger"
-                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#192231] hover:bg-slate-200/70 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors"
+                className="hidden sm:flex min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#192231] hover:bg-slate-200/70 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 items-center justify-center transition-colors"
               >
                 <HelpCircle className="w-4 h-4" />
               </button>
@@ -1105,10 +1327,17 @@ export default function App() {
           </div>
         </header>
 
-        {/* Export Feedback Toast */}
-        {exportNotice && (
-          <div className="fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#192231] border border-slate-700/60 dark:border-teal-400/30 text-white text-xs font-semibold shadow-lg animate-pop-in">
-            {exportNotice}
+        {/* Feedback Toast */}
+        {toastNotice && (
+          <div
+            className={`fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl text-white text-xs font-semibold shadow-lg animate-pop-in flex items-center gap-2 ${
+              toastNotice.tone === 'error'
+                ? 'bg-rose-700'
+                : 'bg-slate-900 dark:bg-[#192231] border border-slate-700/60 dark:border-teal-400/30'
+            }`}
+          >
+            {toastNotice.tone === 'error' && <AlertCircle className="w-3.5 h-3.5 shrink-0" />}
+            <span>{toastNotice.text}</span>
           </div>
         )}
 
@@ -1119,6 +1348,7 @@ export default function App() {
               <CreatorOverviewTab
                 trip={trip}
                 analytics={analytics}
+                readOnly={isReadOnlyLobby}
                 onAddSettledTransfer={handleAddSettledTransfer}
                 onRemoveSettledTransfer={handleRemoveSettledTransfer}
                 onSelectMemberView={(memberId) => {
@@ -1126,23 +1356,29 @@ export default function App() {
                   setActiveTab('myview');
                 }}
                 onQuickAddExpense={() => {
+                  if (isReadOnlyLobby) return;
                   setActiveTab('expenses');
                   setOpenAddExpenseRequest(true);
                 }}
               />
             )}
 
+            {activeTab === 'report' && isReadOnlyLobby && (
+              <CombinedReportView trip={trip} analytics={analytics} />
+            )}
+
             {activeTab === 'myview' && (
               <MyViewTab
                 trip={trip}
                 analytics={analytics}
+                readOnly={isReadOnlyLobby}
                 selectedMemberId={effectiveSelectedMemberId}
                 onSelectMemberId={setSelectedMemberId}
                 onAddSettledTransfer={handleAddSettledTransfer}
               />
             )}
 
-            {activeTab === 'expenses' && (
+            {!isReadOnlyLobby && activeTab === 'expenses' && (
               <ExpensesTab
                 trip={trip}
                 analytics={analytics}
@@ -1154,7 +1390,7 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'pool' && (
+            {!isReadOnlyLobby && activeTab === 'pool' && (
               <PoolDepositsTab
                 trip={trip}
                 analytics={analytics}
@@ -1163,40 +1399,20 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'settings' && (
+            {!isReadOnlyLobby && activeTab === 'settings' && (
               <SettingsSyncTab
                 trip={trip}
                 analytics={analytics}
                 theme={theme}
                 googleSession={googleSession}
-                syncStatus={activeSyncStatus}
+                syncStatus={cloudSyncStatus}
                 onGoogleSignIn={handleGoogleSignInAction}
                 onGoogleSignOut={handleGoogleSignOutAction}
-                onAttachGoogleSheet={(link) =>
-                  handleAttachGoogleSheetToTrip(trip.id, link)
-                }
-                onDetachGoogleSheet={() =>
-                  handleDetachGoogleSheetFromTrip(trip.id)
-                }
-                onSyncSheetSuccess={(syncedAt) => {
-                  const sig = computeTripContentSignature(trip);
-                  lastSyncedSignatureRef.current[trip.id] = sig;
-                  retryAttemptRef.current = 0;
-                  updateTripSheetTimestamp(
-                    trip.id,
-                    trip.googleSheet?.spreadsheetTitle ||
-                      `${trip.tripName} — TripLedger`,
-                    syncedAt,
-                    sig,
-                  );
-                  setSyncStatusByTrip((prev) => ({
-                    ...prev,
-                    [trip.id]: { state: 'synced', lastSyncedAt: syncedAt },
-                  }));
-                }}
+                onPublishToCloud={() => handlePublishLocalTripToCloud(trip.id)}
+                onToggleShowUpiInLobby={handleToggleShowUpiInLobby}
                 onToggleTheme={handleToggleTheme}
                 onUpdateTrip={updateTrip}
-                onReplaceTrip={handleCreateOrImportTrip}
+                onReplaceTrip={handleReplaceTrip}
                 onBackToAllTrips={handleBackToWelcome}
                 onDeleteTrip={handleDeleteActiveTrip}
                 onOpenHelp={() => setHelpOpen(true)}
@@ -1206,8 +1422,8 @@ export default function App() {
         </main>
       </div>
 
-      {/* Global Floating Add Expense Button (hidden on Pool tab which has Add Deposit) */}
-      {activeTab !== 'pool' && (
+      {/* Global Floating Add Expense Button (hidden for Viewers & Pool tab) */}
+      {!isReadOnlyLobby && activeTab !== 'pool' && (
         <button
           type="button"
           onClick={() => {
@@ -1223,16 +1439,33 @@ export default function App() {
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
-      {/* Mobile Fixed Bottom Navigation Bar (5 evenly spaced tabs) */}
+      {isReadOnlyLobby && (
+        <LobbyViewerActionsSheet
+          open={viewerActionsOpen}
+          onClose={() => setViewerActionsOpen(false)}
+          trip={trip}
+          googleSession={googleSession}
+          selectedMemberId={effectiveSelectedMemberId}
+          onSelectMemberId={setSelectedMemberId}
+          onGoogleSignIn={handleGoogleSignInAction}
+        />
+      )}
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile bottom navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111824]/95 backdrop-blur-md border-t border-slate-200/90 dark:border-white/[0.08] pb-safe select-none"
       >
-        <div className="relative grid grid-cols-5 h-[60px] items-center">
-          {/* Sliding Mobile Active Highlight & Top Bar */}
+        <div
+          className={`relative grid h-[60px] items-center ${
+            isReadOnlyLobby ? 'grid-cols-3' : 'grid-cols-5'
+          }`}
+        >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-1.5 left-0 w-1/5 px-1.5 sliding-indicator"
+            className={`pointer-events-none absolute inset-y-1.5 left-0 px-1.5 sliding-indicator ${
+              isReadOnlyLobby ? 'w-1/3' : 'w-1/5'
+            }`}
             style={{
               transform: `translate3d(${activeNavIndex * 100}%, 0, 0)`,
             }}
@@ -1241,7 +1474,9 @@ export default function App() {
           </span>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 w-1/5 flex justify-center sliding-indicator"
+            className={`pointer-events-none absolute top-0 left-0 flex justify-center sliding-indicator ${
+              isReadOnlyLobby ? 'w-1/3' : 'w-1/5'
+            }`}
             style={{
               transform: `translate3d(${activeNavIndex * 100}%, 0, 0)`,
             }}
@@ -1249,7 +1484,7 @@ export default function App() {
             <span className="w-8 h-[2.5px] rounded-b-full bg-teal-700 dark:bg-teal-400" />
           </span>
 
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (

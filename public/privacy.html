@@ -6,7 +6,7 @@
     <title>Privacy Policy — TripLedger</title>
     <meta
       name="description"
-      content="Privacy Policy for TripLedger, explaining on-device trip storage and optional Google Sheets & Google Drive sync in accordance with the Google API Services User Data Policy."
+      content="Privacy Policy for TripLedger, explaining on-device storage, optional Firebase cloud sync with basic Google Sign-In, read-only Trip Lobbies, and optional UPI IDs."
     />
     <link rel="canonical" href="https://tripledger.trip-portal.workers.dev/privacy.html" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -162,7 +162,7 @@
           <a href="/" class="back-link">&larr; Back to TripLedger</a>
         </div>
         <h1>Privacy Policy</h1>
-        <p class="subtitle">Last updated: December 19, 2026 &middot; Effective for tripledger.trip-portal.workers.dev</p>
+        <p class="subtitle">Last updated: December 23, 2026 &middot; Effective for tripledger.trip-portal.workers.dev</p>
       </div>
     </header>
 
@@ -171,73 +171,69 @@
         <div class="card">
           <h2>1. Overview</h2>
           <p>
-            <strong>TripLedger</strong> (also referred to as <strong>Trip Ledger</strong>) is a group and family trip expense tracker that runs directly in your web browser.
-            Your trips, expenses, pool contributions, and settlement records are stored locally on your device by default. We do not operate a backend database that collects, stores, sells, or shares your personal trip data.
+            <strong>TripLedger</strong> (also referred to as <strong>Trip Ledger</strong>) is a group and family trip expense tracker that runs in your browser.
+            By default, trips remain offline on your device. If you choose to enable Cloud Sync &amp; Live Lobby, your trip data is stored in Google Cloud Firestore so you can access it across signed-in devices and share a live read-only Lobby link with trip members.
           </p>
 
           <h2>2. Information Stored Locally on Your Device</h2>
           <p>
-            When you create or import a trip without linking Google Sheets, TripLedger stores your trip data only in your browser's local storage (<code>localStorage</code>), including:
+            When you create or import a trip without enabling Cloud Sync, TripLedger stores your trip data only in your browser's local storage (<code>localStorage</code> / IndexedDB), including:
           </p>
           <ul>
-            <li>Trip name, currency, member/family names, and headcounts.</li>
+            <li>Trip name, currency, member/family lead names, and headcounts.</li>
             <li>Pool advances, expense entries, split selections, and settlement notes.</li>
             <li>Display preferences (such as light or dark theme).</li>
           </ul>
           <p>
-            You can export or permanently delete this data at any time inside the app or by clearing your browser storage.
+            You can export or permanently delete local data at any time inside the app or by clearing your browser storage.
           </p>
 
-          <h2>3. Optional Google Sheets &amp; Google Drive Sync</h2>
+          <h2>3. Optional Cloud Sync &amp; Basic Google Sign-In</h2>
           <p>
-            If you voluntarily choose to link a trip to Google Sheets, TripLedger uses Google OAuth (via Firebase Authentication) to connect directly from your browser to Google APIs. We request only the following permissions:
+            If you choose to sync a trip to the cloud, TripLedger uses Firebase Authentication with basic Google Sign-In (name, email address, and unique user ID only).
           </p>
-          <ul>
-            <li>
-              <code>https://www.googleapis.com/auth/spreadsheets</code> &mdash; Used solely to create, format, read, and auto-sync your trip workbook (including the live read-only <em>Trip Dashboard</em> tab and calculation tabs) in your own Google account.
-            </li>
-            <li>
-              <code>https://www.googleapis.com/auth/drive.file</code> &mdash; Used solely to create, list, and reconnect spreadsheets that were created or explicitly opened by TripLedger. TripLedger cannot browse or read unrelated files in your Google Drive.
-            </li>
-          </ul>
-          <p>
-            Your Google session and short-lived OAuth access token are stored only locally on your device (in browser <code>localStorage</code>) so you remain signed in across visits until the token expires, is revoked, or you sign out. They are never sent to any TripLedger server or third party. TripLedger reads your Google account email only to display which account is currently linked and to confirm ownership when syncing or protecting tabs.
-          </p>
-
-          <h2>4. Google API Services User Data Policy (Limited Use)</h2>
           <div class="callout">
-            TripLedger's use and transfer to any other app of information received from Google APIs will adhere to the
-            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
-            including the <strong>Limited Use</strong> requirements.
+            TripLedger does <strong>not</strong> request access to your Google Drive, Google Sheets, Gmail, Contacts, or any other sensitive Google Workspace data.
           </div>
-          <ul>
-            <li>We do <strong>not</strong> sell Google user data.</li>
-            <li>We do <strong>not</strong> use Google user data for advertising, retargeting, or profiling.</li>
-            <li>We do <strong>not</strong> transfer Google user data to third parties or data brokers.</li>
-            <li>We do <strong>not</strong> use Google user data to train machine learning or AI models.</li>
-          </ul>
-
-          <h2>5. Sharing Your Trip Sheet</h2>
           <p>
-            If you choose to share a synced Google Sheet with other travellers via Google's own Share button, Google's privacy policy governs their access to that sheet. TripLedger configures the workbook tabs as read-only for non-owners to help protect your records from accidental edits.
+            Your sign-in session persists locally in your browser so you stay signed in across refreshes and tabs until you click <strong>Sign Out</strong>. Cloud-synced trips store trip names, currency, categories, family lead names and headcounts, pool deposits, expenses, settlements, Co-Editor invitations, and optional edit-access requests inside Firebase Firestore.
           </p>
 
-          <h2>6. Revoking Access &amp; Deleting Data</h2>
-          <ul>
-            <li>To disconnect Google Sheets from a trip, open <strong>Settings &rarr; Google Sheets</strong> in TripLedger and unlink or sign out.</li>
-            <li>To revoke TripLedger's Google permissions globally at any time, visit <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a> and remove <strong>TripLedger</strong>.</li>
-            <li>To delete your synced spreadsheet, delete the file directly from your Google Drive.</li>
-            <li>To delete local trip data, use <strong>Delete This Trip Permanently</strong> in Settings or clear site data in your browser.</li>
-          </ul>
-
-          <h2>7. Third-Party Services</h2>
+          <h2>4. Live Read-Only Trip Lobby (No Sign-In Required for Viewers)</h2>
           <p>
-            TripLedger is hosted on Cloudflare Workers and uses Google/Firebase Authentication for optional OAuth sign-in. Optional user feedback submitted through our Google Form is governed by Google's Privacy Policy.
+            When a trip owner turns on the Live Trip Lobby, anyone with the unique Lobby code or share link can view the trip's live Dashboard, Combined Report, and individual balances in <strong>read-only</strong> mode without signing in.
+            Trip owners can pause the Lobby or rotate the Lobby code at any time to revoke older links. Viewers who wish to request Co-Editor access or submit an optional UPI ID must sign in with Google so the owner can verify who submitted the request.
           </p>
 
-          <h2>8. Contact</h2>
+          <h2>5. Optional UPI IDs</h2>
           <p>
-            If you have any questions about this Privacy Policy or how TripLedger handles Google user data, please contact the developer through the
+            For INR (&#8377;) trips, family leads or the trip owner may <strong>optionally</strong> add a UPI ID (for example, <code>name@okaxis</code>) to generate a local QR code and payment link for pending transfers. Trip owners can hide UPI IDs inside the Lobby at any time.
+            TripLedger never processes payments, accesses bank accounts, holds funds, or receives transaction confirmations from UPI apps.
+          </p>
+
+          <h2>6. How We Use Your Data</h2>
+          <ul>
+            <li>We do <strong>not</strong> sell your personal or trip data.</li>
+            <li>We do <strong>not</strong> use your data for advertising, retargeting, or profiling.</li>
+            <li>We do <strong>not</strong> share your data with data brokers or use it to train AI models.</li>
+            <li>Co-Editor email addresses are used solely to deliver invitations and verify edit permissions inside the trip.</li>
+          </ul>
+
+          <h2>7. Permanent Data Deletion</h2>
+          <ul>
+            <li>To permanently delete a cloud-synced trip, open <strong>Settings &amp; Lobby &rarr; Delete Trip Permanently</strong> (or use the delete button on the Home screen). Deleting a cloud trip permanently removes its expenses, pool deposits, settlements, invites, pending requests, and Lobby code from our database.</li>
+            <li>To delete local-only trip data, delete the trip inside the app or clear site data in your browser.</li>
+            <li>To revoke TripLedger's Google Sign-In link at any time, visit <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a>.</li>
+          </ul>
+
+          <h2>8. Third-Party Services</h2>
+          <p>
+            TripLedger is hosted on Cloudflare Workers and uses Google Firebase (Authentication and Cloud Firestore) for optional sign-in and cloud sync. Optional feedback submitted through our Google Form is governed by Google's Privacy Policy.
+          </p>
+
+          <h2>9. Contact</h2>
+          <p>
+            If you have questions about this Privacy Policy or data deletion, please contact the developer through the
             <a href="https://forms.gle/Nnpv5G4ggEgiDK4Z9" target="_blank" rel="noopener noreferrer">TripLedger Feedback Form</a>.
           </p>
         </div>

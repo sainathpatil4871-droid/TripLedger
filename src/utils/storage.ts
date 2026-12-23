@@ -215,7 +215,8 @@ export async function loadTripsVault(): Promise<StoredTripsVault> {
 }
 
 function filterVaultForLocalPersistence(vault: StoredTripsVault): StoredTripsVault {
-  const localTrips = vault.trips.filter((t) => t.storageMode !== 'sheet_only');
+  // Store local trips + cached metadata only; cloud-only trips still re-fetch fresh from Firestore
+  const localTrips = vault.trips.filter((t) => !t.cloud);
   const activeTripId =
     vault.activeTripId && localTrips.some((t) => t.id === vault.activeTripId)
       ? vault.activeTripId

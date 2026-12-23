@@ -1,6 +1,8 @@
 export const MAX_SLOTS = 20;
 export const MAX_POOL_ROWS = 60;
 export const MAX_EXPENSE_ROWS = 100;
+export const MAX_CATEGORIES = 40;
+export const MAX_EDITORS = 15;
 
 export const DEFAULT_CATEGORIES: string[] = [
   'Accommodation / Stay',
@@ -26,10 +28,16 @@ export const CURRENCY_OPTIONS: string[] = ['₹', '$', '€', '£', 'AED', '฿'
 
 export type TabId = 'overview' | 'myview' | 'expenses' | 'pool' | 'settings';
 
+export type TripRole = 'owner' | 'editor' | 'viewer' | 'local';
+
 export interface MemberSlot {
   id: string;
   name: string;
   defaultHeadcount: number;
+  /** Strictly optional UPI ID (INR trips only). Stored on member.id to prevent name collisions. */
+  upiId?: string;
+  /** Set to true when the trip owner adds or approves the UPI ID. */
+  upiVerified?: boolean;
 }
 
 export interface PoolDeposit {
@@ -64,21 +72,66 @@ export interface SettledTransfer {
   remarks: string;
 }
 
-export interface GoogleSheetLink {
-  spreadsheetId: string;
-  spreadsheetUrl: string;
-  spreadsheetTitle?: string;
-  ownerEmail?: string;
+export interface CloudTripMeta {
+  tripId: string;
+  ownerId: string;
+  ownerName: string;
+  lobbyCode: string;
+  lobbyEnabled: boolean;
+  showUpiInLobby: boolean;
+  editorIds: string[];
+  role: Exclude<TripRole, 'local'>;
   lastSyncedAt?: string;
-  lastSyncedSignature?: string;
 }
 
-export type TripStorageMode = 'local_and_sheet' | 'sheet_only';
-
-export interface TripSheetSyncStatus {
-  state: 'idle' | 'syncing' | 'synced' | 'offline' | 'needs_auth' | 'error';
+export interface CloudSyncStatus {
+  state: 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
   lastSyncedAt?: string;
   message?: string;
+}
+
+export interface TripEditorProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  ownerId: string;
+  addedAt?: string;
+}
+
+export interface TripInviteRecord {
+  email: string;
+  ownerId: string;
+  createdAt?: string;
+}
+
+export interface UserInviteSummary {
+  tripId: string;
+  tripName: string;
+  ownerName: string;
+  lobbyCode: string;
+  ownerId: string;
+  createdAt?: string;
+}
+
+export interface TripEditRequest {
+  uid: string;
+  displayName: string;
+  email: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TripUpiRequest {
+  memberId: string;
+  memberName: string;
+  upiId: string;
+  submittedByUid: string;
+  submittedByName: string;
+  submittedByEmail: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface TripState {
@@ -91,8 +144,8 @@ export interface TripState {
   expenses: TripExpense[];
   settledTransfers: SettledTransfer[];
   updatedAt: string;
-  googleSheet?: GoogleSheetLink;
-  storageMode?: TripStorageMode;
+  /** Present when the trip is stored/synced in Firebase Firestore */
+  cloud?: CloudTripMeta;
 }
 
 export interface ExpenseComputed {

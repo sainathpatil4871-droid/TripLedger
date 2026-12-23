@@ -1,0 +1,634 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAuth() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    function authEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidEmailDocId(id) {
+      return id is string
+        && id.size() >= 3
+        && id.size() <= 160
+        && id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidLobbyCode(code) {
+      return code is string
+        && code.matches('^[A-Z0-9-]{6,12}$');
+    }
+
+    function isValidUpiId(upi) {
+      return upi is string
+        && upi.size() >= 5
+        && upi.size() <= 96
+        && upi.matches('^[a-zA-Z0-9._\\-]{2,64}@[a-zA-Z0-9]{2,32}$');
+    }
+
+    function isValidAmount(val) {
+      return val is number && val >= 0 && val <= 100000000;
+    }
+
+    function tripPath(tripId) {
+      return /databases/$(database)/documents/trips/$(tripId);
+    }
+
+    function getTrip(tripId) {
+      return get(tripPath(tripId)).data;
+    }
+
+    function tripExists(tripId) {
+      return exists(tripPath(tripId));
+    }
+
+    function isTripOwner(tripId) {
+      return isVerifiedAuth()
+        && tripExists(tripId)
+        && getTrip(tripId).ownerId == request.auth.uid;
+    }
+
+    function canEditTrip(tripId) {
+      return isVerifiedAuth()
+        && tripExists(tripId)
+        && (
+          getTrip(tripId).ownerId == request.auth.uid
+          || request.auth.uid in getTrip(tripId).editorIds
+        );
+    }
+
+    function canReadTrip(tripId) {
+      return tripExists(tripId)
+        && (
+          getTrip(tripId).lobbyEnabled == true
+          || (
+            isVerifiedAuth()
+            && (
+              getTrip(tripId).ownerId == request.auth.uid
+              || request.auth.uid in getTrip(tripId).editorIds
+            )
+          )
+        );
+    }
+
+    // =========================================================================
+    // Entity Validators
+    // =========================================================================
+
+    function isValidTrip(data) {
+      return data.keys().hasAll([
+          'tripName',
+          'currency',
+          'ownerId',
+          'ownerName',
+          'members',
+          'categories',
+          'lobbyCode',
+          'lobbyEnabled',
+          'showUpiInLobby',
+          'editorIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'tripName',
+          'currency',
+          'ownerId',
+          'ownerName',
+          'members',
+          'categories',
+          'lobbyCode',
+          'lobbyEnabled',
+          'showUpiInLobby',
+          'editorIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.tripName is string && data.tripName.size() >= 1 && data.tripName.size() <= 100
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.members is list && data.members.size() >= 1 && data.members.size() <= 20
+        && data.categories is list && data.categories.size() <= 40
+        && isValidLobbyCode(data.lobbyCode)
+        && data.lobbyEnabled is bool
+        && data.showUpiInLobby is bool
+        && data.editorIds is list && data.editorIds.size() <= 15
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLobbyLookup(data) {
+      return data.keys().hasAll(['tripId', 'enabled', 'ownerId', 'updatedAt'])
+        && data.keys().hasOnly(['tripId', 'enabled', 'ownerId', 'updatedAt'])
+        && isValidId(data.tripId)
+        && data.enabled is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll([
+          'id',
+          'date',
+          'category',
+          'description',
+          'amount',
+          'paidBy',
+          'notes',
+          'isPartialSplit',
+          'partialHeads',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'date',
+          'category',
+          'description',
+          'amount',
+          'paidBy',
+          'notes',
+          'isPartialSplit',
+          'partialHeads',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.date is string && data.date.size() <= 20
+        && data.category is string && data.category.size() <= 80
+        && data.description is string && data.description.size() <= 200
+        && isValidAmount(data.amount)
+        && data.paidBy is string && data.paidBy.size() >= 1 && data.paidBy.size() <= 80
+        && data.notes is string && data.notes.size() <= 300
+        && data.isPartialSplit is bool
+        && data.partialHeads is map && data.partialHeads.size() <= 20
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDeposit(data) {
+      return data.keys().hasAll([
+          'id',
+          'date',
+          'memberId',
+          'amount',
+          'paymentMode',
+          'notes',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'date',
+          'memberId',
+          'amount',
+          'paymentMode',
+          'notes',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.date is string && data.date.size() <= 20
+        && data.memberId is string && data.memberId.size() >= 1 && data.memberId.size() <= 80
+        && isValidAmount(data.amount)
+        && data.paymentMode is string && data.paymentMode.size() <= 60
+        && data.notes is string && data.notes.size() <= 300
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSettlement(data) {
+      return data.keys().hasAll([
+          'id',
+          'fromId',
+          'toId',
+          'amount',
+          'paymentMode',
+          'datePaid',
+          'remarks',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'fromId',
+          'toId',
+          'amount',
+          'paymentMode',
+          'datePaid',
+          'remarks',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.fromId is string && data.fromId.size() >= 1 && data.fromId.size() <= 80
+        && data.toId is string && data.toId.size() >= 1 && data.toId.size() <= 80
+        && isValidAmount(data.amount)
+        && data.paymentMode is string && data.paymentMode.size() <= 60
+        && data.datePaid is string && data.datePaid.size() <= 20
+        && data.remarks is string && data.remarks.size() <= 300
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidEditorProfile(data, editorUid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'ownerId', 'addedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'ownerId', 'addedAt'])
+        && data.uid == editorUid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.addedAt is timestamp
+        && data.addedAt == request.time;
+    }
+
+    function isValidInvite(data, emailLower) {
+      return data.keys().hasAll(['email', 'ownerId', 'createdAt'])
+        && data.keys().hasOnly(['email', 'ownerId', 'createdAt'])
+        && data.email == emailLower
+        && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidUserInvite(data, tripId) {
+      return data.keys().hasAll(['tripId', 'tripName', 'ownerName', 'lobbyCode', 'ownerId', 'createdAt'])
+        && data.keys().hasOnly(['tripId', 'tripName', 'ownerName', 'lobbyCode', 'ownerId', 'createdAt'])
+        && data.tripId == tripId
+        && data.tripName is string && data.tripName.size() >= 1 && data.tripName.size() <= 100
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && isValidLobbyCode(data.lobbyCode)
+        && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidEditRequest(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'status', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUpiRequest(data, memberId) {
+      return data.keys().hasAll([
+          'memberId',
+          'memberName',
+          'upiId',
+          'submittedByUid',
+          'submittedByName',
+          'submittedByEmail',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'memberId',
+          'memberName',
+          'upiId',
+          'submittedByUid',
+          'submittedByName',
+          'submittedByEmail',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.memberId == memberId
+        && data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 60
+        && isValidUpiId(data.upiId)
+        && data.submittedByUid is string && data.submittedByUid.size() >= 1 && data.submittedByUid.size() <= 128
+        && data.submittedByName is string && data.submittedByName.size() >= 1 && data.submittedByName.size() <= 80
+        && data.submittedByEmail is string && data.submittedByEmail.size() >= 3 && data.submittedByEmail.size() <= 160
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isInvitedUserAccepting(tripId) {
+      return isVerifiedAuth()
+        && !(request.auth.uid in resource.data.editorIds)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editorIds', 'updatedAt'])
+        && request.resource.data.editorIds.size() == resource.data.editorIds.size() + 1
+        && request.resource.data.editorIds.size() <= 15
+        && request.resource.data.editorIds.hasAll(resource.data.editorIds)
+        && request.auth.uid in request.resource.data.editorIds
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/trips/$(tripId)/invites/$(authEmailLower()));
+    }
+
+    // =========================================================================
+    // Public Exact-Code Lobby Lookup (NO list allowed)
+    // =========================================================================
+
+    match /lobbies/{lobbyCode} {
+      allow get: if isValidLobbyCode(lobbyCode)
+        && (
+          resource.data.enabled == true
+          || (isVerifiedAuth() && resource.data.ownerId == request.auth.uid)
+        );
+      allow list: if false;
+
+      allow create: if isValidLobbyCode(lobbyCode)
+        && isVerifiedAuth()
+        && isValidLobbyLookup(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && isTripOwner(request.resource.data.tripId);
+
+      allow update: if isValidLobbyCode(lobbyCode)
+        && isVerifiedAuth()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.tripId == resource.data.tripId
+        && isValidLobbyLookup(request.resource.data);
+
+      allow delete: if isValidLobbyCode(lobbyCode)
+        && isVerifiedAuth()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // =========================================================================
+    // User Invite Inbox (strictly scoped to verified recipient email)
+    // =========================================================================
+
+    match /userInvites/{emailLower}/trips/{tripId} {
+      allow get: if isValidEmailDocId(emailLower)
+        && isValidId(tripId)
+        && isVerifiedAuth()
+        && authEmailLower() == emailLower;
+
+      allow list: if isValidEmailDocId(emailLower)
+        && isVerifiedAuth()
+        && authEmailLower() == emailLower;
+
+      allow create: if isValidEmailDocId(emailLower)
+        && isValidId(tripId)
+        && isTripOwner(tripId)
+        && isValidUserInvite(request.resource.data, tripId);
+
+      allow update: if false;
+
+      allow delete: if isValidEmailDocId(emailLower)
+        && isValidId(tripId)
+        && isVerifiedAuth()
+        && (
+          authEmailLower() == emailLower
+          || resource.data.ownerId == request.auth.uid
+        );
+    }
+
+    // =========================================================================
+    // Trip Documents & Subcollections
+    // =========================================================================
+
+    match /trips/{tripId} {
+      allow get: if isValidId(tripId)
+        && (
+          resource.data.lobbyEnabled == true
+          || (
+            isVerifiedAuth()
+            && (
+              resource.data.ownerId == request.auth.uid
+              || request.auth.uid in resource.data.editorIds
+            )
+          )
+        );
+
+      allow list: if isVerifiedAuth()
+        && (
+          resource.data.ownerId == request.auth.uid
+          || request.auth.uid in resource.data.editorIds
+        );
+
+      allow create: if isValidId(tripId)
+        && isVerifiedAuth()
+        && isValidTrip(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.editorIds.size() == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidId(tripId)
+        && isVerifiedAuth()
+        && isValidTrip(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Owner can update all mutable trip fields
+          (resource.data.ownerId == request.auth.uid)
+          // Co-Editor can only update tripName, currency, categories, updatedAt
+          || (
+            request.auth.uid in resource.data.editorIds
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'tripName',
+              'currency',
+              'categories',
+              'updatedAt'
+            ])
+          )
+          // Invited email user can only append their own UID to editorIds
+          || isInvitedUserAccepting(tripId)
+        );
+
+      allow delete: if isValidId(tripId)
+        && isVerifiedAuth()
+        && resource.data.ownerId == request.auth.uid;
+
+      // -----------------------------------------------------------------------
+      // Expenses
+      // -----------------------------------------------------------------------
+      match /expenses/{expenseId} {
+        allow read: if isValidId(tripId) && isValidId(expenseId) && canReadTrip(tripId);
+        allow create, update: if isValidId(tripId) && isValidId(expenseId)
+          && canEditTrip(tripId)
+          && isValidExpense(request.resource.data)
+          && request.resource.data.id == expenseId;
+        allow delete: if isValidId(tripId) && isValidId(expenseId) && canEditTrip(tripId);
+      }
+
+      // -----------------------------------------------------------------------
+      // Common Pool Deposits
+      // -----------------------------------------------------------------------
+      match /deposits/{depositId} {
+        allow read: if isValidId(tripId) && isValidId(depositId) && canReadTrip(tripId);
+        allow create, update: if isValidId(tripId) && isValidId(depositId)
+          && canEditTrip(tripId)
+          && isValidDeposit(request.resource.data)
+          && request.resource.data.id == depositId;
+        allow delete: if isValidId(tripId) && isValidId(depositId) && canEditTrip(tripId);
+      }
+
+      // -----------------------------------------------------------------------
+      // Settled Transfers
+      // -----------------------------------------------------------------------
+      match /settlements/{settlementId} {
+        allow read: if isValidId(tripId) && isValidId(settlementId) && canReadTrip(tripId);
+        allow create, update: if isValidId(tripId) && isValidId(settlementId)
+          && canEditTrip(tripId)
+          && isValidSettlement(request.resource.data)
+          && request.resource.data.id == settlementId;
+        allow delete: if isValidId(tripId) && isValidId(settlementId) && canEditTrip(tripId);
+      }
+
+      // -----------------------------------------------------------------------
+      // Private Co-Editor Profiles (Owner + self only)
+      // -----------------------------------------------------------------------
+      match /editorProfiles/{editorUid} {
+        allow get: if isValidId(tripId) && isValidId(editorUid)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && request.auth.uid == editorUid)
+          );
+        allow list: if isValidId(tripId) && isTripOwner(tripId);
+        allow create: if isValidId(tripId) && isValidId(editorUid)
+          && isValidEditorProfile(request.resource.data, editorUid)
+          && (
+            (isTripOwner(tripId) && request.resource.data.ownerId == request.auth.uid)
+            || (
+              isVerifiedAuth()
+              && request.auth.uid == editorUid
+              && request.resource.data.ownerId == getTrip(tripId).ownerId
+              && exists(/databases/$(database)/documents/trips/$(tripId)/invites/$(authEmailLower()))
+            )
+          );
+        allow update: if false;
+        allow delete: if isValidId(tripId) && isValidId(editorUid)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && request.auth.uid == editorUid)
+          );
+      }
+
+      // -----------------------------------------------------------------------
+      // Pending Direct Email Invites (Owner + invited email only)
+      // -----------------------------------------------------------------------
+      match /invites/{emailLower} {
+        allow get: if isValidId(tripId) && isValidEmailDocId(emailLower)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && authEmailLower() == emailLower)
+          );
+        allow list: if isValidId(tripId) && isTripOwner(tripId);
+        allow create: if isValidId(tripId) && isValidEmailDocId(emailLower)
+          && isTripOwner(tripId)
+          && isValidInvite(request.resource.data, emailLower);
+        allow update: if false;
+        allow delete: if isValidId(tripId) && isValidEmailDocId(emailLower)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && authEmailLower() == emailLower)
+          );
+      }
+
+      // -----------------------------------------------------------------------
+      // Lobby Edit Requests (Owner + requester only)
+      // -----------------------------------------------------------------------
+      match /editRequests/{requesterUid} {
+        allow get: if isValidId(tripId) && isValidId(requesterUid)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && request.auth.uid == requesterUid)
+          );
+        allow list: if isValidId(tripId) && isTripOwner(tripId);
+        allow create: if isValidId(tripId) && isValidId(requesterUid)
+          && isVerifiedAuth()
+          && request.auth.uid == requesterUid
+          && tripExists(tripId)
+          && getTrip(tripId).lobbyEnabled == true
+          && isValidEditRequest(request.resource.data)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time;
+        allow update: if isValidId(tripId) && isValidId(requesterUid)
+          && isTripOwner(tripId)
+          && isValidEditRequest(request.resource.data)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isValidId(tripId) && isValidId(requesterUid)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && request.auth.uid == requesterUid)
+          );
+      }
+
+      // -----------------------------------------------------------------------
+      // Optional Member UPI Submissions (Owner approves & locks on trip.members)
+      // -----------------------------------------------------------------------
+      match /upiRequests/{memberId} {
+        allow get: if isValidId(tripId) && isValidId(memberId)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && resource.data.submittedByUid == request.auth.uid)
+          );
+        allow list: if isValidId(tripId) && isTripOwner(tripId);
+        allow create: if isValidId(tripId) && isValidId(memberId)
+          && isVerifiedAuth()
+          && tripExists(tripId)
+          && getTrip(tripId).lobbyEnabled == true
+          && isValidUpiRequest(request.resource.data, memberId)
+          && request.resource.data.submittedByUid == request.auth.uid
+          && request.resource.data.submittedByEmail == request.auth.token.email
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time;
+        allow update: if isValidId(tripId) && isValidId(memberId)
+          && isValidUpiRequest(request.resource.data, memberId)
+          && (
+            // Owner approves or rejects
+            (
+              isTripOwner(tripId)
+              && request.resource.data.memberId == resource.data.memberId
+              && request.resource.data.submittedByUid == resource.data.submittedByUid
+              && request.resource.data.submittedByEmail == resource.data.submittedByEmail
+              && request.resource.data.createdAt == resource.data.createdAt
+            )
+            // Original submitter can revise only while still pending
+            || (
+              isVerifiedAuth()
+              && resource.data.submittedByUid == request.auth.uid
+              && resource.data.status == 'pending'
+              && request.resource.data.submittedByUid == request.auth.uid
+              && request.resource.data.submittedByEmail == request.auth.token.email
+              && request.resource.data.status == 'pending'
+              && request.resource.data.createdAt == resource.data.createdAt
+            )
+          );
+        allow delete: if isValidId(tripId) && isValidId(memberId)
+          && (
+            isTripOwner(tripId)
+            || (isVerifiedAuth() && resource.data.submittedByUid == request.auth.uid)
+          );
+      }
+    }
+
+    // =========================================================================
+    // Default-Deny Catch-All
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -6,7 +6,7 @@
     <title>Terms of Service — TripLedger</title>
     <meta
       name="description"
-      content="Terms of Service for using TripLedger, the group and family trip expense tracker with optional Google Sheets sync."
+      content="Terms of Service for using TripLedger, the group and family trip expense tracker with optional cloud sync and live read-only Trip Lobbies."
     />
     <link rel="canonical" href="https://tripledger.trip-portal.workers.dev/terms.html" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -144,7 +144,7 @@
           <a href="/" class="back-link">&larr; Back to TripLedger</a>
         </div>
         <h1>Terms of Service</h1>
-        <p class="subtitle">Last updated: December 19, 2026 &middot; Effective for tripledger.trip-portal.workers.dev</p>
+        <p class="subtitle">Last updated: December 23, 2026 &middot; Effective for tripledger.trip-portal.workers.dev</p>
       </div>
     </header>
 
@@ -158,37 +158,42 @@
 
           <h2>2. Description of Service</h2>
           <p>
-            TripLedger is a free browser-based tool for tracking group and family trip expenses, pool advances, partial splits, and minimum Who-Pays-Whom settlement transfers, with Excel/PDF exports and optional Google Sheets live sync.
+            TripLedger is a free browser-based tool for tracking group and family trip expenses, pool advances, partial splits, and minimum Who-Pays-Whom settlement transfers, with Excel/PDF exports, optional cloud sync via Firebase Firestore, live read-only Trip Lobbies, and optional INR UPI payment links/QR codes.
           </p>
 
-          <h2>3. Your Data &amp; Google Account</h2>
+          <h2>3. Your Data, Lobby Access &amp; Deletion</h2>
           <ul>
-            <li>You retain full ownership of all trip data, exported files, and spreadsheets created or synced using TripLedger.</li>
-            <li>If you connect a Google account, you are responsible for managing sharing permissions on your Google Sheets and keeping your account secure.</li>
-            <li>You should keep backups (Excel exports or linked Google Sheets) of important trip records, as clearing browser storage removes local on-device copies.</li>
+            <li>You retain ownership of all trip data and exported files created using TripLedger.</li>
+            <li>Trip owners control who is invited as a Co-Editor and whether the Live Trip Lobby code is enabled or rotated. Anyone with an active Lobby code can view that trip read-only.</li>
+            <li>Deleting a cloud-synced trip permanently erases it and all associated records from the database immediately. Keep backups (Excel or PDF exports) of important trip records before deleting or clearing browser storage.</li>
           </ul>
 
-          <h2>4. Acceptable Use</h2>
+          <h2>4. Optional UPI Links &amp; Payments</h2>
           <p>
-            You agree to use TripLedger only for lawful personal, family, or group expense tracking and not to attempt to abuse, reverse-engineer, overload, or disrupt the app or connected Google services.
+            TripLedger does <strong>not</strong> process payments, verify UPI recipients, or hold funds. Adding a UPI ID is strictly optional. Before transferring money through any UPI app, always confirm the recipient's name and UPI ID directly with your trip organizer or family lead.
           </p>
 
-          <h2>5. Accuracy &amp; Disclaimer</h2>
+          <h2>5. Acceptable Use</h2>
           <p>
-            TripLedger is provided <strong>"as is"</strong> and <strong>"as available"</strong> without warranties of any kind. While we work hard to ensure accurate split and settlement calculations, you are responsible for double-checking final totals and amounts before making real-world payments. TripLedger does not process payments or hold funds.
+            You agree to use TripLedger only for lawful personal, family, or group expense tracking and not to attempt to abuse, reverse-engineer, overload, or disrupt the app or its database infrastructure.
           </p>
 
-          <h2>6. Limitation of Liability</h2>
+          <h2>6. Accuracy &amp; Disclaimer</h2>
           <p>
-            To the fullest extent permitted by law, TripLedger and its developer are not liable for any indirect, incidental, or consequential damages arising from your use of the app, loss of local browser data, or third-party service outages (including Google Sheets or Google Drive availability).
+            TripLedger is provided <strong>"as is"</strong> and <strong>"as available"</strong> without warranties of any kind. While we work hard to ensure accurate split and settlement calculations, you are responsible for double-checking final totals and amounts before making real-world payments.
           </p>
 
-          <h2>7. Changes to These Terms</h2>
+          <h2>7. Limitation of Liability</h2>
+          <p>
+            To the fullest extent permitted by law, TripLedger and its developer are not liable for any indirect, incidental, or consequential damages arising from your use of the app, loss of local or cloud data, misdirected payments, or third-party service outages (including Firebase availability).
+          </p>
+
+          <h2>8. Changes to These Terms</h2>
           <p>
             We may update these Terms from time to time. The updated version will be posted on this page with a revised "Last updated" date. Continued use of TripLedger constitutes acceptance of the updated Terms.
           </p>
 
-          <h2>8. Contact</h2>
+          <h2>9. Contact</h2>
           <p>
             For questions or support, please reach out through the
             <a href="https://forms.gle/Nnpv5G4ggEgiDK4Z9" target="_blank" rel="noopener noreferrer">TripLedger Feedback Form</a>.

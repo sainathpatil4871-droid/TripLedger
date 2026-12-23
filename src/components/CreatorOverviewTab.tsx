@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  QrCode,
   Undo2,
   UserCheck,
   Wallet,
@@ -18,13 +19,16 @@ import {
 } from '../types/trip';
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
+import { isInrCurrency } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
 import { CombinedReportView } from './CombinedReportView';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
+import { UpiPaySheet } from './UpiPaySheet';
 
 interface CreatorOverviewTabProps {
   trip: TripState;
   analytics: TripAnalytics;
+  readOnly?: boolean;
   onAddSettledTransfer: (record: SettledTransfer) => void;
   onRemoveSettledTransfer: (id: string) => void;
   onSelectMemberView: (memberId: string) => void;
@@ -34,6 +38,7 @@ interface CreatorOverviewTabProps {
 export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   trip,
   analytics,
+  readOnly = false,
   onAddSettledTransfer,
   onRemoveSettledTransfer,
   onSelectMemberView,
@@ -47,6 +52,16 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
   const [settleDate, setSettleDate] = useState(todayISO());
   const [settleRemarks, setSettleRemarks] = useState('');
+  const [upiTransfer, setUpiTransfer] = useState<PlannedTransfer | null>(null);
+
+  const memberById = React.useMemo(() => {
+    const map = new Map<string, TripState['members'][number]>();
+    for (const m of trip.members) map.set(m.id, m);
+    return map;
+  }, [trip.members]);
+
+  const canShowUpiLinks =
+    isInrCurrency(trip.currency) && (trip.cloud?.showUpiInLobby ?? true);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -198,13 +213,15 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                       Log bills as you travel and balances will calculate live for every family.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onQuickAddExpense}
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold transition-colors"
-                  >
-                    Add First Expense
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      onClick={onQuickAddExpense}
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold transition-colors"
+                    >
+                      Add First Expense
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -322,32 +339,61 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                     </div>
                   ) : (
                     <>
-                      {analytics.pendingTransfers.map((t) => (
-                        <button
-                          key={t.key}
-                          type="button"
-                          data-press="subtle"
-                          onClick={() => openSettleSheet(t)}
-                          className="w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-white/[0.04] active:bg-slate-100/70 dark:active:bg-white/[0.07] transition-colors flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0 space-y-1">
-                            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-white flex-wrap">
-                              <span className="truncate">{t.fromName}</span>
-                              <ArrowRight className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
-                              <span className="truncate">{t.toName}</span>
+                      {analytics.pendingTransfers.map((t) => {
+                        const receiver = memberById.get(t.toId);
+                        const hasUpi = Boolean(canShowUpiLinks && receiver?.upiId);
+                        return (
+                          <div
+                            key={t.key}
+                            className="p-4 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors flex flex-col gap-2.5"
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="min-w-0 space-y-1">
+                                <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950 dark:text-white flex-wrap">
+                                  <span className="truncate">{t.fromName}</span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                                  <span className="truncate">{t.toName}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 font-medium">
+                                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                                  <span>
+                                    {readOnly ? 'Pending' : 'Pending · Mark paid after transfer'}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="block text-base font-bold font-display tabular-nums text-slate-950 dark:text-white">
+                                  {formatAmount(t.amount, trip.currency)}
+                                </span>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 font-medium">
-                              <Clock className="w-3.5 h-3.5 shrink-0" />
-                              <span>Pending · Tap to record payment</span>
-                            </div>
+                            {(hasUpi || !readOnly) && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                {hasUpi && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setUpiTransfer(t)}
+                                    className="min-h-[36px] px-3 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/12 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                                  >
+                                    <QrCode className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Pay / UPI QR</span>
+                                  </button>
+                                )}
+                                {!readOnly && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openSettleSheet(t)}
+                                    className="min-h-[36px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                                  >
+                                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Mark Paid</span>
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </div>
-                          <div className="text-right shrink-0">
-                            <span className="block text-base font-bold font-display tabular-nums text-slate-950 dark:text-white">
-                              {formatAmount(t.amount, trip.currency)}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
+                        );
+                      })}
 
                       {analytics.settledTransferItems.map((t) => (
                         <div
@@ -372,7 +418,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                             <span className="text-sm font-bold font-display tabular-nums text-emerald-700 dark:text-emerald-400">
                               {formatAmount(t.amount, trip.currency)}
                             </span>
-                            {t.settledRecord && (
+                            {!readOnly && t.settledRecord && (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -539,6 +585,17 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
           </div>
         </form>
       </BottomSheet>
+
+      <UpiPaySheet
+        open={Boolean(upiTransfer)}
+        onClose={() => setUpiTransfer(null)}
+        trip={trip}
+        transfer={upiTransfer}
+        receiverUpiId={upiTransfer ? memberById.get(upiTransfer.toId)?.upiId : undefined}
+        receiverVerified={Boolean(
+          upiTransfer && memberById.get(upiTransfer.toId)?.upiVerified,
+        )}
+      />
     </div>
   );
 };

@@ -12,12 +12,11 @@ import {
   Cloud,
   Compass,
   Download,
-  ExternalLink,
   FileSpreadsheet,
   FolderOpen,
   HardDrive,
   HelpCircle,
-  Link2,
+  KeyRound,
   Loader2,
   LogOut,
   MessageSquarePlus,
@@ -29,6 +28,7 @@ import {
   Receipt,
   RefreshCw,
   Share2,
+  ShieldCheck,
   SlidersHorizontal,
   Sun,
   Trash2,
@@ -39,28 +39,22 @@ import heroCoastalImg from '../assets/images/hero_road.webp';
 import {
   CURRENCY_OPTIONS,
   DEFAULT_CATEGORIES,
-  GoogleSheetLink,
   MAX_SLOTS,
   MemberSlot,
   TripState,
-  TripStorageMode,
+  UserInviteSummary,
 } from '../types/trip';
 import { computeTripAnalytics, formatAmount } from '../utils/calculations';
+import { normalizeLobbyCode } from '../utils/firestoreTrips';
 import {
   formatGoogleAuthError,
   GoogleSessionSnapshot,
 } from '../utils/googleAuth';
-import {
-  buildCanonicalSheetUrl,
-  createFormattedGoogleSheetForTrip,
-  listAppGoogleSheets,
-  readTripFromGoogleSheet,
-  RemoteTripSheetFile,
-} from '../utils/googleSheetsSync';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { shareTripLedgerSite } from '../utils/shareSiteLink';
 import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
+import { isInrCurrency, isValidUpiId, normalizeUpiId } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
 import { BrandLogo } from './BrandLogo';
 import { GoogleSignInButton } from './GoogleSignInButton';
@@ -68,20 +62,30 @@ import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface OnboardingSetupProps {
   savedTrips: TripState[];
+  cloudTrips?: TripState[];
+  pendingInvites?: UserInviteSummary[];
+  loadingCloud?: boolean;
   theme: ThemeMode;
   googleSession: GoogleSessionSnapshot;
-  onGoogleSignIn: () => Promise<{ accessToken: string; userEmail?: string }>;
+  onGoogleSignIn: () => Promise<void>;
   onGoogleSignOut: () => Promise<void>;
-  onLinkSavedTripSheet: (tripId: string, link: GoogleSheetLink) => void;
+  onPublishSavedTripToCloud: (tripId: string) => Promise<void>;
+  onAcceptInvite: (invite: UserInviteSummary) => Promise<void>;
+  onDeclineInvite: (invite: UserInviteSummary) => Promise<void>;
+  onEnterLobby: (lobbyCode: string) => Promise<string | null>;
+  onRefreshCloud?: () => Promise<void>;
   onToggleTheme: (nextTheme?: ThemeMode) => void;
-  onOpenTrip: (tripId: string) => void;
-  onDeleteSavedTrip: (tripId: string) => void;
-  onCreateTrip: (trip: TripState) => void;
+  onOpenTrip: (tripId: string, isCloud?: boolean) => void;
+  onDeleteSavedTrip: (tripId: string, isCloud?: boolean) => Promise<void> | void;
+  onCreateTrip: (
+    trip: TripState,
+    options?: { syncToCloud?: boolean },
+  ) => Promise<void> | void;
   onImportTrip: (trip: TripState) => void;
   onOpenHelp: () => void;
 }
 
-type SetupView = 'welcome' | 'basics' | 'members' | 'cloud';
+type SetupView = 'welcome' | 'basics' | 'members' | 'cloud' | 'lobby';
 type SamplePreviewTab = 'headcounts' | 'splits' | 'transfers';
 
 const WORKFLOW_STEPS = [
@@ -107,11 +111,18 @@ const WORKFLOW_STEPS = [
 
 export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   savedTrips,
+  cloudTrips = [],
+  pendingInvites = [],
+  loadingCloud = false,
   theme,
-  googleSession = { user: null, accessToken: null, hasToken: false },
+  googleSession = { user: null, ready: true, isSignedIn: false },
   onGoogleSignIn,
   onGoogleSignOut,
-  onLinkSavedTripSheet,
+  onPublishSavedTripToCloud,
+  onAcceptInvite,
+  onDeclineInvite,
+  onEnterLobby,
+  onRefreshCloud,
   onToggleTheme,
   onOpenTrip,
   onDeleteSavedTrip,
@@ -125,61 +136,37 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const [customCurrency, setCustomCurrency] = useState('');
   const [members, setMembers] = useState<MemberSlot[]>([]);
   const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberUpi, setNewMemberUpi] = useState('');
   const [underHeads, setUnderHeads] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
   const [importing, setImporting] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [pendingDeleteTrip, setPendingDeleteTrip] = useState<{
+    trip: TripState;
+    isCloud: boolean;
+  } | null>(null);
+  const [deletingTrip, setDeletingTrip] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [animateView, setAnimateView] = useState(false);
   const [sampleTab, setSampleTab] = useState<SamplePreviewTab>('headcounts');
   const [openStepNum, setOpenStepNum] = useState<string>('01');
 
-  // Google Sheets Cloud Sync states
-  const [newTripSyncToSheets, setNewTripSyncToSheets] = useState(false);
-  const [keepLocalCopy, setKeepLocalCopy] = useState(true);
-  const [pendingCreateWithSheets, setPendingCreateWithSheets] =
-    useState<TripState | null>(null);
-  const [pendingLinkSavedTrip, setPendingLinkSavedTrip] =
-    useState<TripState | null>(null);
-  const [pendingRestoreSheet, setPendingRestoreSheet] = useState<{
-    spreadsheetId: string;
-    label: string;
-    matchingSavedTrip?: TripState;
-  } | null>(null);
-  const [driveSheets, setDriveSheets] = useState<RemoteTripSheetFile[]>([]);
-  const [loadingDriveSheets, setLoadingDriveSheets] = useState(false);
-  const [sheetBusy, setSheetBusy] = useState(false);
-  const [sheetNotice, setSheetNotice] = useState<{
+  // Cloud Sync & Live Trip Lobby states
+  const [newTripSyncToCloud, setNewTripSyncToCloud] = useState(false);
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [publishingTripId, setPublishingTripId] = useState<string | null>(null);
+  const [inviteBusyId, setInviteBusyId] = useState<string | null>(null);
+  const [cloudNotice, setCloudNotice] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const [manualSheetUrl, setManualSheetUrl] = useState('');
+
+  // Lobby Entry states (zero sign-in required)
+  const [lobbyCodeInput, setLobbyCodeInput] = useState('');
+  const [lobbyBusy, setLobbyBusy] = useState(false);
+  const [lobbyError, setLobbyError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const refreshDriveSheets = async (token: string) => {
-    setLoadingDriveSheets(true);
-    try {
-      const files = await listAppGoogleSheets(token);
-      setDriveSheets(files);
-    } catch (err) {
-      setSheetNotice({
-        type: 'error',
-        text: formatGoogleAuthError(err),
-      });
-    } finally {
-      setLoadingDriveSheets(false);
-    }
-  };
-
-  useEffect(() => {
-    if (googleSession.accessToken) {
-      refreshDriveSheets(googleSession.accessToken);
-    } else {
-      setDriveSheets([]);
-    }
-  }, [googleSession.accessToken]);
 
   const samplePreview = useMemo(() => {
     const trip = createKonkanSampleTrip();
@@ -222,6 +209,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   }, [view]);
 
   const activeCurrency = customCurrency.trim() || currency;
+  const supportsUpi = isInrCurrency(activeCurrency);
 
   const startNewTripWizard = () => {
     setTripName('');
@@ -229,9 +217,9 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
     setCustomCurrency('');
     setMembers([]);
     setNewMemberName('');
+    setNewMemberUpi('');
     setUnderHeads(0);
-    setNewTripSyncToSheets(false);
-    setKeepLocalCopy(true);
+    setNewTripSyncToCloud(false);
     setErrorMsg('');
     navigateSetupView('basics');
   };
@@ -260,16 +248,21 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       setErrorMsg(`"${trimmed}" is already added.`);
       return;
     }
+    const cleanUpi = supportsUpi ? normalizeUpiId(newMemberUpi) : '';
+    if (cleanUpi && !isValidUpiId(cleanUpi)) {
+      setErrorMsg('Enter a valid UPI ID (example: name@okaxis) or leave it blank.');
+      return;
+    }
     const totalForLead = 1 + Math.max(0, underHeads);
-    setMembers((prev) => [
-      ...prev,
-      {
-        id: createId('mem'),
-        name: trimmed,
-        defaultHeadcount: totalForLead,
-      },
-    ]);
+    const nextMember: MemberSlot = {
+      id: createId('mem'),
+      name: trimmed,
+      defaultHeadcount: totalForLead,
+      ...(cleanUpi ? { upiId: cleanUpi, upiVerified: true } : {}),
+    };
+    setMembers((prev) => [...prev, nextMember]);
     setNewMemberName('');
+    setNewMemberUpi('');
     setUnderHeads(0);
     setErrorMsg('');
   };
@@ -291,7 +284,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
     setMembers((prev) => prev.filter((m) => m.id !== id));
   };
 
-  const handleStartTrip = (e: React.FormEvent) => {
+  const handleStartTrip = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanTripName = tripName.trim();
     if (!cleanTripName) {
@@ -307,10 +300,16 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       finalMembers.length < MAX_SLOTS &&
       !finalMembers.some((m) => m.name.toLowerCase() === pendingName.toLowerCase())
     ) {
+      const cleanUpi = supportsUpi ? normalizeUpiId(newMemberUpi) : '';
+      if (cleanUpi && !isValidUpiId(cleanUpi)) {
+        setErrorMsg('Enter a valid UPI ID (example: name@okaxis) or leave it blank.');
+        return;
+      }
       finalMembers.push({
         id: createId('mem'),
         name: pendingName,
         defaultHeadcount: 1 + Math.max(0, underHeads),
+        ...(cleanUpi ? { upiId: cleanUpi, upiVerified: true } : {}),
       });
     }
 
@@ -318,9 +317,6 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       setErrorMsg('Add at least one member or family lead to track expenses.');
       return;
     }
-
-    const storageMode: TripStorageMode =
-      newTripSyncToSheets && !keepLocalCopy ? 'sheet_only' : 'local_and_sheet';
 
     const trip: TripState = {
       id: createId('trip'),
@@ -332,137 +328,103 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       expenses: [],
       settledTransfers: [],
       updatedAt: new Date().toISOString(),
-      storageMode,
     };
 
-    if (newTripSyncToSheets) {
-      setErrorMsg('');
-      setPendingCreateWithSheets(trip);
+    setErrorMsg('');
+    if (newTripSyncToCloud) {
+      setCloudBusy(true);
+      try {
+        if (!googleSession.isSignedIn) {
+          await onGoogleSignIn();
+        }
+        await onCreateTrip(trip, { syncToCloud: true });
+      } catch (err) {
+        setErrorMsg(formatGoogleAuthError(err));
+      } finally {
+        setCloudBusy(false);
+      }
       return;
     }
 
-    onCreateTrip(trip);
+    await onCreateTrip(trip, { syncToCloud: false });
   };
 
   const handleWelcomeGoogleSignIn = async () => {
-    setSheetNotice(null);
-    setSheetBusy(true);
+    setCloudNotice(null);
+    setCloudBusy(true);
     try {
-      const res = await onGoogleSignIn();
-      await refreshDriveSheets(res.accessToken);
-      setSheetNotice({
+      await onGoogleSignIn();
+      setCloudNotice({
         type: 'success',
-        text: `Connected Google account${res.userEmail ? ` (${res.userEmail})` : ''}.`,
+        text: 'Signed in with Google. Your trips can now sync across all your devices.',
       });
     } catch (err) {
-      setSheetNotice({
+      setCloudNotice({
         type: 'error',
         text: formatGoogleAuthError(err),
       });
     } finally {
-      setSheetBusy(false);
+      setCloudBusy(false);
     }
   };
 
-  const confirmCreateTripWithSheet = async () => {
-    if (!pendingCreateWithSheets) return;
-    setSheetBusy(true);
-    setErrorMsg('');
+  const handlePublishLocalTrip = async (localTrip: TripState) => {
+    setCloudNotice(null);
+    setPublishingTripId(localTrip.id);
     try {
-      let token = googleSession.accessToken;
-      let ownerEmail = googleSession.user?.email ?? undefined;
-      if (!token) {
-        const res = await onGoogleSignIn();
-        token = res.accessToken;
-        ownerEmail = res.userEmail ?? ownerEmail;
+      if (!googleSession.isSignedIn) {
+        await onGoogleSignIn();
       }
-      const link = await createFormattedGoogleSheetForTrip(
-        pendingCreateWithSheets,
-        token,
-        ownerEmail,
-      );
-      const readyTrip: TripState = {
-        ...pendingCreateWithSheets,
-        googleSheet: link,
-      };
-      setPendingCreateWithSheets(null);
-      onCreateTrip(readyTrip);
-    } catch (err) {
-      setPendingCreateWithSheets(null);
-      setErrorMsg(formatGoogleAuthError(err));
-    } finally {
-      setSheetBusy(false);
-    }
-  };
-
-  const confirmLinkSavedTripToSheet = async () => {
-    if (!pendingLinkSavedTrip) return;
-    setSheetBusy(true);
-    setSheetNotice(null);
-    try {
-      let token = googleSession.accessToken;
-      let ownerEmail = googleSession.user?.email ?? undefined;
-      if (!token) {
-        const res = await onGoogleSignIn();
-        token = res.accessToken;
-        ownerEmail = res.userEmail ?? ownerEmail;
-      }
-      const link = await createFormattedGoogleSheetForTrip(
-        pendingLinkSavedTrip,
-        token,
-        ownerEmail,
-      );
-      onLinkSavedTripSheet(pendingLinkSavedTrip.id, link);
-      setSheetNotice({
+      await onPublishSavedTripToCloud(localTrip.id);
+      setCloudNotice({
         type: 'success',
-        text: `Created "${link.spreadsheetTitle}" and enabled continuous Google Sheets sync for "${pendingLinkSavedTrip.tripName}".`,
+        text: `"${localTrip.tripName}" is now synced to the cloud with a live Trip Lobby.`,
       });
-      setPendingLinkSavedTrip(null);
-      await refreshDriveSheets(token);
-      navigateSetupView('welcome');
     } catch (err) {
-      setPendingLinkSavedTrip(null);
-      setSheetNotice({
+      setCloudNotice({
         type: 'error',
         text: formatGoogleAuthError(err),
       });
     } finally {
-      setSheetBusy(false);
+      setPublishingTripId(null);
     }
   };
 
-  const confirmRestoreFromGoogleSheet = async () => {
-    if (!pendingRestoreSheet) return;
-    setSheetBusy(true);
-    setSheetNotice(null);
+  const handleEnterLobbySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = normalizeLobbyCode(lobbyCodeInput);
+    if (code.length < 6) {
+      setLobbyError('Enter the Lobby code shared by your trip organizer (e.g., 7K2M-9P4X).');
+      return;
+    }
+    setLobbyError('');
+    setLobbyBusy(true);
     try {
-      let token = googleSession.accessToken;
-      let ownerEmail = googleSession.user?.email ?? undefined;
-      if (!token) {
-        const res = await onGoogleSignIn();
-        token = res.accessToken;
-        ownerEmail = res.userEmail ?? ownerEmail;
+      const err = await onEnterLobby(code);
+      if (err) {
+        setLobbyError(err);
       }
-      const restored = await readTripFromGoogleSheet(
-        pendingRestoreSheet.spreadsheetId,
-        token,
-        ownerEmail,
-        pendingRestoreSheet.matchingSavedTrip?.id,
-      );
-      if (pendingRestoreSheet.matchingSavedTrip?.storageMode) {
-        restored.storageMode = pendingRestoreSheet.matchingSavedTrip.storageMode;
-      }
-      setPendingRestoreSheet(null);
-      setManualSheetUrl('');
-      onImportTrip(restored);
     } catch (err) {
-      setPendingRestoreSheet(null);
-      setSheetNotice({
+      setLobbyError(formatGoogleAuthError(err));
+    } finally {
+      setLobbyBusy(false);
+    }
+  };
+
+  const handleConfirmDeleteTrip = async () => {
+    if (!pendingDeleteTrip) return;
+    setDeletingTrip(true);
+    try {
+      await onDeleteSavedTrip(pendingDeleteTrip.trip.id, pendingDeleteTrip.isCloud);
+      setPendingDeleteTrip(null);
+    } catch (err) {
+      setCloudNotice({
         type: 'error',
         text: formatGoogleAuthError(err),
       });
+      setPendingDeleteTrip(null);
     } finally {
-      setSheetBusy(false);
+      setDeletingTrip(false);
     }
   };
 
@@ -531,14 +493,21 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 aria-label="Landing sections"
                 className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
               >
-                {savedTrips.length > 0 && (
+                {(savedTrips.length > 0 || cloudTrips.length > 0) && (
                   <a
                     href="#saved-trips"
                     className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
                   >
-                    Saved Trips
+                    My Trips
                   </a>
                 )}
+                <button
+                  type="button"
+                  onClick={() => navigateSetupView('lobby')}
+                  className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Enter Lobby
+                </button>
                 <a
                   href="#how-it-works"
                   className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
@@ -615,7 +584,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 <span>
                   {view === 'members'
                     ? 'Trip Details'
-                    : view === 'cloud'
+                    : view === 'cloud' || view === 'lobby'
                       ? 'Home'
                       : 'Welcome'}
                 </span>
@@ -626,7 +595,9 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   ? 'Step 01 of 02'
                   : view === 'members'
                     ? 'Step 02 of 02'
-                    : 'Google Sheets Sync'}
+                    : view === 'lobby'
+                      ? 'Enter Trip Lobby'
+                      : 'Cloud Sync'}
               </span>
 
               <div className="flex items-center gap-1.5 shrink-0">
@@ -709,13 +680,25 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
                 <button
                   type="button"
+                  onClick={() => {
+                    setLobbyError('');
+                    navigateSetupView('lobby');
+                  }}
+                  className="min-h-[48px] px-5 py-3 rounded-full border border-teal-200 dark:border-teal-400/30 bg-teal-50/80 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                >
+                  <KeyRound className="w-4 h-4 shrink-0" />
+                  <span>Enter Trip Lobby</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={importing}
                   className="min-h-[48px] px-5 py-3 rounded-full border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#131A26] hover:bg-slate-50 dark:hover:bg-[#192231] text-slate-800 dark:text-slate-100 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                 >
                   <FileSpreadsheet className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                   <span>
-                    {importing ? 'Reading Workbook...' : 'Import Excel (.xlsx)'}
+                    {importing ? 'Reading Workbook...' : 'Import Excel'}
                   </span>
                 </button>
 
@@ -723,7 +706,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   href="#sample-trip"
                   className="hidden sm:inline-flex min-h-[44px] px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
-                  <span>Explore Konkan Sample</span>
+                  <span>Sample</span>
                   <ArrowDown className="w-3.5 h-3.5 shrink-0" />
                 </a>
               </div>
@@ -757,22 +740,180 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </div>
             </section>
 
-            {/* Saved Trips Vault (Shown immediately for returning users) */}
-            {savedTrips.length > 0 && (
+            {/* Pending Co-Editor Invites (shown right on Home when signed in) */}
+            {pendingInvites.length > 0 && (
+              <section className="bg-teal-50/80 dark:bg-teal-500/10 rounded-2xl border border-teal-200/90 dark:border-teal-400/25 p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2 text-teal-900 dark:text-teal-200">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <h2 className="font-display text-sm sm:text-base font-bold">
+                    Pending Co-Editor {pendingInvites.length === 1 ? 'Invite' : 'Invites'}
+                  </h2>
+                </div>
+                <div className="space-y-2">
+                  {pendingInvites.map((inv) => {
+                    const isBusy = inviteBusyId === inv.tripId;
+                    return (
+                      <div
+                        key={inv.tripId}
+                        className="rounded-xl bg-white dark:bg-[#131A26] border border-teal-200/70 dark:border-teal-400/20 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-950 dark:text-white truncate">
+                            {inv.tripName}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Invited by {inv.ownerName} as Co-Editor
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={async () => {
+                              setInviteBusyId(inv.tripId);
+                              try {
+                                await onDeclineInvite(inv);
+                              } finally {
+                                setInviteBusyId(null);
+                              }
+                            }}
+                            className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-xs font-semibold text-slate-700 dark:text-slate-200"
+                          >
+                            Decline
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={async () => {
+                              setInviteBusyId(inv.tripId);
+                              try {
+                                await onAcceptInvite(inv);
+                              } finally {
+                                setInviteBusyId(null);
+                              }
+                            }}
+                            className="min-h-[38px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                          >
+                            {isBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                            <span>Accept &amp; Open</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Cloud & Local Saved Trips Vault */}
+            {(cloudTrips.length > 0 || savedTrips.length > 0) && (
               <section id="saved-trips" className="space-y-4 scroll-mt-20">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                   <div>
                     <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-                      Your Saved Trips
+                      Your Trips
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                      Stored on this device · {savedTrips.length}{' '}
-                      {savedTrips.length === 1 ? 'trip' : 'trips'} available
+                      {cloudTrips.length > 0 && (
+                        <>
+                          {cloudTrips.length} synced to cloud
+                          {savedTrips.length > 0 ? ' · ' : ''}
+                        </>
+                      )}
+                      {savedTrips.length > 0 && (
+                        <>{savedTrips.length} stored on this device</>
+                      )}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Cloud Trips */}
+                  {cloudTrips.map((saved) => {
+                    const updatedDate = saved.updatedAt
+                      ? new Date(saved.updatedAt).toLocaleDateString(undefined, {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : '';
+                    const isOwner = saved.cloud?.role === 'owner';
+                    const headCount = saved.members.reduce(
+                      (s, m) => s + m.defaultHeadcount,
+                      0,
+                    );
+
+                    return (
+                      <div
+                        key={`cloud-${saved.id}`}
+                        className="bg-white dark:bg-[#131A26] rounded-2xl border border-teal-200/80 dark:border-teal-400/20 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between gap-5 hover:border-teal-500/60 dark:hover:border-teal-400/45 transition-colors"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0 space-y-1.5">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white truncate">
+                                {saved.tripName}
+                              </h3>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/25 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
+                                <Cloud className="w-3 h-3 shrink-0" />
+                                <span>{isOwner ? 'Cloud · Owner' : 'Cloud · Co-Editor'}</span>
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                              <span>
+                                {saved.members.length}{' '}
+                                {saved.members.length === 1 ? 'lead' : 'leads'}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{headCount} heads</span>
+                              {saved.cloud?.lobbyCode && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="font-mono font-semibold text-teal-700 dark:text-teal-300">
+                                    {saved.cloud.lobbyCode}
+                                  </span>
+                                </>
+                              )}
+                              {updatedDate && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{updatedDate}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 shrink-0">
+                            {saved.currency}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-3.5 border-t border-slate-100 dark:border-white/[0.06]">
+                          <button
+                            type="button"
+                            onClick={() => onOpenTrip(saved.id, true)}
+                            className="flex-1 min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                          >
+                            <FolderOpen className="w-4 h-4 shrink-0" />
+                            <span>Open Cloud Trip</span>
+                          </button>
+                          {isOwner && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPendingDeleteTrip({ trip: saved, isCloud: true })
+                              }
+                              aria-label={`Permanently delete ${saved.tripName}`}
+                              className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors shrink-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* Local Saved Trips */}
                   {savedTrips.map((saved) => {
                     const stats = computeTripAnalytics(saved);
                     const updatedDate = saved.updatedAt
@@ -782,8 +923,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                           year: 'numeric',
                         })
                       : '';
-                    const confirming = confirmDeleteId === saved.id;
-                    const isSheetLinked = Boolean(saved.googleSheet?.spreadsheetId);
+                    const isPublishing = publishingTripId === saved.id;
 
                     return (
                       <div
@@ -796,17 +936,10 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                               <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white truncate">
                                 {saved.tripName}
                               </h3>
-                              {isSheetLinked ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/25 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
-                                  <Cloud className="w-3 h-3 shrink-0" />
-                                  <span>Google Sheet Linked</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-[10px] font-medium text-slate-600 dark:text-slate-400">
-                                  <HardDrive className="w-3 h-3 shrink-0" />
-                                  <span>Local Only</span>
-                                </span>
-                              )}
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-[10px] font-medium text-slate-600 dark:text-slate-400">
+                                <HardDrive className="w-3 h-3 shrink-0" />
+                                <span>Local Only</span>
+                              </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                               <span>
@@ -840,67 +973,37 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2 pt-3.5 border-t border-slate-100 dark:border-white/[0.06]">
-                          {confirming ? (
-                            <div className="flex items-center gap-2 w-full animate-pop-in">
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="flex-1 min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-xs font-semibold text-slate-700 dark:text-slate-200"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setConfirmDeleteId(null);
-                                  onDeleteSavedTrip(saved.id);
-                                }}
-                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
-                              >
-                                Confirm Delete
-                              </button>
-                            </div>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => onOpenTrip(saved.id)}
-                                className="flex-1 min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                              >
-                                <FolderOpen className="w-4 h-4 shrink-0" />
-                                <span>Open Trip</span>
-                              </button>
-                              {isSheetLinked && saved.googleSheet?.spreadsheetId ? (
-                                <a
-                                  href={buildCanonicalSheetUrl(saved.googleSheet.spreadsheetId)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="min-h-[44px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Open Sheet</span>
-                                </a>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={sheetBusy}
-                                  onClick={() => setPendingLinkSavedTrip(saved)}
-                                  className="min-h-[44px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 disabled:opacity-50 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                                >
-                                  <Link2 className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Link Now</span>
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(saved.id)}
-                                aria-label={`Delete ${saved.tripName}`}
-                                className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors shrink-0"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => onOpenTrip(saved.id, false)}
+                            className="flex-1 min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                          >
+                            <FolderOpen className="w-4 h-4 shrink-0" />
+                            <span>Open Trip</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isPublishing || cloudBusy}
+                            onClick={() => handlePublishLocalTrip(saved)}
+                            className="min-h-[44px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 disabled:opacity-50 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                          >
+                            {isPublishing ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                            ) : (
+                              <Cloud className="w-3.5 h-3.5 shrink-0" />
+                            )}
+                            <span>{isPublishing ? 'Syncing...' : 'Sync to Cloud'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingDeleteTrip({ trip: saved, isCloud: false })
+                            }
+                            aria-label={`Delete ${saved.tripName}`}
+                            className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center transition-colors shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
                     );
@@ -909,60 +1012,88 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </section>
             )}
 
-            {/* Compact Google Sheets Sync Bar — opens dedicated Link page */}
+            {/* Compact Live Lobby + Cloud Sync Bar */}
             <section
               id="cloud-sync"
-              className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 scroll-mt-20 space-y-3"
+              className="grid grid-cols-1 md:grid-cols-2 gap-3 scroll-mt-20"
             >
-              <div className="flex items-center justify-between gap-3">
+              {/* Join Trip Lobby (no sign-in) */}
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
-                    <Cloud className="w-4 h-4" />
+                    <KeyRound className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
                     <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white leading-tight truncate">
-                      Google Sheets Sync
+                      Join a Trip Lobby
                     </h2>
                     <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      {googleSession.hasToken
-                        ? `Linked · ${googleSession.user?.email || 'Connected'}`
-                        : googleSession.user?.email
-                          ? `Signed in · ${googleSession.user.email} (refresh sync)`
-                          : 'Not linked · Auto-sync & read-only dashboard'}
+                      Live read-only view · No sign-in required
                     </p>
                   </div>
                 </div>
-
                 <button
                   type="button"
-                  onClick={() => navigateSetupView('cloud')}
-                  className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                    googleSession.hasToken || googleSession.user
-                      ? 'border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300'
-                      : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white'
-                  }`}
+                  onClick={() => {
+                    setLobbyError('');
+                    navigateSetupView('lobby');
+                  }}
+                  className="min-h-[38px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  <span>{googleSession.hasToken || googleSession.user ? 'Manage' : 'Link Now'}</span>
+                  <span>Enter Code</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </button>
               </div>
 
-              {sheetNotice && (
-                <div
-                  className={`flex items-start gap-2 px-3 py-2.5 rounded-xl border text-xs font-medium animate-pop-in ${
-                    sheetNotice.type === 'success'
-                      ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-                      : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
-                  }`}
-                >
-                  {sheetNotice.type === 'success' ? (
-                    <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  )}
-                  <span>{sheetNotice.text}</span>
+              {/* Cloud Sync (Google Sign-In) */}
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                      <Cloud className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white leading-tight truncate">
+                        Cloud Sync
+                      </h2>
+                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {googleSession.isSignedIn
+                          ? `${googleSession.user?.email || 'Signed in'} · ${cloudTrips.length} cloud ${cloudTrips.length === 1 ? 'trip' : 'trips'}`
+                          : 'Sign in once to sync across devices'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigateSetupView('cloud')}
+                    className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                      googleSession.isSignedIn
+                        ? 'border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300'
+                        : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white'
+                    }`}
+                  >
+                    <span>{googleSession.isSignedIn ? 'Manage' : 'Sign In'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
                 </div>
-              )}
+
+                {cloudNotice && (
+                  <div
+                    className={`flex items-start gap-2 px-3 py-2 rounded-xl border text-xs font-medium animate-pop-in ${
+                      cloudNotice.type === 'success'
+                        ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                        : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+                    }`}
+                  >
+                    {cloudNotice.type === 'success' ? (
+                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    )}
+                    <span>{cloudNotice.text}</span>
+                  </div>
+                )}
+              </div>
             </section>
 
             {/* Interactive Konkan Centerpiece Showcase Card */}
@@ -1696,6 +1827,27 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 </div>
               </div>
 
+              {supportsUpi && (
+                <div>
+                  <label
+                    htmlFor="setup-lead-upi"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    3. UPI ID <span className="font-normal text-slate-400">(optional)</span>
+                  </label>
+                  <input
+                    id="setup-lead-upi"
+                    type="text"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    value={newMemberUpi}
+                    onChange={(e) => setNewMemberUpi(e.target.value)}
+                    placeholder="e.g., suresh@okaxis (can also be added later)"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
+                  />
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={handleAddMember}
@@ -1741,6 +1893,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                             {under === 0
                               ? 'Solo lead · 1 head'
                               : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
+                            {m.upiId ? ` · UPI: ${m.upiId}` : ''}
                           </span>
                         </div>
                       </div>
@@ -1780,7 +1933,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </ul>
             )}
 
-            {/* Storage & Google Sheets Live Sync Option */}
+            {/* Storage & Cloud Sync / Live Lobby Option */}
             <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/75 dark:bg-[#0E141E] p-4 sm:p-5 space-y-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -1788,7 +1941,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     Where should this trip be saved?
                   </p>
                   <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Choose on-device storage or link a live Google Sheet with a read-only <strong>Trip Dashboard</strong> front tab so clearing browser data will never lose your trip.
+                    Keep it strictly offline on this device, or sync to the cloud to access it on any device and share a live read-only <strong>Trip Lobby</strong> code.
                   </p>
                 </div>
               </div>
@@ -1796,16 +1949,16 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setNewTripSyncToSheets(false)}
+                  onClick={() => setNewTripSyncToCloud(false)}
                   className={`p-3.5 rounded-xl border text-left transition-colors flex items-start gap-2.5 ${
-                    !newTripSyncToSheets
+                    !newTripSyncToCloud
                       ? 'bg-white dark:bg-[#131A26] border-teal-600 dark:border-teal-400 ring-1 ring-teal-600/20'
                       : 'bg-white/60 dark:bg-[#131A26]/60 border-slate-200 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#131A26]'
                   }`}
                 >
                   <HardDrive
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      !newTripSyncToSheets
+                      !newTripSyncToCloud
                         ? 'text-teal-700 dark:text-teal-400'
                         : 'text-slate-400 dark:text-slate-500'
                     }`}
@@ -1822,118 +1975,175 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setNewTripSyncToSheets(true)}
+                  onClick={() => setNewTripSyncToCloud(true)}
                   className={`p-3.5 rounded-xl border text-left transition-colors flex items-start gap-2.5 ${
-                    newTripSyncToSheets
+                    newTripSyncToCloud
                       ? 'bg-white dark:bg-[#131A26] border-teal-600 dark:border-teal-400 ring-1 ring-teal-600/20'
                       : 'bg-white/60 dark:bg-[#131A26]/60 border-slate-200 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#131A26]'
                   }`}
                 >
                   <Cloud
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      newTripSyncToSheets
+                      newTripSyncToCloud
                         ? 'text-teal-700 dark:text-teal-400'
                         : 'text-slate-400 dark:text-slate-500'
                     }`}
                   />
                   <div className="min-w-0">
                     <span className="block text-xs font-bold text-slate-950 dark:text-white">
-                      Link Google Sheets (Live)
+                      Cloud Sync &amp; Live Lobby
                     </span>
                     <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Auto-sync + shareable Trip Dashboard
+                      Multi-device + read-only lobby code
                     </span>
                   </div>
                 </button>
               </div>
 
-              {newTripSyncToSheets && (
-                <div className="pt-2 border-t border-slate-200/80 dark:border-white/[0.08] space-y-3 animate-pop-in">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    {googleSession.hasToken ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>
-                          Signed in as {googleSession.user?.email || 'Google user'}
-                        </span>
+              {newTripSyncToCloud && (
+                <div className="pt-2 border-t border-slate-200/80 dark:border-white/[0.08] space-y-2.5 animate-pop-in">
+                  {googleSession.isSignedIn ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>
+                        Signed in as {googleSession.user?.email || 'Google user'}
                       </span>
-                    ) : (
+                    </span>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span className="text-xs text-slate-600 dark:text-slate-300">
-                        Connect your Google account to create &amp; link the spreadsheet:
+                        Sign in with Google to save this trip to the cloud (basic profile only):
                       </span>
-                    )}
-                    {!googleSession.hasToken && (
                       <GoogleSignInButton
                         onClick={handleWelcomeGoogleSignIn}
-                        loading={sheetBusy}
+                        loading={cloudBusy}
                         className="w-full sm:w-auto"
                       />
-                    )}
-                  </div>
-
-                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={keepLocalCopy}
-                      onChange={(e) => setKeepLocalCopy(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded accent-teal-700 dark:accent-teal-500 shrink-0"
-                    />
-                    <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      <strong>Also keep offline browser cache</strong> (recommended so edits queue offline and reload fast). Uncheck to store this trip strictly in Google Sheets with zero local browser storage.
-                    </span>
-                  </label>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
             <button
               type="submit"
-              disabled={sheetBusy}
+              disabled={cloudBusy}
               className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm"
             >
+              {cloudBusy && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>
-                {newTripSyncToSheets
-                  ? 'Create Trip & Link Google Sheet'
+                {newTripSyncToCloud
+                  ? cloudBusy
+                    ? 'Creating Cloud Trip...'
+                    : 'Create Trip & Open Live Lobby'
                   : 'Create Trip & Start Tracking'}
               </span>
-              <ArrowRight className="w-4 h-4" />
+              {!cloudBusy && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
         )}
 
-        {/* VIEW 4: DEDICATED GOOGLE SHEETS LINK & RECOVERY PAGE */}
-        {view === 'cloud' && (
-          <div
-            className={`max-w-xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-20 space-y-5 ${
-              animateView ? 'animate-fade-in-up' : ''
-            }`}
+        {/* VIEW 4: ENTER A TRIP LOBBY (No Sign-In Required) */}
+        {view === 'lobby' && (
+          <form
+            onSubmit={handleEnterLobbySubmit}
+            className="max-w-lg mx-auto pt-4 sm:pt-8 pb-16 space-y-5 animate-panel-enter"
           >
+            <div className="space-y-1.5">
+              <div className="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-3">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
+                Enter a Trip Lobby
+              </h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                Paste the Lobby code shared by your trip organizer to view the live dashboard, combined report, and your family&apos;s balance — <strong>no sign-in needed</strong>.
+              </p>
+            </div>
+
+            {lobbyError && (
+              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-rose-800 dark:text-rose-200 text-xs font-medium">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{lobbyError}</span>
+              </div>
+            )}
+
+            <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-4">
+              <div>
+                <label
+                  htmlFor="lobby-code-input"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >
+                  Lobby Code
+                </label>
+                <input
+                  id="lobby-code-input"
+                  type="text"
+                  autoFocus
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  maxLength={240}
+                  value={lobbyCodeInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setLobbyCodeInput(
+                      val.includes('lobby=') || val.includes('http')
+                        ? val
+                        : val.toUpperCase(),
+                    );
+                    setLobbyError('');
+                  }}
+                  placeholder="e.g., 7K2M-9P4X or paste link"
+                  className="w-full min-h-[52px] px-4 py-3 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-slate-50 dark:bg-[#0B0F17] font-mono text-lg font-bold tracking-[0.12em] text-center text-slate-950 dark:text-white placeholder:text-slate-400 placeholder:font-sans placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={lobbyBusy || !lobbyCodeInput.trim()}
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                {lobbyBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>{lobbyBusy ? 'Opening Lobby...' : 'Open Live Trip Lobby'}</span>
+                {!lobbyBusy && <ArrowRight className="w-4 h-4" />}
+              </button>
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed text-center">
+                Viewers see everything read-only. You can optionally sign in inside the lobby to submit your UPI ID or request Co-Editor access from the trip owner.
+              </p>
+            </div>
+          </form>
+        )}
+
+        {/* VIEW 5: CLOUD SYNC & INVITES MANAGER */}
+        {view === 'cloud' && (
+          <div className="max-w-xl mx-auto pt-4 sm:pt-8 pb-20 space-y-5 animate-panel-enter">
             <div className="space-y-1.5">
               <div className="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-3">
                 <Cloud className="w-5 h-5" />
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
-                Link Google Sheets
+                Cloud Sync &amp; Devices
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                Sign in with your Google email to link trips to your own Google Sheet, keep them auto-synced live, and share a protected read-only <strong>Trip Dashboard</strong>.
+                Sign in once with Google (basic account identity only — no Drive or Sheets access) to access your trips across devices, manage Co-Editors, and share live read-only Trip Lobbies.
               </p>
             </div>
 
-            {sheetNotice && (
+            {cloudNotice && (
               <div
                 className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium animate-pop-in ${
-                  sheetNotice.type === 'success'
+                  cloudNotice.type === 'success'
                     ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
                     : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
                 }`}
               >
-                {sheetNotice.type === 'success' ? (
+                {cloudNotice.type === 'success' ? (
                   <Check className="w-4 h-4 shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 )}
-                <span>{sheetNotice.text}</span>
+                <span>{cloudNotice.text}</span>
               </div>
             )}
 
@@ -1945,38 +2155,34 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     Google Account
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {googleSession.hasToken
-                      ? googleSession.user?.email || 'Connected to Google Drive'
-                      : 'Sign in with your email to link or restore a trip sheet.'}
+                    {googleSession.isSignedIn
+                      ? googleSession.user?.email || 'Signed in'
+                      : 'Sign in once — stays signed in until you sign out.'}
                   </p>
                 </div>
-                {googleSession.hasToken && (
+                {googleSession.isSignedIn && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/25 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 className="w-3 h-3 shrink-0" />
-                    <span>Connected</span>
+                    <span>Signed In</span>
                   </span>
                 )}
               </div>
 
-              {googleSession.hasToken ? (
+              {googleSession.isSignedIn ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={loadingDriveSheets || !googleSession.accessToken}
-                    onClick={() => {
-                      if (googleSession.accessToken) {
-                        refreshDriveSheets(googleSession.accessToken);
-                      }
-                    }}
-                    className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${
-                        loadingDriveSheets ? 'animate-spin' : ''
-                      }`}
-                    />
-                    <span>Refresh Sheets</span>
-                  </button>
+                  {onRefreshCloud && (
+                    <button
+                      type="button"
+                      disabled={loadingCloud}
+                      onClick={() => onRefreshCloud()}
+                      className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-50 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${loadingCloud ? 'animate-spin' : ''}`}
+                      />
+                      <span>Refresh Trips</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={onGoogleSignOut}
@@ -1989,146 +2195,111 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               ) : (
                 <GoogleSignInButton
                   onClick={handleWelcomeGoogleSignIn}
-                  loading={sheetBusy}
+                  loading={cloudBusy}
                   className="w-full"
                 />
               )}
             </section>
 
-            {/* Unlinked Saved Trips (quick one-tap link) */}
-            {googleSession.hasToken &&
-              savedTrips.some((st) => !st.googleSheet?.spreadsheetId) && (
-                <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-3">
-                  <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
-                    Link an Existing Saved Trip
-                  </h2>
-                  <div className="space-y-2">
-                    {savedTrips
-                      .filter((st) => !st.googleSheet?.spreadsheetId)
-                      .map((st) => (
-                        <div
-                          key={st.id}
-                          className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
-                              {st.tripName}
-                            </p>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                              {st.members.length} leads · {st.expenses.length} expenses
-                            </p>
-                          </div>
+            {/* Pending Co-Editor Invites */}
+            {googleSession.isSignedIn && pendingInvites.length > 0 && (
+              <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-teal-200/80 dark:border-teal-400/25 p-5 space-y-3">
+                <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                  Co-Editor Invites
+                </h2>
+                <div className="space-y-2">
+                  {pendingInvites.map((inv) => {
+                    const isBusy = inviteBusyId === inv.tripId;
+                    return (
+                      <div
+                        key={inv.tripId}
+                        className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                            {inv.tripName}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Invited by {inv.ownerName}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
-                            disabled={sheetBusy}
-                            onClick={() => setPendingLinkSavedTrip(st)}
-                            className="min-h-[38px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                            disabled={isBusy}
+                            onClick={async () => {
+                              setInviteBusyId(inv.tripId);
+                              try {
+                                await onDeclineInvite(inv);
+                              } finally {
+                                setInviteBusyId(null);
+                              }
+                            }}
+                            className="min-h-[36px] px-2.5 rounded-lg border border-slate-200 dark:border-white/[0.10] text-xs font-semibold text-slate-600 dark:text-slate-300"
                           >
-                            <Link2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>Link Now</span>
+                            Decline
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={async () => {
+                              setInviteBusyId(inv.tripId);
+                              try {
+                                await onAcceptInvite(inv);
+                              } finally {
+                                setInviteBusyId(null);
+                              }
+                            }}
+                            className="min-h-[36px] px-3 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+                          >
+                            Accept
                           </button>
                         </div>
-                      ))}
-                  </div>
-                </section>
-              )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
-            {/* Existing Drive Sheets & Paste URL */}
-            {googleSession.hasToken && (
-              <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-4">
+            {/* Local Trips ready to publish to cloud */}
+            {googleSession.isSignedIn && savedTrips.length > 0 && (
+              <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 space-y-3">
                 <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
-                  Open or Restore from Google Drive
+                  Sync a Local Trip to Cloud
                 </h2>
-
-                {loadingDriveSheets ? (
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-teal-700 dark:text-teal-400" />
-                    <span>Checking your Google Drive for TripLedger sheets...</span>
-                  </div>
-                ) : driveSheets.length > 0 ? (
-                  <div className="space-y-2.5">
-                    {driveSheets.map((file) => {
-                      const matchingSaved = savedTrips.find(
-                        (st) => st.googleSheet?.spreadsheetId === file.id,
-                      );
-                      const modifiedStr = file.modifiedTime
-                        ? new Date(file.modifiedTime).toLocaleDateString(
-                            undefined,
-                            { day: 'numeric', month: 'short', year: 'numeric' },
-                          )
-                        : '';
-                      return (
-                        <div
-                          key={file.id}
-                          className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate">
-                              {file.name}
-                            </p>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                              {matchingSaved ? 'Also saved locally' : 'Cloud backup available'}
-                              {modifiedStr ? ` · Updated ${modifiedStr}` : ''}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <a
-                              href={file.webViewLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Open ${file.name} in Google Sheets`}
-                              className="min-h-[36px] min-w-[36px] rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-600 dark:text-slate-300 flex items-center justify-center"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                            <button
-                              type="button"
-                              disabled={sheetBusy}
-                              onClick={() =>
-                                setPendingRestoreSheet({
-                                  spreadsheetId: file.id,
-                                  label: file.name,
-                                  matchingSavedTrip: matchingSaved,
-                                })
-                              }
-                              className="min-h-[36px] px-3 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold whitespace-nowrap"
-                            >
-                              {matchingSaved ? 'Pull & Open' : 'Restore Trip'}
-                            </button>
-                          </div>
+                <div className="space-y-2">
+                  {savedTrips.map((st) => {
+                    const isPublishing = publishingTripId === st.id;
+                    return (
+                      <div
+                        key={st.id}
+                        className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                            {st.tripName}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {st.members.length} leads · {st.expenses.length} expenses
+                          </p>
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    No TripLedger spreadsheets found in this Google Drive yet. Link a saved trip above or paste a Sheet URL below.
-                  </p>
-                )}
-
-                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.07] space-y-2">
-                  <input
-                    type="text"
-                    autoComplete="off"
-                    value={manualSheetUrl}
-                    onChange={(e) => setManualSheetUrl(e.target.value)}
-                    placeholder="Paste an existing Google Sheet link or Spreadsheet ID..."
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
-                  <button
-                    type="button"
-                    disabled={sheetBusy || !manualSheetUrl.trim()}
-                    onClick={() =>
-                      setPendingRestoreSheet({
-                        spreadsheetId: manualSheetUrl.trim(),
-                        label: 'Linked Google Sheet',
-                      })
-                    }
-                    className="w-full min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
-                  >
-                    <Link2 className="w-3.5 h-3.5" />
-                    <span>Load from Sheet URL</span>
-                  </button>
+                        <button
+                          type="button"
+                          disabled={isPublishing}
+                          onClick={() => handlePublishLocalTrip(st)}
+                          className="min-h-[38px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                        >
+                          {isPublishing ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                          ) : (
+                            <Cloud className="w-3.5 h-3.5 shrink-0" />
+                          )}
+                          <span>{isPublishing ? 'Syncing...' : 'Sync Now'}</span>
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             )}
@@ -2139,151 +2310,66 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               className="w-full min-h-[48px] px-5 py-3 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#131A26] hover:bg-slate-50 dark:hover:bg-[#192231] text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{googleSession.hasToken ? 'Done · Back to Home' : 'Back to Home'}</span>
+              <span>{googleSession.isSignedIn ? 'Done · Back to Home' : 'Back to Home'}</span>
             </button>
           </div>
         )}
       </main>
 
-      {/* Confirmation Sheet: Create New Trip + Linked 5-Tab Google Sheet */}
+      {/* Warning Confirmation Sheet: Delete Trip (Local or Cloud Hard-Delete) */}
       <BottomSheet
-        open={Boolean(pendingCreateWithSheets)}
-        onClose={() => !sheetBusy && setPendingCreateWithSheets(null)}
-        title="Create & Link Google Sheet?"
-        subtitle={
-          pendingCreateWithSheets
-            ? `${pendingCreateWithSheets.tripName} — TripLedger`
-            : ''
+        open={Boolean(pendingDeleteTrip)}
+        onClose={() => !deletingTrip && setPendingDeleteTrip(null)}
+        title={
+          pendingDeleteTrip?.isCloud
+            ? 'Permanently Delete Cloud Trip?'
+            : 'Delete Saved Trip?'
         }
+        subtitle={pendingDeleteTrip?.trip.tripName || ''}
         footer={
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              disabled={sheetBusy}
-              onClick={() => setPendingCreateWithSheets(null)}
+              disabled={deletingTrip}
+              onClick={() => setPendingDeleteTrip(null)}
               className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
             >
               Cancel
             </button>
             <button
               type="button"
-              disabled={sheetBusy}
-              onClick={confirmCreateTripWithSheet}
-              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2"
+              disabled={deletingTrip}
+              onClick={handleConfirmDeleteTrip}
+              className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2"
             >
-              {sheetBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+              {deletingTrip && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>
-                {sheetBusy ? 'Creating Sheet...' : 'Confirm & Create Sheet'}
+                {deletingTrip
+                  ? 'Deleting...'
+                  : pendingDeleteTrip?.isCloud
+                    ? 'Delete Permanently'
+                    : 'Confirm Delete'}
               </span>
             </button>
           </div>
         }
       >
-        {pendingCreateWithSheets && (
-          <div className="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            <div className="rounded-xl bg-teal-50/80 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-400/25 p-4 space-y-1.5">
-              <p className="font-semibold text-teal-950 dark:text-teal-100">
-                What will be created in your Google Drive:
-              </p>
+        {pendingDeleteTrip && (
+          <div className="rounded-xl bg-rose-50/90 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-4 space-y-2 text-xs sm:text-sm text-rose-900 dark:text-rose-100 leading-relaxed">
+            {pendingDeleteTrip.isCloud ? (
+              <>
+                <p className="font-bold">
+                  This permanently erases &ldquo;{pendingDeleteTrip.trip.tripName}&rdquo; from the database.
+                </p>
+                <p className="text-rose-800/90 dark:text-rose-200/90">
+                  All expenses, pool deposits, settlements, Co-Editor invites, UPI requests, and the live Lobby code will be wiped immediately and cannot be recovered. Consider exporting Excel (.xlsx) first.
+                </p>
+              </>
+            ) : (
               <p>
-                A formatted spreadsheet named{' '}
-                <strong>
-                  &ldquo;{pendingCreateWithSheets.tripName} — TripLedger&rdquo;
-                </strong>{' '}
-                opening on a protected read-only <strong>Trip Dashboard</strong> front tab (live KPIs, Who Pays Whom, member balances, categories &amp; recent bills) plus the 5 data tabs: Settings, Pool Contributions, Common Expense Log, Expense &amp; Summary, and Settlement &amp; Live Report.
+                This permanently removes &ldquo;{pendingDeleteTrip.trip.tripName}&rdquo; and all its expenses from this device. Consider exporting Excel (.xlsx) first.
               </p>
-              <p>
-                Future expenses, pool deposits, member changes, and settlements will sync live to that spreadsheet while signed in.
-              </p>
-            </div>
-          </div>
-        )}
-      </BottomSheet>
-
-      {/* Confirmation Sheet: Link Existing Saved Trip to a New Google Sheet */}
-      <BottomSheet
-        open={Boolean(pendingLinkSavedTrip)}
-        onClose={() => !sheetBusy && setPendingLinkSavedTrip(null)}
-        title="Create & Link Google Sheet?"
-        subtitle={pendingLinkSavedTrip ? pendingLinkSavedTrip.tripName : ''}
-        footer={
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              disabled={sheetBusy}
-              onClick={() => setPendingLinkSavedTrip(null)}
-              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={sheetBusy}
-              onClick={confirmLinkSavedTripToSheet}
-              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2"
-            >
-              {sheetBusy && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>
-                {sheetBusy ? 'Creating & Syncing...' : 'Confirm & Link Sheet'}
-              </span>
-            </button>
-          </div>
-        }
-      >
-        {pendingLinkSavedTrip && (
-          <div className="rounded-xl bg-teal-50/80 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-400/25 p-4 space-y-1.5 text-xs sm:text-sm text-teal-950 dark:text-teal-100 leading-relaxed">
-            <p className="font-semibold">
-              Create &ldquo;{pendingLinkSavedTrip.tripName} — TripLedger&rdquo; in Google Sheets?
-            </p>
-            <p className="text-teal-900/90 dark:text-teal-200/90">
-              All {pendingLinkSavedTrip.members.length} leads, {pendingLinkSavedTrip.poolDeposits.length} pool deposits, and {pendingLinkSavedTrip.expenses.length} expenses will be written into a live Google Sheet opening on the read-only <strong>Trip Dashboard</strong> front tab plus 5 automated data tabs, synced continuously.
-            </p>
-          </div>
-        )}
-      </BottomSheet>
-
-      {/* Confirmation Sheet: Restore / Pull Trip from Google Sheet */}
-      <BottomSheet
-        open={Boolean(pendingRestoreSheet)}
-        onClose={() => !sheetBusy && setPendingRestoreSheet(null)}
-        title="Restore Trip from Google Sheet?"
-        subtitle={pendingRestoreSheet?.label || ''}
-        footer={
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              disabled={sheetBusy}
-              onClick={() => setPendingRestoreSheet(null)}
-              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={sheetBusy}
-              onClick={confirmRestoreFromGoogleSheet}
-              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2"
-            >
-              {sheetBusy && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>
-                {sheetBusy ? 'Loading Sheet...' : 'Confirm & Open Trip'}
-              </span>
-            </button>
-          </div>
-        }
-      >
-        {pendingRestoreSheet && (
-          <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200 dark:border-white/[0.08] p-4 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-            <p className="font-semibold">
-              {pendingRestoreSheet.matchingSavedTrip
-                ? `Pull the latest data from "${pendingRestoreSheet.label}" into your app?`
-                : `Import "${pendingRestoreSheet.label}" and enable live Google Sheets sync?`}
-            </p>
-            <p className="text-slate-600 dark:text-slate-400">
-              {pendingRestoreSheet.matchingSavedTrip
-                ? 'This refreshes your local copy with the spreadsheet’s current Settings, Pool Contributions, Expense Log, and Settlements.'
-                : 'This reads the TripLedger spreadsheet from your Google account (including older 5-tab sheets, automatically upgrading them with the read-only Trip Dashboard front tab on sync) and opens it with continuous sync linked.'}
-            </p>
+            )}
           </div>
         )}
       </BottomSheet>

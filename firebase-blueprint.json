@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "Trip": {
+      "title": "Trip",
+      "description": "Shared or cloud-synced trip ledger document. Contains no user emails; PII is isolated in subcollections.",
+      "type": "object",
+      "properties": {
+        "tripName": { "type": "string", "description": "Display name of the trip (1-100 chars)." },
+        "currency": { "type": "string", "description": "Currency symbol or code, e.g. INR symbol (1-10 chars)." },
+        "ownerId": { "type": "string", "description": "Immutable Firebase Auth UID of the trip owner." },
+        "ownerName": { "type": "string", "description": "Display name of the trip owner (1-80 chars)." },
+        "members": { "type": "array", "description": "Bounded list (1-20) of group/family leads with optional UPI ID and verification flag." },
+        "categories": { "type": "array", "description": "Bounded list (<=40) of expense category names." },
+        "lobbyCode": { "type": "string", "description": "Short unguessable alphanumeric lobby code (6-12 chars)." },
+        "lobbyEnabled": { "type": "boolean", "description": "Whether unauthenticated read-only lobby viewing is active." },
+        "showUpiInLobby": { "type": "boolean", "description": "Whether verified optional UPI IDs are shown in the shared lobby for INR trips." },
+        "editorIds": { "type": "array", "description": "Bounded list (<=15) of Firebase Auth UIDs granted Co-Editor access." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp (immutable)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last modification timestamp." }
+      },
+      "required": [
+        "tripName",
+        "currency",
+        "ownerId",
+        "ownerName",
+        "members",
+        "categories",
+        "lobbyCode",
+        "lobbyEnabled",
+        "showUpiInLobby",
+        "editorIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LobbyLookup": {
+      "title": "LobbyLookup",
+      "description": "Public exact-code lookup mapping a lobby code to its tripId without allowing enumeration.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string", "description": "Target trip document ID (immutable)." },
+        "enabled": { "type": "boolean", "description": "Matches parent trip lobbyEnabled flag." },
+        "ownerId": { "type": "string", "description": "Owner Firebase Auth UID (immutable)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp." }
+      },
+      "required": ["tripId", "enabled", "ownerId", "updatedAt"]
+    },
+    "TripExpense": {
+      "title": "TripExpense",
+      "description": "Single trip expense entry inside /trips/{tripId}/expenses.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "paidBy": { "type": "string" },
+        "notes": { "type": "string" },
+        "isPartialSplit": { "type": "boolean" },
+        "partialHeads": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "category", "description", "amount", "paidBy", "notes", "isPartialSplit", "partialHeads", "updatedAt"]
+    },
+    "PoolDeposit": {
+      "title": "PoolDeposit",
+      "description": "Single common pool deposit entry inside /trips/{tripId}/deposits.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "memberId": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string" },
+        "notes": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "memberId", "amount", "paymentMode", "notes", "updatedAt"]
+    },
+    "SettledTransfer": {
+      "title": "SettledTransfer",
+      "description": "Single settled transfer record inside /trips/{tripId}/settlements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fromId": { "type": "string" },
+        "toId": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string" },
+        "datePaid": { "type": "string" },
+        "remarks": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fromId", "toId", "amount", "paymentMode", "datePaid", "remarks", "updatedAt"]
+    },
+    "EditorProfile": {
+      "title": "EditorProfile",
+      "description": "Private profile for an approved Co-Editor (email isolated from public lobby).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "ownerId", "addedAt"]
+    },
+    "EditorInvite": {
+      "title": "EditorInvite",
+      "description": "Direct email invite created by the trip owner.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "ownerId", "createdAt"]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Inbox pointer allowing an invited Google user to discover pending Co-Editor invites.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "tripName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "lobbyCode": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tripId", "tripName", "ownerName", "lobbyCode", "ownerId", "createdAt"]
+    },
+    "EditRequest": {
+      "title": "EditRequest",
+      "description": "Signed-in lobby visitor request to become a Co-Editor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "status", "createdAt", "updatedAt"]
+    },
+    "UpiRequest": {
+      "title": "UpiRequest",
+      "description": "Optional UPI ID submission from a signed-in lobby member awaiting owner verification.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "upiId": { "type": "string" },
+        "submittedByUid": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "submittedByEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "memberId",
+        "memberName",
+        "upiId",
+        "submittedByUid",
+        "submittedByName",
+        "submittedByEmail",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Shared trip ledger metadata and bounded member/category configuration."
+    },
+    "/lobbies/{lobbyCode}": {
+      "schema": { "$ref": "#/entities/LobbyLookup" },
+      "description": "Public exact-code lookup document mapping lobbyCode to tripId."
+    },
+    "/trips/{tripId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/TripExpense" },
+      "description": "Individual trip expense documents."
+    },
+    "/trips/{tripId}/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/PoolDeposit" },
+      "description": "Common pool deposit documents."
+    },
+    "/trips/{tripId}/settlements/{settlementId}": {
+      "schema": { "$ref": "#/entities/SettledTransfer" },
+      "description": "Settled transfer documents."
+    },
+    "/trips/{tripId}/editorProfiles/{editorUid}": {
+      "schema": { "$ref": "#/entities/EditorProfile" },
+      "description": "Private Co-Editor email/name profiles readable only by owner and self."
+    },
+    "/trips/{tripId}/invites/{emailLower}": {
+      "schema": { "$ref": "#/entities/EditorInvite" },
+      "description": "Pending direct email invites created by the trip owner."
+    },
+    "/userInvites/{emailLower}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/UserInvite" },
+      "description": "User invite inbox scoped strictly to the verified recipient email."
+    },
+    "/trips/{tripId}/editRequests/{requesterUid}": {
+      "schema": { "$ref": "#/entities/EditRequest" },
+      "description": "Lobby requests for Co-Editor access awaiting owner approval."
+    },
+    "/trips/{tripId}/upiRequests/{memberId}": {
+      "schema": { "$ref": "#/entities/UpiRequest" },
+      "description": "Optional UPI ID submissions from lobby members awaiting owner approval."
+    }
+  }
+}
