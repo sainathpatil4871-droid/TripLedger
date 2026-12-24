@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Loader2,
   Minus,
   Plus,
   Receipt,
@@ -21,8 +22,8 @@ import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 interface ExpensesTabProps {
   trip: TripState;
   analytics: TripAnalytics;
-  onSaveExpense: (expense: TripExpense) => void;
-  onDeleteExpense: (id: string) => void;
+  onSaveExpense: (expense: TripExpense) => Promise<void> | void;
+  onDeleteExpense: (id: string) => Promise<void> | void;
   onAddCategory?: (category: string) => void;
   openAddRequest: boolean;
   onConsumeAddRequest: () => void;
@@ -54,6 +55,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [partialHeads, setPartialHeads] = useState<Record<string, number>>({});
   const [formError, setFormError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const activeCategoryFilter =
     categoryFilter === 'ALL' || trip.categories.includes(categoryFilter)
@@ -154,17 +156,18 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     }, 0);
   }, [isPartialSplit, partialHeads, trip.members]);
 
-  const parsedNumericAmount = Number(amount) || 0;
+  const parsedNumericAmount = Number(amount.trim().replace(/,/g, '')) || 0;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitExpense = async () => {
+    if (saving) return;
     const cleanDesc = description.trim();
-    const amt = round2(Number(amount));
+    const cleanAmtStr = amount.trim().replace(/,/g, '');
+    const amt = round2(Number(cleanAmtStr));
     if (!cleanDesc) {
       setFormError('Enter a short description for this expense.');
       return;
     }
-    if (!Number.isFinite(amt) || amt <= 0) {
+    if (!cleanAmtStr || !Number.isFinite(amt) || amt <= 0) {
       setFormError('Enter a valid expense amount greater than 0.');
       return;
     }
@@ -191,22 +194,35 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       return;
     }
 
-    if (isCustomEntry && customCatInput.trim() && onAddCategory) {
-      onAddCategory(customCatInput.trim());
+    setFormError('');
+    setSaving(true);
+    try {
+      await onSaveExpense({
+        id: editingId ?? createId('exp'),
+        date: date || todayISO(),
+        category: chosenCategory,
+        description: cleanDesc,
+        amount: amt,
+        paidBy: paidBy || 'Common Pool',
+        notes: notes.trim(),
+        isPartialSplit,
+        partialHeads: partialMap,
+      });
+      setSheetOpen(false);
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Could not save expense. Please check your connection and try again.',
+      );
+    } finally {
+      setSaving(false);
     }
+  };
 
-    onSaveExpense({
-      id: editingId ?? createId('exp'),
-      date: date || todayISO(),
-      category: chosenCategory,
-      description: cleanDesc,
-      amount: amt,
-      paidBy,
-      notes: notes.trim(),
-      isPartialSplit,
-      partialHeads: partialMap,
-    });
-    setSheetOpen(false);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitExpense();
   };
 
   const handlePartialDelta = (memberId: string, maxHeads: number, delta: number) => {
@@ -342,7 +358,9 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       {/* Add / Edit Expense Bottom Sheet */}
       <BottomSheet
         open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={() => {
+          if (!saving) setSheetOpen(false);
+        }}
         title={editingId ? 'Edit Expense' : 'Add Trip Expense'}
         subtitle={
           isPartialSplit
@@ -354,9 +372,10 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
             {editingId && !confirmDelete && (
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setConfirmDelete(true)}
                 aria-label="Delete expense"
-                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 flex items-center justify-center transition-colors"
+                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 disabled:opacity-50 text-rose-700 dark:text-rose-400 flex items-center justify-center transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -365,29 +384,50 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               <div className="flex items-center gap-2 w-full animate-pop-in">
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => setConfirmDelete(false)}
-                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] disabled:opacity-50 text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    onDeleteExpense(editingId);
-                    setSheetOpen(false);
+                  disabled={saving}
+                  onClick={async () => {
+                    setSaving(true);
+                    setFormError('');
+                    try {
+                      await onDeleteExpense(editingId);
+                      setSheetOpen(false);
+                    } catch (err) {
+                      setFormError(
+                        err instanceof Error ? err.message : 'Could not delete expense.',
+                      );
+                    } finally {
+                      setSaving(false);
+                    }
                   }}
-                  className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                  className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-2"
                 >
-                  Confirm Delete
+                  {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{saving ? 'Deleting...' : 'Confirm Delete'}</span>
                 </button>
               </div>
             ) : (
               <button
-                type="submit"
-                form="expense-sheet-form"
-                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold transition-colors"
+                type="button"
+                disabled={saving}
+                onClick={() => void submitExpense()}
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2"
               >
-                {editingId ? 'Save Changes' : 'Save Expense'}
+                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>
+                  {saving
+                    ? 'Saving...'
+                    : editingId
+                      ? 'Save Changes'
+                      : 'Save Expense'}
+                </span>
               </button>
             )}
           </div>
@@ -395,6 +435,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       >
         <form
           id="expense-sheet-form"
+          noValidate
           onSubmit={handleSubmit}
           autoComplete="off"
           className="space-y-4"

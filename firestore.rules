@@ -460,7 +460,8 @@ service cloud.firestore {
       // Expenses
       // -----------------------------------------------------------------------
       match /expenses/{expenseId} {
-        allow read: if isValidId(tripId) && isValidId(expenseId) && canReadTrip(tripId);
+        allow get: if isValidId(tripId) && isValidId(expenseId) && canReadTrip(tripId);
+        allow list: if isValidId(tripId) && canReadTrip(tripId);
         allow create, update: if isValidId(tripId) && isValidId(expenseId)
           && canEditTrip(tripId)
           && isValidExpense(request.resource.data)
@@ -472,7 +473,8 @@ service cloud.firestore {
       // Common Pool Deposits
       // -----------------------------------------------------------------------
       match /deposits/{depositId} {
-        allow read: if isValidId(tripId) && isValidId(depositId) && canReadTrip(tripId);
+        allow get: if isValidId(tripId) && isValidId(depositId) && canReadTrip(tripId);
+        allow list: if isValidId(tripId) && canReadTrip(tripId);
         allow create, update: if isValidId(tripId) && isValidId(depositId)
           && canEditTrip(tripId)
           && isValidDeposit(request.resource.data)
@@ -484,7 +486,8 @@ service cloud.firestore {
       // Settled Transfers
       // -----------------------------------------------------------------------
       match /settlements/{settlementId} {
-        allow read: if isValidId(tripId) && isValidId(settlementId) && canReadTrip(tripId);
+        allow get: if isValidId(tripId) && isValidId(settlementId) && canReadTrip(tripId);
+        allow list: if isValidId(tripId) && canReadTrip(tripId);
         allow create, update: if isValidId(tripId) && isValidId(settlementId)
           && canEditTrip(tripId)
           && isValidSettlement(request.resource.data)

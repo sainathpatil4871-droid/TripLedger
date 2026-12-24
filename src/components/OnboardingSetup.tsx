@@ -145,6 +145,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
     isCloud: boolean;
   } | null>(null);
   const [deletingTrip, setDeletingTrip] = useState(false);
+  const [deleteTripError, setDeleteTripError] = useState('');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [animateView, setAnimateView] = useState(false);
@@ -414,15 +415,17 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const handleConfirmDeleteTrip = async () => {
     if (!pendingDeleteTrip) return;
     setDeletingTrip(true);
+    setDeleteTripError('');
     try {
       await onDeleteSavedTrip(pendingDeleteTrip.trip.id, pendingDeleteTrip.isCloud);
       setPendingDeleteTrip(null);
     } catch (err) {
+      const msg = formatGoogleAuthError(err);
+      setDeleteTripError(msg);
       setCloudNotice({
         type: 'error',
-        text: formatGoogleAuthError(err),
+        text: msg,
       });
-      setPendingDeleteTrip(null);
     } finally {
       setDeletingTrip(false);
     }
@@ -501,13 +504,6 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                     My Trips
                   </a>
                 )}
-                <button
-                  type="button"
-                  onClick={() => navigateSetupView('lobby')}
-                  className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
-                >
-                  Enter Lobby
-                </button>
                 <a
                   href="#how-it-works"
                   className="hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap shrink-0"
@@ -529,8 +525,34 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 </button>
               </nav>
 
-              {/* Right Group: Theme Toggle + Primary CTA */}
+              {/* Right Group: Cloud Sync + Theme Toggle + Primary CTA */}
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => navigateSetupView('cloud')}
+                  aria-label="Cloud Sync and Devices"
+                  title={
+                    googleSession.isSignedIn
+                      ? `Cloud Sync (${googleSession.user?.email || 'Signed in'})`
+                      : 'Sign in for Cloud Sync'
+                  }
+                  className={`relative h-10 px-3 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    googleSession.isSignedIn
+                      ? 'border-teal-200 dark:border-teal-400/30 bg-teal-50/80 dark:bg-teal-500/12 text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-500/20'
+                      : 'border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <Cloud className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">
+                    {googleSession.isSignedIn ? 'Cloud' : 'Sign In'}
+                  </span>
+                  {googleSession.isSignedIn && (
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
+                    />
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={() => onToggleTheme()}
@@ -639,6 +661,23 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
           <div className="mb-6 flex items-start gap-2.5 p-4 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-rose-800 dark:text-rose-200 text-xs font-medium">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {cloudNotice && view === 'welcome' && (
+          <div
+            className={`mb-6 flex items-start gap-2.5 p-4 rounded-xl border text-xs font-medium animate-pop-in ${
+              cloudNotice.type === 'success'
+                ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+            }`}
+          >
+            {cloudNotice.type === 'success' ? (
+              <Check className="w-4 h-4 shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            )}
+            <span>{cloudNotice.text}</span>
           </div>
         )}
 
@@ -1012,89 +1051,6 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </section>
             )}
 
-            {/* Compact Live Lobby + Cloud Sync Bar */}
-            <section
-              id="cloud-sync"
-              className="grid grid-cols-1 md:grid-cols-2 gap-3 scroll-mt-20"
-            >
-              {/* Join Trip Lobby (no sign-in) */}
-              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
-                    <KeyRound className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white leading-tight truncate">
-                      Join a Trip Lobby
-                    </h2>
-                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      Live read-only view · No sign-in required
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLobbyError('');
-                    navigateSetupView('lobby');
-                  }}
-                  className="min-h-[38px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                >
-                  <span>Enter Code</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                </button>
-              </div>
-
-              {/* Cloud Sync (Google Sign-In) */}
-              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
-                      <Cloud className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white leading-tight truncate">
-                        Cloud Sync
-                      </h2>
-                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {googleSession.isSignedIn
-                          ? `${googleSession.user?.email || 'Signed in'} · ${cloudTrips.length} cloud ${cloudTrips.length === 1 ? 'trip' : 'trips'}`
-                          : 'Sign in once to sync across devices'}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateSetupView('cloud')}
-                    className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                      googleSession.isSignedIn
-                        ? 'border border-teal-200 dark:border-teal-400/30 bg-teal-50/70 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-800 dark:text-teal-300'
-                        : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white'
-                    }`}
-                  >
-                    <span>{googleSession.isSignedIn ? 'Manage' : 'Sign In'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </button>
-                </div>
-
-                {cloudNotice && (
-                  <div
-                    className={`flex items-start gap-2 px-3 py-2 rounded-xl border text-xs font-medium animate-pop-in ${
-                      cloudNotice.type === 'success'
-                        ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-                        : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
-                    }`}
-                  >
-                    {cloudNotice.type === 'success' ? (
-                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    ) : (
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    )}
-                    <span>{cloudNotice.text}</span>
-                  </div>
-                )}
-              </div>
-            </section>
 
             {/* Interactive Konkan Centerpiece Showcase Card */}
             <section
@@ -2319,7 +2275,12 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       {/* Warning Confirmation Sheet: Delete Trip (Local or Cloud Hard-Delete) */}
       <BottomSheet
         open={Boolean(pendingDeleteTrip)}
-        onClose={() => !deletingTrip && setPendingDeleteTrip(null)}
+        onClose={() => {
+          if (!deletingTrip) {
+            setDeleteTripError('');
+            setPendingDeleteTrip(null);
+          }
+        }}
         title={
           pendingDeleteTrip?.isCloud
             ? 'Permanently Delete Cloud Trip?'
@@ -2331,7 +2292,10 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
             <button
               type="button"
               disabled={deletingTrip}
-              onClick={() => setPendingDeleteTrip(null)}
+              onClick={() => {
+                setDeleteTripError('');
+                setPendingDeleteTrip(null);
+              }}
               className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
             >
               Cancel
@@ -2355,21 +2319,28 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
         }
       >
         {pendingDeleteTrip && (
-          <div className="rounded-xl bg-rose-50/90 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-4 space-y-2 text-xs sm:text-sm text-rose-900 dark:text-rose-100 leading-relaxed">
-            {pendingDeleteTrip.isCloud ? (
-              <>
-                <p className="font-bold">
-                  This permanently erases &ldquo;{pendingDeleteTrip.trip.tripName}&rdquo; from the database.
-                </p>
-                <p className="text-rose-800/90 dark:text-rose-200/90">
-                  All expenses, pool deposits, settlements, Co-Editor invites, UPI requests, and the live Lobby code will be wiped immediately and cannot be recovered. Consider exporting Excel (.xlsx) first.
-                </p>
-              </>
-            ) : (
-              <p>
-                This permanently removes &ldquo;{pendingDeleteTrip.trip.tripName}&rdquo; and all its expenses from this device. Consider exporting Excel (.xlsx) first.
-              </p>
+          <div className="space-y-3">
+            {deleteTripError && (
+              <div className="p-3 rounded-xl bg-rose-100 dark:bg-rose-500/20 border border-rose-300 dark:border-rose-500/40 text-xs font-medium text-rose-900 dark:text-rose-100">
+                {deleteTripError}
+              </div>
             )}
+            <div className="rounded-xl bg-rose-50/90 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-4 space-y-2 text-xs sm:text-sm text-rose-900 dark:text-rose-100 leading-relaxed">
+              {pendingDeleteTrip.isCloud ? (
+                <>
+                  <p className="font-bold">
+                    This permanently erases &ldquo;{pendingDeleteTrip.trip.tripName}&rdquo; from the database.
+                  </p>
+                  <p className="text-rose-800/90 dark:text-rose-200/90">
+                    All expenses, pool deposits, settlements, Co-Editor invites, UPI requests, and the live Lobby code will be wiped immediately and cannot be recovered. Consider exporting Excel (.xlsx) first.
+                  </p>
+                </>
+              ) : (
+                <p>
+                  This permanently removes &ldquo;{pendingDeleteTrip.trip.tripName}&rdquo; and all its expenses from this device. Consider exporting Excel (.xlsx) first.
+                </p>
+              )}
+            </div>
           </div>
         )}
       </BottomSheet>

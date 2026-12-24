@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, Wallet } from 'lucide-react';
+import { Loader2, Plus, Trash2, Wallet } from 'lucide-react';
 import {
   PAYMENT_MODES,
   PoolDeposit,
@@ -13,8 +13,8 @@ import { BottomSheet } from './BottomSheet';
 interface PoolDepositsTabProps {
   trip: TripState;
   analytics: TripAnalytics;
-  onSaveDeposit: (deposit: PoolDeposit) => void;
-  onDeleteDeposit: (id: string) => void;
+  onSaveDeposit: (deposit: PoolDeposit) => Promise<void> | void;
+  onDeleteDeposit: (id: string) => Promise<void> | void;
 }
 
 export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
@@ -32,6 +32,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const memberNameById = useMemo(() => {
     const map: Record<string, string> = {};
@@ -69,27 +70,45 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
     setSheetOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitDeposit = async () => {
+    if (saving) return;
     if (!memberId) {
       setFormError('Select a member for this pool deposit.');
       return;
     }
-    const amt = round2(Number(amount));
-    if (!Number.isFinite(amt) || amt <= 0) {
+    const cleanAmtStr = amount.trim().replace(/,/g, '');
+    const amt = round2(Number(cleanAmtStr));
+    if (!cleanAmtStr || !Number.isFinite(amt) || amt <= 0) {
       setFormError('Enter a valid deposit amount greater than 0.');
       return;
     }
 
-    onSaveDeposit({
-      id: editingId ?? createId('dep'),
-      memberId,
-      amount: amt,
-      paymentMode,
-      date: date || todayISO(),
-      notes: notes.trim(),
-    });
-    setSheetOpen(false);
+    setFormError('');
+    setSaving(true);
+    try {
+      await onSaveDeposit({
+        id: editingId ?? createId('dep'),
+        memberId,
+        amount: amt,
+        paymentMode,
+        date: date || todayISO(),
+        notes: notes.trim(),
+      });
+      setSheetOpen(false);
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Could not save deposit. Please try again.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitDeposit();
   };
 
   const utilizationPct =
@@ -232,7 +251,9 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
       {/* Add / Edit Deposit Sheet */}
       <BottomSheet
         open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={() => {
+          if (!saving) setSheetOpen(false);
+        }}
         title={editingId ? 'Edit Pool Deposit' : 'Add Pool Deposit'}
         subtitle="Record money contributed to the shared Common Pool"
         footer={
@@ -240,9 +261,10 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
             {editingId && !confirmDelete && (
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setConfirmDelete(true)}
                 aria-label="Delete deposit"
-                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 flex items-center justify-center"
+                className="min-h-[48px] min-w-[48px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 disabled:opacity-50 text-rose-700 dark:text-rose-400 flex items-center justify-center"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -251,29 +273,50 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
               <div className="flex items-center gap-2 w-full animate-pop-in">
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => setConfirmDelete(false)}
-                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] disabled:opacity-50 text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    onDeleteDeposit(editingId);
-                    setSheetOpen(false);
+                  disabled={saving}
+                  onClick={async () => {
+                    setSaving(true);
+                    setFormError('');
+                    try {
+                      await onDeleteDeposit(editingId);
+                      setSheetOpen(false);
+                    } catch (err) {
+                      setFormError(
+                        err instanceof Error ? err.message : 'Could not delete deposit.',
+                      );
+                    } finally {
+                      setSaving(false);
+                    }
                   }}
-                  className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                  className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-2"
                 >
-                  Confirm Delete
+                  {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{saving ? 'Deleting...' : 'Confirm Delete'}</span>
                 </button>
               </div>
             ) : (
               <button
-                type="submit"
-                form="deposit-sheet-form"
-                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold"
+                type="button"
+                disabled={saving}
+                onClick={() => void submitDeposit()}
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
-                {editingId ? 'Save Deposit' : 'Add Pool Deposit'}
+                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>
+                  {saving
+                    ? 'Saving...'
+                    : editingId
+                      ? 'Save Deposit'
+                      : 'Add Pool Deposit'}
+                </span>
               </button>
             )}
           </div>
@@ -281,6 +324,7 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
       >
         <form
           id="deposit-sheet-form"
+          noValidate
           onSubmit={handleSubmit}
           autoComplete="off"
           className="space-y-4"

@@ -519,11 +519,9 @@ export function subscribeActiveCloudTrip(
         callbacks.onExpenses(items);
       },
       (err) => {
-        if (!err.message.toLowerCase().includes('permission')) {
-          callbacks.onError(
-            handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/expenses`),
-          );
-        }
+        callbacks.onError(
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/expenses`),
+        );
       },
     ),
   );
@@ -547,11 +545,9 @@ export function subscribeActiveCloudTrip(
         callbacks.onDeposits(items);
       },
       (err) => {
-        if (!err.message.toLowerCase().includes('permission')) {
-          callbacks.onError(
-            handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/deposits`),
-          );
-        }
+        callbacks.onError(
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/deposits`),
+        );
       },
     ),
   );
@@ -575,11 +571,9 @@ export function subscribeActiveCloudTrip(
         callbacks.onSettlements(items);
       },
       (err) => {
-        if (!err.message.toLowerCase().includes('permission')) {
-          callbacks.onError(
-            handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/settlements`),
-          );
-        }
+        callbacks.onError(
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/settlements`),
+        );
       },
     ),
   );
@@ -1186,37 +1180,81 @@ export async function deleteCloudTripPermanently(
     'upiRequests',
   ] as const;
 
-  const refsToDelete: Array<ReturnType<typeof doc>> = [];
-
   try {
-    // 1. Collect all subcollection documents BEFORE deleting parent trip doc
-    // (so Firestore Master Gate isTripOwner(tripId) stays valid for every delete!)
-    for (const sub of subcollections) {
-      const snap = await getDocs(collection(db, 'trips', tripId, sub));
-      for (const d of snap.docs) {
-        refsToDelete.push(d.ref);
-        if (sub === 'invites') {
-          refsToDelete.push(doc(db, 'userInvites', d.id, 'trips', tripId));
+    // 0. Check parent trip doc first; resolve live lobbyCode if caller didn't pass one
+    const tripRef = doc(db, 'trips', tripId);
+    const tripSnap = await getDoc(tripRef);
+    const resolvedLobbyCode = normalizeLobbyCode(
+      lobbyCode || (tripSnap.exists() ? String(tripSnap.data().lobbyCode || '') : ''),
+    );
+
+    if (!tripSnap.exists()) {
+      // Trip doc was already deleted elsewhere — best-effort cleanup of lobby pointer only
+      if (resolvedLobbyCode && isValidLobbyCodeFormat(resolvedLobbyCode)) {
+        try {
+          await deleteDoc(doc(db, 'lobbies', resolvedLobbyCode));
+        } catch {
+          // Already removed or rotated
         }
       }
+      return;
     }
 
-    // Delete subcollection docs in bounded batches
-    for (let i = 0; i < refsToDelete.length; i += 400) {
-      const batch = writeBatch(db);
-      for (const r of refsToDelete.slice(i, i + 400)) {
-        batch.delete(r);
+    // 1. Delete all subcollection documents BEFORE deleting parent trip doc
+    // (so Firestore Master Gate isTripOwner(tripId) stays valid for every delete!)
+    const inviteEmails: string[] = [];
+    const refsToDelete: Array<ReturnType<typeof doc>> = [];
+
+    for (const sub of subcollections) {
+      let hasMore = true;
+      while (hasMore) {
+        const snap = await getDocs(query(collection(db, 'trips', tripId, sub), limit(400)));
+        if (snap.empty) {
+          hasMore = false;
+          break;
+        }
+        for (const d of snap.docs) {
+          refsToDelete.push(d.ref);
+          if (sub === 'invites') {
+            inviteEmails.push(d.id);
+          }
+        }
+        // Delete immediately in bounded batches to keep memory flat
+        for (let i = 0; i < refsToDelete.length; i += 400) {
+          const batch = writeBatch(db);
+          for (const r of refsToDelete.slice(i, i + 400)) {
+            batch.delete(r);
+          }
+          await batch.commit();
+        }
+        refsToDelete.length = 0;
+        hasMore = snap.size === 400;
       }
-      await batch.commit();
     }
 
-    // 2. Finally delete lobby lookup doc + parent /trips/{tripId}
-    const finalBatch = writeBatch(db);
-    if (lobbyCode) {
-      finalBatch.delete(doc(db, 'lobbies', normalizeLobbyCode(lobbyCode)));
+    // 2. Best-effort cleanup of secondary userInvites inbox pointers.
+    // Note: Owner cannot `get` a recipient's userInvites doc, so each delete runs
+    // outside the atomic batch so an already-accepted/deleted inbox doc never aborts trip deletion.
+    for (const emailLower of inviteEmails) {
+      try {
+        await deleteDoc(doc(db, 'userInvites', emailLower, 'trips', tripId));
+      } catch {
+        // Recipient already accepted/declined or doc was removed
+      }
     }
-    finalBatch.delete(doc(db, 'trips', tripId));
-    await finalBatch.commit();
+
+    // 3. Best-effort cleanup of lobby lookup doc (kept separate so a rotated/missing
+    // lobby doc can never cause resource.data.ownerId to abort deleting /trips/{tripId}).
+    if (resolvedLobbyCode && isValidLobbyCodeFormat(resolvedLobbyCode)) {
+      try {
+        await deleteDoc(doc(db, 'lobbies', resolvedLobbyCode));
+      } catch {
+        // Lobby doc already rotated or removed
+      }
+    }
+
+    // 4. Finally delete parent /trips/{tripId}
+    await deleteDoc(tripRef);
   } catch (err) {
     throw handleFirestoreError(err, OperationType.DELETE, `trips/${tripId}`);
   }

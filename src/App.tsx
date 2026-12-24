@@ -69,7 +69,10 @@ import {
   subscribeGoogleAuthState,
 } from './utils/googleAuth';
 import {
+  clearActiveCloudSession,
+  loadActiveSession,
   loadTripsVault,
+  saveActiveSession,
   saveTripsVault,
   saveTripsVaultSync,
   StoredTripsVault,
@@ -148,8 +151,13 @@ export default function App() {
     trips: [],
     activeTripId: null,
   });
-  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>('overview');
-  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
+  const initialSessionRef = useRef(loadActiveSession());
+  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>(
+    () => initialSessionRef.current.activeTab,
+  );
+  const [selectedMemberId, setSelectedMemberId] = useState<string>(
+    () => initialSessionRef.current.selectedMemberId,
+  );
   const [openAddExpenseRequest, setOpenAddExpenseRequest] = useState(false);
   const [toastNotice, setToastNotice] = useState<{
     text: string;
@@ -166,9 +174,13 @@ export default function App() {
   const [cloudTrips, setCloudTrips] = useState<TripState[]>([]);
   const [pendingInvites, setPendingInvites] = useState<UserInviteSummary[]>([]);
   const [loadingCloud, setLoadingCloud] = useState(false);
-  const [activeCloudTripId, setActiveCloudTripId] = useState<string | null>(null);
+  const [activeCloudTripId, setActiveCloudTripId] = useState<string | null>(
+    () => initialSessionRef.current.cloudTripId,
+  );
   const [cloudActiveTrip, setCloudActiveTrip] = useState<TripState | null>(null);
-  const [cloudLoadingActive, setCloudLoadingActive] = useState(false);
+  const [cloudLoadingActive, setCloudLoadingActive] = useState<boolean>(
+    () => Boolean(initialSessionRef.current.cloudTripId),
+  );
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>({
     state: 'idle',
   });
@@ -177,7 +189,15 @@ export default function App() {
   );
 
   const cloudHeaderDebounceRef = useRef<number | null>(null);
+  const pendingSubcollectionsRef = useRef<{
+    tripId: string;
+    expenses: TripExpense[] | null;
+    poolDeposits: PoolDeposit[] | null;
+    settledTransfers: SettledTransfer[] | null;
+  }>({ tripId: '', expenses: null, poolDeposits: null, settledTransfers: null });
   const urlLobbyCheckedRef = useRef(false);
+  const isOnlineRef = useRef(isOnline);
+  isOnlineRef.current = isOnline;
 
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -242,8 +262,12 @@ export default function App() {
       if (!active) return;
       setVault(loaded);
       const current = loaded.trips.find((t) => t.id === loaded.activeTripId);
-      if (current) {
-        setSelectedMemberId(current.members[0]?.id ?? '');
+      if (current && !initialSessionRef.current.cloudTripId) {
+        setSelectedMemberId((prev) =>
+          prev && current.members.some((m) => m.id === prev)
+            ? prev
+            : (current.members[0]?.id ?? ''),
+        );
       }
       setHydrated(true);
     });
@@ -256,6 +280,28 @@ export default function App() {
     if (!hydrated) return;
     saveTripsVault(vault);
   }, [hydrated, vault]);
+
+  // Persist active cloud trip, active tab, and selected member across refreshes
+  useEffect(() => {
+    if (!hydrated) return;
+    saveActiveSession({
+      cloudTripId: activeCloudTripId,
+      activeTab,
+      selectedMemberId,
+    });
+  }, [hydrated, activeCloudTripId, activeTab, selectedMemberId]);
+
+  // Keep sync status badge responsive to connectivity changes without tearing down listeners
+  useEffect(() => {
+    if (!activeCloudTripId) return;
+    if (!isOnline) {
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'offline' }));
+    } else {
+      setCloudSyncStatus((prev) =>
+        prev.state === 'offline' ? { ...prev, state: 'synced' } : prev,
+      );
+    }
+  }, [isOnline, activeCloudTripId]);
 
   // Refresh signed-in user's cloud trips & pending Co-Editor invites
   const refreshCloudLists = useCallback(async () => {
@@ -294,22 +340,39 @@ export default function App() {
       return;
     }
 
+    // CRITICAL: Wait until Firebase Auth finishes restoring persisted session before subscribing,
+    // otherwise private/paused trips falsely trigger permission-denied and redirect to Welcome.
+    if (!googleSession.ready) {
+      setCloudLoadingActive(true);
+      return;
+    }
+
     setCloudLoadingActive(true);
-    setCloudSyncStatus({ state: isOnline ? 'syncing' : 'offline' });
+    setCloudSyncStatus({ state: isOnlineRef.current ? 'syncing' : 'offline' });
+    pendingSubcollectionsRef.current = {
+      tripId: activeCloudTripId,
+      expenses: null,
+      poolDeposits: null,
+      settledTransfers: null,
+    };
 
     const currentUid = googleSession.user?.uid ?? null;
     const unsub = subscribeActiveCloudTrip(activeCloudTripId, currentUid, {
       onTripHeader: (header) => {
         setCloudActiveTrip((prev) => {
+          const pending =
+            pendingSubcollectionsRef.current.tripId === activeCloudTripId
+              ? pendingSubcollectionsRef.current
+              : null;
           const base: TripState =
             prev && prev.id === activeCloudTripId
               ? prev
               : {
                   id: activeCloudTripId,
                   ...header,
-                  poolDeposits: [],
-                  expenses: [],
-                  settledTransfers: [],
+                  poolDeposits: pending?.poolDeposits ?? [],
+                  expenses: pending?.expenses ?? [],
+                  settledTransfers: pending?.settledTransfers ?? [],
                 };
           return {
             ...base,
@@ -319,21 +382,30 @@ export default function App() {
         });
         setCloudLoadingActive(false);
         setCloudSyncStatus({
-          state: isOnline ? 'synced' : 'offline',
+          state: isOnlineRef.current ? 'synced' : 'offline',
           lastSyncedAt: new Date().toISOString(),
         });
       },
       onExpenses: (expenses) => {
+        if (pendingSubcollectionsRef.current.tripId === activeCloudTripId) {
+          pendingSubcollectionsRef.current.expenses = expenses;
+        }
         setCloudActiveTrip((prev) =>
           prev && prev.id === activeCloudTripId ? { ...prev, expenses } : prev,
         );
       },
       onDeposits: (poolDeposits) => {
+        if (pendingSubcollectionsRef.current.tripId === activeCloudTripId) {
+          pendingSubcollectionsRef.current.poolDeposits = poolDeposits;
+        }
         setCloudActiveTrip((prev) =>
           prev && prev.id === activeCloudTripId ? { ...prev, poolDeposits } : prev,
         );
       },
       onSettlements: (settledTransfers) => {
+        if (pendingSubcollectionsRef.current.tripId === activeCloudTripId) {
+          pendingSubcollectionsRef.current.settledTransfers = settledTransfers;
+        }
         setCloudActiveTrip((prev) =>
           prev && prev.id === activeCloudTripId
             ? { ...prev, settledTransfers }
@@ -341,6 +413,7 @@ export default function App() {
         );
       },
       onMissingOrClosed: () => {
+        clearActiveCloudSession();
         setActiveCloudTripId(null);
         setCloudActiveTrip(null);
         setCloudLoadingActive(false);
@@ -353,16 +426,19 @@ export default function App() {
       onError: (err) => {
         setCloudLoadingActive(false);
         setCloudSyncStatus({
-          state: isOnline ? 'error' : 'offline',
+          state: isOnlineRef.current ? 'error' : 'offline',
           message: err.message,
         });
+        if (isOnlineRef.current) {
+          showToast(err.message, 'error');
+        }
       },
     });
 
     return () => {
       unsub();
     };
-  }, [activeCloudTripId, googleSession.user?.uid, isOnline, showToast]);
+  }, [activeCloudTripId, googleSession.ready, googleSession.user?.uid, showToast]);
 
   // Clear pending header debounce on unmount or trip switch
   useEffect(() => {
@@ -412,6 +488,7 @@ export default function App() {
     setCloudTrips([]);
     setPendingInvites([]);
     if (activeCloudTripId && tripRole !== 'viewer') {
+      clearActiveCloudSession();
       setActiveCloudTripId(null);
       setCloudActiveTrip(null);
       setActiveTab('overview');
@@ -541,6 +618,7 @@ export default function App() {
         return;
       }
       if (state.hasActiveTrip) {
+        clearActiveCloudSession();
         setActiveCloudTripId(null);
         setCloudActiveTrip(null);
         commitVault((prev) => ({
@@ -729,6 +807,7 @@ export default function App() {
   const handleOpenTrip = (tripId: string, isCloud?: boolean) => {
     if (isCloud) {
       commitVault((prev) => ({ ...prev, activeTripId: null }));
+      setCloudActiveTrip((prev) => (prev && prev.id === tripId ? prev : null));
       setActiveCloudTripId(tripId);
       setActiveTab('overview');
       const existing = cloudTrips.find((t) => t.id === tripId);
@@ -751,12 +830,19 @@ export default function App() {
 
   const handleDeleteSavedTrip = async (tripId: string, isCloud?: boolean) => {
     if (isCloud) {
+      if (activeCloudTripId === tripId && cloudHeaderDebounceRef.current !== null) {
+        window.clearTimeout(cloudHeaderDebounceRef.current);
+        cloudHeaderDebounceRef.current = null;
+      }
       const target = cloudTrips.find((t) => t.id === tripId);
       await deleteCloudTripPermanently(tripId, target?.cloud?.lobbyCode);
       setCloudTrips((prev) => prev.filter((t) => t.id !== tripId));
       if (activeCloudTripId === tripId) {
+        clearActiveCloudSession();
         setActiveCloudTripId(null);
         setCloudActiveTrip(null);
+        setSelectedMemberId('');
+        setActiveTab('overview');
       }
       showToast('Cloud trip permanently deleted from database.');
       return;
@@ -794,6 +880,7 @@ export default function App() {
     if (typeof window !== 'undefined' && window.location.search.includes('lobby=')) {
       window.history.replaceState({}, '', window.location.pathname);
     }
+    clearActiveCloudSession();
     setActiveCloudTripId(null);
     setCloudActiveTrip(null);
     commitVault((prev) => ({
@@ -809,8 +896,13 @@ export default function App() {
   const handleDeleteActiveTrip = async () => {
     if (!trip) return;
     if (trip.cloud) {
+      if (cloudHeaderDebounceRef.current !== null) {
+        window.clearTimeout(cloudHeaderDebounceRef.current);
+        cloudHeaderDebounceRef.current = null;
+      }
       await deleteCloudTripPermanently(trip.id, trip.cloud.lobbyCode);
       setCloudTrips((prev) => prev.filter((t) => t.id !== trip.id));
+      clearActiveCloudSession();
       setActiveCloudTripId(null);
       setCloudActiveTrip(null);
       setSelectedMemberId('');
@@ -838,8 +930,11 @@ export default function App() {
   };
 
   // Expense, Deposit & Settlement CRUD (routes directly to Firestore when in a cloud trip)
-  const handleSaveExpense = async (expense: TripExpense) => {
-    if (activeCloudTripId && cloudActiveTrip) {
+  const handleSaveExpense = async (expense: TripExpense): Promise<void> => {
+    if (activeCloudTripId) {
+      if (!cloudActiveTrip || cloudActiveTrip.id !== activeCloudTripId) {
+        throw new Error('Trip is still syncing. Please wait a second and try again.');
+      }
       if (cloudActiveTrip.cloud?.role === 'viewer') return;
       const role = cloudActiveTrip.cloud?.role === 'owner' ? 'owner' : 'editor';
       const cleanCat = expense.category.trim();
@@ -854,19 +949,42 @@ export default function App() {
       setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       try {
         await saveCloudExpense(activeCloudTripId, expense);
+        let categoriesSaved = nextCategories;
         if (nextCategories !== cloudActiveTrip.categories) {
-          await updateCloudTripHeader(activeCloudTripId, role, {
-            categories: nextCategories,
-          });
+          if (cloudHeaderDebounceRef.current !== null) {
+            window.clearTimeout(cloudHeaderDebounceRef.current);
+            cloudHeaderDebounceRef.current = null;
+          }
+          try {
+            await updateCloudTripHeader(activeCloudTripId, role, {
+              categories: nextCategories,
+            });
+          } catch {
+            // Expense is already persisted in Firestore; keep the expense visible and avoid misleading failure
+            categoriesSaved = cloudActiveTrip.categories;
+          }
         }
+        setCloudActiveTrip((prev) => {
+          if (!prev || prev.id !== activeCloudTripId) return prev;
+          const exists = prev.expenses.some((e) => e.id === expense.id);
+          return {
+            ...prev,
+            categories: categoriesSaved,
+            expenses: exists
+              ? prev.expenses.map((e) => (e.id === expense.id ? expense : e))
+              : [expense, ...prev.expenses],
+          };
+        });
         setCloudSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
         });
+        showToast('Expense saved');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to save expense.';
         setCloudSyncStatus({ state: 'error', message: msg });
         showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
       }
       return;
     }
@@ -889,6 +1007,7 @@ export default function App() {
           : [expense, ...prev.expenses],
       };
     });
+    showToast('Expense saved');
   };
 
   const handleAddCategory = (categoryName: string) => {
@@ -906,20 +1025,30 @@ export default function App() {
     });
   };
 
-  const handleDeleteExpense = async (id: string) => {
-    if (activeCloudTripId && cloudActiveTrip) {
+  const handleDeleteExpense = async (id: string): Promise<void> => {
+    if (activeCloudTripId) {
+      if (!cloudActiveTrip || cloudActiveTrip.id !== activeCloudTripId) {
+        throw new Error('Trip is still syncing. Please wait a second and try again.');
+      }
       if (cloudActiveTrip.cloud?.role === 'viewer') return;
       setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       try {
         await deleteCloudExpense(activeCloudTripId, id);
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId
+            ? { ...prev, expenses: prev.expenses.filter((e) => e.id !== id) }
+            : prev,
+        );
         setCloudSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
         });
+        showToast('Expense deleted');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to delete expense.';
         setCloudSyncStatus({ state: 'error', message: msg });
         showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
       }
       return;
     }
@@ -927,22 +1056,38 @@ export default function App() {
       ...prev,
       expenses: prev.expenses.filter((e) => e.id !== id),
     }));
+    showToast('Expense deleted');
   };
 
-  const handleSaveDeposit = async (deposit: PoolDeposit) => {
-    if (activeCloudTripId && cloudActiveTrip) {
+  const handleSaveDeposit = async (deposit: PoolDeposit): Promise<void> => {
+    if (activeCloudTripId) {
+      if (!cloudActiveTrip || cloudActiveTrip.id !== activeCloudTripId) {
+        throw new Error('Trip is still syncing. Please wait a second and try again.');
+      }
       if (cloudActiveTrip.cloud?.role === 'viewer') return;
       setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       try {
         await saveCloudDeposit(activeCloudTripId, deposit);
+        setCloudActiveTrip((prev) => {
+          if (!prev || prev.id !== activeCloudTripId) return prev;
+          const exists = prev.poolDeposits.some((d) => d.id === deposit.id);
+          return {
+            ...prev,
+            poolDeposits: exists
+              ? prev.poolDeposits.map((d) => (d.id === deposit.id ? deposit : d))
+              : [deposit, ...prev.poolDeposits],
+          };
+        });
         setCloudSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
         });
+        showToast('Pool deposit saved');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to save deposit.';
         setCloudSyncStatus({ state: 'error', message: msg });
         showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
       }
       return;
     }
@@ -955,22 +1100,33 @@ export default function App() {
           : [deposit, ...prev.poolDeposits],
       };
     });
+    showToast('Pool deposit saved');
   };
 
-  const handleDeleteDeposit = async (id: string) => {
-    if (activeCloudTripId && cloudActiveTrip) {
+  const handleDeleteDeposit = async (id: string): Promise<void> => {
+    if (activeCloudTripId) {
+      if (!cloudActiveTrip || cloudActiveTrip.id !== activeCloudTripId) {
+        throw new Error('Trip is still syncing. Please wait a second and try again.');
+      }
       if (cloudActiveTrip.cloud?.role === 'viewer') return;
       setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       try {
         await deleteCloudDeposit(activeCloudTripId, id);
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId
+            ? { ...prev, poolDeposits: prev.poolDeposits.filter((d) => d.id !== id) }
+            : prev,
+        );
         setCloudSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
         });
+        showToast('Pool deposit deleted');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to delete deposit.';
         setCloudSyncStatus({ state: 'error', message: msg });
         showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
       }
       return;
     }
@@ -978,22 +1134,33 @@ export default function App() {
       ...prev,
       poolDeposits: prev.poolDeposits.filter((d) => d.id !== id),
     }));
+    showToast('Pool deposit deleted');
   };
 
-  const handleAddSettledTransfer = async (record: SettledTransfer) => {
-    if (activeCloudTripId && cloudActiveTrip) {
+  const handleAddSettledTransfer = async (record: SettledTransfer): Promise<void> => {
+    if (activeCloudTripId) {
+      if (!cloudActiveTrip || cloudActiveTrip.id !== activeCloudTripId) {
+        throw new Error('Trip is still syncing. Please wait a second and try again.');
+      }
       if (cloudActiveTrip.cloud?.role === 'viewer') return;
       setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       try {
         await saveCloudSettlement(activeCloudTripId, record);
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId
+            ? { ...prev, settledTransfers: [...prev.settledTransfers, record] }
+            : prev,
+        );
         setCloudSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
         });
+        showToast('Settlement recorded');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to mark transfer paid.';
         setCloudSyncStatus({ state: 'error', message: msg });
         showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
       }
       return;
     }
@@ -1001,22 +1168,36 @@ export default function App() {
       ...prev,
       settledTransfers: [...prev.settledTransfers, record],
     }));
+    showToast('Settlement recorded');
   };
 
-  const handleRemoveSettledTransfer = async (id: string) => {
-    if (activeCloudTripId && cloudActiveTrip) {
+  const handleRemoveSettledTransfer = async (id: string): Promise<void> => {
+    if (activeCloudTripId) {
+      if (!cloudActiveTrip || cloudActiveTrip.id !== activeCloudTripId) {
+        throw new Error('Trip is still syncing. Please wait a second and try again.');
+      }
       if (cloudActiveTrip.cloud?.role === 'viewer') return;
       setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       try {
         await deleteCloudSettlement(activeCloudTripId, id);
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId
+            ? {
+                ...prev,
+                settledTransfers: prev.settledTransfers.filter((s) => s.id !== id),
+              }
+            : prev,
+        );
         setCloudSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
         });
+        showToast('Settlement undone');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to undo settlement.';
         setCloudSyncStatus({ state: 'error', message: msg });
         showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
       }
       return;
     }
@@ -1024,6 +1205,7 @@ export default function App() {
       ...prev,
       settledTransfers: prev.settledTransfers.filter((s) => s.id !== id),
     }));
+    showToast('Settlement undone');
   };
 
   const handleQuickExport = async () => {
@@ -1047,12 +1229,12 @@ export default function App() {
     );
   }
 
-  if (activeCloudTripId && cloudLoadingActive && !cloudActiveTrip) {
+  if (activeCloudTripId && (!googleSession.ready || cloudLoadingActive) && !cloudActiveTrip) {
     return (
       <div className="min-h-dvh bg-[#F5F7F8] dark:bg-[#0B0F17] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-6 h-6 animate-spin text-teal-700 dark:text-teal-400" />
         <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-          Connecting to live Trip Lobby...
+          Restoring your live trip...
         </p>
       </div>
     );

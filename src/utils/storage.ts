@@ -248,13 +248,18 @@ export async function saveTripsVault(vault: StoredTripsVault): Promise<void> {
 
   try {
     const db = await openDB();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.put(stamped, VAULT_KEY);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+        store.put(stamped, VAULT_KEY);
+      });
+    } finally {
+      db.close();
+    }
   } catch {
     // localStorage already saved synchronously
   }
@@ -266,3 +271,68 @@ export function createId(prefix = 'id'): string {
   }
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
+
+const LS_SESSION_KEY = 'tripledger_active_session_v1';
+
+export interface ActiveSessionSnapshot {
+  cloudTripId: string | null;
+  activeTab: 'overview' | 'report' | 'myview' | 'expenses' | 'pool' | 'settings';
+  selectedMemberId: string;
+}
+
+const VALID_SESSION_TABS = new Set<ActiveSessionSnapshot['activeTab']>([
+  'overview',
+  'report',
+  'myview',
+  'expenses',
+  'pool',
+  'settings',
+]);
+
+export function loadActiveSession(): ActiveSessionSnapshot {
+  const fallback: ActiveSessionSnapshot = {
+    cloudTripId: null,
+    activeTab: 'overview',
+    selectedMemberId: '',
+  };
+  if (typeof localStorage === 'undefined') return fallback;
+  try {
+    const raw = localStorage.getItem(LS_SESSION_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<ActiveSessionSnapshot>;
+    return {
+      cloudTripId:
+        typeof parsed.cloudTripId === 'string' && parsed.cloudTripId.trim()
+          ? parsed.cloudTripId.trim()
+          : null,
+      activeTab:
+        typeof parsed.activeTab === 'string' &&
+        VALID_SESSION_TABS.has(parsed.activeTab as ActiveSessionSnapshot['activeTab'])
+          ? (parsed.activeTab as ActiveSessionSnapshot['activeTab'])
+          : 'overview',
+      selectedMemberId:
+        typeof parsed.selectedMemberId === 'string' ? parsed.selectedMemberId : '',
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveActiveSession(session: ActiveSessionSnapshot): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(LS_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // ignore quota/storage restrictions
+  }
+}
+
+export function clearActiveCloudSession(): void {
+  const current = loadActiveSession();
+  saveActiveSession({
+    ...current,
+    cloudTripId: null,
+    activeTab: 'overview',
+  });
+}
+

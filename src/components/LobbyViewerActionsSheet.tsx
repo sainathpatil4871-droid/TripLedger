@@ -267,7 +267,7 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
               ) : editStatus === 'approved' ? (
                 <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Approved! Refresh or reopen the trip to start editing.</span>
+                  <span>Approved! Your edit access updates automatically in real time.</span>
                 </div>
               ) : (
                 <>

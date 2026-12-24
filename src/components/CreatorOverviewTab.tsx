@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  Loader2,
   QrCode,
   Undo2,
   UserCheck,
@@ -29,8 +30,8 @@ interface CreatorOverviewTabProps {
   trip: TripState;
   analytics: TripAnalytics;
   readOnly?: boolean;
-  onAddSettledTransfer: (record: SettledTransfer) => void;
-  onRemoveSettledTransfer: (id: string) => void;
+  onAddSettledTransfer: (record: SettledTransfer) => Promise<void> | void;
+  onRemoveSettledTransfer: (id: string) => Promise<void> | void;
   onSelectMemberView: (memberId: string) => void;
   onQuickAddExpense: () => void;
 }
@@ -52,6 +53,8 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   const [settleMode, setSettleMode] = useState(PAYMENT_MODES[0]);
   const [settleDate, setSettleDate] = useState(todayISO());
   const [settleRemarks, setSettleRemarks] = useState('');
+  const [settleError, setSettleError] = useState('');
+  const [savingSettle, setSavingSettle] = useState(false);
   const [upiTransfer, setUpiTransfer] = useState<PlannedTransfer | null>(null);
 
   const memberById = React.useMemo(() => {
@@ -75,24 +78,43 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
     setSettleMode(PAYMENT_MODES[0]);
     setSettleDate(todayISO());
     setSettleRemarks('');
+    setSettleError('');
+  };
+
+  const submitSettle = async () => {
+    if (!settlingTransfer || savingSettle) return;
+    const cleanAmtStr = settleAmount.trim().replace(/,/g, '');
+    const parsedAmt = round2(Number(cleanAmtStr));
+    if (!cleanAmtStr || !Number.isFinite(parsedAmt) || parsedAmt <= 0) {
+      setSettleError('Enter a valid amount greater than 0.');
+      return;
+    }
+
+    setSettleError('');
+    setSavingSettle(true);
+    try {
+      await onAddSettledTransfer({
+        id: createId('set'),
+        fromId: settlingTransfer.fromId,
+        toId: settlingTransfer.toId,
+        amount: parsedAmt,
+        paymentMode: settleMode,
+        datePaid: settleDate || todayISO(),
+        remarks: settleRemarks.trim(),
+      });
+      setSettlingTransfer(null);
+    } catch (err) {
+      setSettleError(
+        err instanceof Error ? err.message : 'Could not record payment.',
+      );
+    } finally {
+      setSavingSettle(false);
+    }
   };
 
   const handleConfirmSettle = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!settlingTransfer) return;
-    const parsedAmt = round2(Number(settleAmount));
-    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) return;
-
-    onAddSettledTransfer({
-      id: createId('set'),
-      fromId: settlingTransfer.fromId,
-      toId: settlingTransfer.toId,
-      amount: parsedAmt,
-      paymentMode: settleMode,
-      datePaid: settleDate || todayISO(),
-      remarks: settleRemarks.trim(),
-    });
-    setSettlingTransfer(null);
+    void submitSettle();
   };
 
   const activeCategories = analytics.categorySummaries.filter(
@@ -421,9 +443,11 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                             {!readOnly && t.settledRecord && (
                               <button
                                 type="button"
-                                onClick={() =>
-                                  onRemoveSettledTransfer(t.settledRecord!.id)
-                                }
+                                onClick={() => {
+                                  void Promise.resolve(
+                                    onRemoveSettledTransfer(t.settledRecord!.id),
+                                  ).catch(() => {});
+                                }}
                                 aria-label="Undo settled transfer"
                                 title="Undo settled transfer"
                                 className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/15 transition-colors"
@@ -482,7 +506,9 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
       {/* Mark Transfer Paid Bottom Sheet */}
       <BottomSheet
         open={Boolean(settlingTransfer)}
-        onClose={() => setSettlingTransfer(null)}
+        onClose={() => {
+          if (!savingSettle) setSettlingTransfer(null);
+        }}
         title="Record Settlement Payment"
         subtitle={
           settlingTransfer
@@ -491,21 +517,32 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
         }
         footer={
           <button
-            type="submit"
-            form="settle-transfer-form"
-            className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            type="button"
+            disabled={savingSettle}
+            onClick={() => void submitSettle()}
+            className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
           >
-            <UserCheck className="w-4 h-4" />
-            <span>Mark Paid / Settled</span>
+            {savingSettle ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <UserCheck className="w-4 h-4" />
+            )}
+            <span>{savingSettle ? 'Saving...' : 'Mark Paid / Settled'}</span>
           </button>
         }
       >
         <form
           id="settle-transfer-form"
+          noValidate
           onSubmit={handleConfirmSettle}
           autoComplete="off"
           className="space-y-4"
         >
+          {settleError && (
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs font-medium text-rose-800 dark:text-rose-300">
+              {settleError}
+            </div>
+          )}
           <div>
             <label
               htmlFor="settle-amt"

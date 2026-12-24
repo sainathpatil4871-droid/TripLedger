@@ -104,6 +104,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const [confirmClearCategories, setConfirmClearCategories] = useState(false);
   const [showDeleteWarning, setShowDeleteWarning] = useState(false);
   const [deletingTrip, setDeletingTrip] = useState(false);
+  const [deleteTripError, setDeleteTripError] = useState('');
   const [pendingDeleteMember, setPendingDeleteMember] =
     useState<MemberSlot | null>(null);
   const [pendingMemberUpdate, setPendingMemberUpdate] = useState<
@@ -907,7 +908,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           {isOwner && (
             <button
               type="button"
-              onClick={() => setShowDeleteWarning(true)}
+              onClick={() => {
+                setDeleteTripError('');
+                setShowDeleteWarning(true);
+              }}
               className="sm:col-span-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
@@ -1476,7 +1480,12 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       {/* Warning Confirmation Sheet: Hard-Delete Trip Permanently */}
       <BottomSheet
         open={showDeleteWarning}
-        onClose={() => !deletingTrip && setShowDeleteWarning(false)}
+        onClose={() => {
+          if (!deletingTrip) {
+            setDeleteTripError('');
+            setShowDeleteWarning(false);
+          }
+        }}
         title="Warning: Permanently Delete Trip?"
         subtitle={trip.tripName}
         footer={
@@ -1484,7 +1493,10 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             <button
               type="button"
               disabled={deletingTrip}
-              onClick={() => setShowDeleteWarning(false)}
+              onClick={() => {
+                setDeleteTripError('');
+                setShowDeleteWarning(false);
+              }}
               className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200"
             >
               Keep Trip
@@ -1494,13 +1506,16 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
               disabled={deletingTrip}
               onClick={async () => {
                 setDeletingTrip(true);
+                setDeleteTripError('');
                 try {
                   await onDeleteTrip();
                   setShowDeleteWarning(false);
                 } catch (err) {
+                  const msg = err instanceof Error ? err.message : 'Failed to delete trip.';
+                  setDeleteTripError(msg);
                   setStatusNotice({
                     type: 'error',
-                    text: err instanceof Error ? err.message : 'Failed to delete trip.',
+                    text: msg,
                   });
                 } finally {
                   setDeletingTrip(false);
@@ -1514,19 +1529,27 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
           </div>
         }
       >
-        <div className="rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-          <div className="space-y-1.5 text-xs sm:text-sm text-rose-950 dark:text-rose-100 leading-relaxed">
-            <p className="font-bold">This action cannot be undone.</p>
-            {isCloudTrip ? (
-              <p>
-                Deleting <strong>&ldquo;{trip.tripName}&rdquo;</strong> will permanently erase this trip and all its data ({trip.expenses.length} expenses, {trip.poolDeposits.length} pool deposits, {trip.settledTransfers.length} settlements, co-editor invites, and Lobby code <strong>{trip.cloud?.lobbyCode}</strong>) from the cloud database. Nobody will be able to access the Lobby link again.
-              </p>
-            ) : (
-              <p>
-                Deleting <strong>&ldquo;{trip.tripName}&rdquo;</strong> will permanently remove it from this device. Export an Excel (.xlsx) or PDF backup first if you want to keep a copy.
-              </p>
-            )}
+        <div className="space-y-3">
+          {deleteTripError && (
+            <div className="p-3 rounded-xl bg-rose-100 dark:bg-rose-500/20 border border-rose-300 dark:border-rose-500/40 text-xs font-medium text-rose-900 dark:text-rose-100 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{deleteTripError}</span>
+            </div>
+          )}
+          <div className="rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+            <div className="space-y-1.5 text-xs sm:text-sm text-rose-950 dark:text-rose-100 leading-relaxed">
+              <p className="font-bold">This action cannot be undone.</p>
+              {isCloudTrip ? (
+                <p>
+                  Deleting <strong>&ldquo;{trip.tripName}&rdquo;</strong> will permanently erase this trip and all its data ({trip.expenses.length} expenses, {trip.poolDeposits.length} pool deposits, {trip.settledTransfers.length} settlements, co-editor invites, and Lobby code <strong>{trip.cloud?.lobbyCode}</strong>) from the cloud database. Nobody will be able to access the Lobby link again.
+                </p>
+              ) : (
+                <p>
+                  Deleting <strong>&ldquo;{trip.tripName}&rdquo;</strong> will permanently remove it from this device. Export an Excel (.xlsx) or PDF backup first if you want to keep a copy.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </BottomSheet>
