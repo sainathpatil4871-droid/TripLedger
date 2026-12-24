@@ -24,6 +24,7 @@ import { CombinedReportView } from './components/CombinedReportView';
 import { CreatorOverviewTab } from './components/CreatorOverviewTab';
 import { ExpensesTab } from './components/ExpensesTab';
 import { HelpModal } from './components/HelpModal';
+import { LobbyIdentitySheet } from './components/LobbyIdentitySheet';
 import { LobbyViewerActionsSheet } from './components/LobbyViewerActionsSheet';
 import { MyViewTab } from './components/MyViewTab';
 import { OnboardingSetup } from './components/OnboardingSetup';
@@ -80,6 +81,31 @@ import {
 import { applyTheme, loadTheme, ThemeMode } from './utils/theme';
 
 type ActiveWorkspaceTab = TabId | 'report';
+
+const LS_LOBBY_IDENTITY_KEY = 'tripledger_lobby_identity_v1';
+
+function loadConfirmedLobbyMembers(): Record<string, string> {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(LS_LOBBY_IDENTITY_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveConfirmedLobbyMember(tripId: string, memberId: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const current = loadConfirmedLobbyMembers();
+    current[tripId] = memberId;
+    localStorage.setItem(LS_LOBBY_IDENTITY_KEY, JSON.stringify(current));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 const EDITOR_NAV_ITEMS: Array<{
   id: ActiveWorkspaceTab;
@@ -165,6 +191,9 @@ export default function App() {
   } | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [viewerActionsOpen, setViewerActionsOpen] = useState(false);
+  const [lobbyIdentityOpen, setLobbyIdentityOpen] = useState(false);
+  const [lobbyEntryPendingPrompt, setLobbyEntryPendingPrompt] = useState(false);
+  const lobbyPromptedTripRef = useRef<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [googleSession, setGoogleSession] = useState<GoogleSessionSnapshot>(() =>
     getGoogleSessionSnapshot(),
@@ -474,6 +503,29 @@ export default function App() {
     }
   }, [isReadOnlyLobby, activeTab]);
 
+  // Prompt anyone entering a read-only Trip Lobby to pick who they are (+ optional UPI ID)
+  useEffect(() => {
+    if (!isReadOnlyLobby || !trip || trip.members.length === 0) return;
+    const savedMap = loadConfirmedLobbyMembers();
+    const savedMemberId = savedMap[trip.id];
+    const hasValidSaved =
+      Boolean(savedMemberId) && trip.members.some((m) => m.id === savedMemberId);
+
+    if (hasValidSaved && !lobbyEntryPendingPrompt && savedMemberId !== selectedMemberId) {
+      setSelectedMemberId(savedMemberId);
+    }
+
+    const shouldOpen =
+      lobbyEntryPendingPrompt ||
+      (!hasValidSaved && lobbyPromptedTripRef.current !== trip.id);
+
+    if (shouldOpen) {
+      lobbyPromptedTripRef.current = trip.id;
+      setLobbyEntryPendingPrompt(false);
+      setLobbyIdentityOpen(true);
+    }
+  }, [isReadOnlyLobby, trip, lobbyEntryPendingPrompt, selectedMemberId]);
+
   const analytics = useMemo(() => {
     if (!trip) return null;
     return computeTripAnalytics(trip);
@@ -510,6 +562,8 @@ export default function App() {
           return 'This Trip Lobby is currently paused by the owner.';
         }
         commitVault((prev) => ({ ...prev, activeTripId: null }));
+        lobbyPromptedTripRef.current = null;
+        setLobbyEntryPendingPrompt(true);
         setActiveCloudTripId(result.tripId);
         setActiveTab('overview');
         return null;
@@ -590,12 +644,14 @@ export default function App() {
   const backNavRef = useRef({
     helpOpen: false,
     viewerActionsOpen: false,
+    lobbyIdentityOpen: false,
     hasActiveTrip: false,
     activeTab: 'overview' as ActiveWorkspaceTab,
   });
   backNavRef.current = {
     helpOpen,
     viewerActionsOpen,
+    lobbyIdentityOpen,
     hasActiveTrip: Boolean(trip),
     activeTab,
   };
@@ -605,6 +661,10 @@ export default function App() {
     let active = true;
     const listenerPromise = CapacitorApp.addListener('backButton', () => {
       const state = backNavRef.current;
+      if (state.lobbyIdentityOpen) {
+        setLobbyIdentityOpen(false);
+        return;
+      }
       if (state.viewerActionsOpen) {
         setViewerActionsOpen(false);
         return;
@@ -881,6 +941,9 @@ export default function App() {
       window.history.replaceState({}, '', window.location.pathname);
     }
     clearActiveCloudSession();
+    lobbyPromptedTripRef.current = null;
+    setLobbyEntryPendingPrompt(false);
+    setLobbyIdentityOpen(false);
     setActiveCloudTripId(null);
     setCloudActiveTrip(null);
     commitVault((prev) => ({
@@ -1432,10 +1495,11 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setViewerActionsOpen(true)}
-                  className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-300/80 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  className="min-h-[34px] sm:min-h-[38px] px-2 sm:px-3 py-1 rounded-xl border border-amber-300/80 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200 text-[11px] font-semibold inline-flex items-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
                 >
                   <Eye className="w-3.5 h-3.5 shrink-0" />
-                  <span>Lobby Options</span>
+                  <span className="sm:hidden">Lobby</span>
+                  <span className="hidden sm:inline">Lobby Options</span>
                 </button>
               ) : (
                 isCloudTrip && (
@@ -1622,15 +1686,41 @@ export default function App() {
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
       {isReadOnlyLobby && (
-        <LobbyViewerActionsSheet
-          open={viewerActionsOpen}
-          onClose={() => setViewerActionsOpen(false)}
-          trip={trip}
-          googleSession={googleSession}
-          selectedMemberId={effectiveSelectedMemberId}
-          onSelectMemberId={setSelectedMemberId}
-          onGoogleSignIn={handleGoogleSignInAction}
-        />
+        <>
+          <LobbyIdentitySheet
+            open={lobbyIdentityOpen}
+            onClose={() => setLobbyIdentityOpen(false)}
+            trip={trip}
+            initialMemberId={loadConfirmedLobbyMembers()[trip.id] ?? ''}
+            googleSession={googleSession}
+            onGoogleSignIn={handleGoogleSignInAction}
+            onConfirm={(memberId, submittedUpiMessage) => {
+              saveConfirmedLobbyMember(trip.id, memberId);
+              setSelectedMemberId(memberId);
+              setLobbyIdentityOpen(false);
+              if (submittedUpiMessage) {
+                showToast(submittedUpiMessage);
+              } else {
+                const chosen = trip.members.find((m) => m.id === memberId);
+                if (chosen) {
+                  showToast(`Viewing lobby as ${chosen.name}`);
+                }
+              }
+            }}
+          />
+          <LobbyViewerActionsSheet
+            open={viewerActionsOpen}
+            onClose={() => setViewerActionsOpen(false)}
+            trip={trip}
+            googleSession={googleSession}
+            selectedMemberId={effectiveSelectedMemberId}
+            onSelectMemberId={(id) => {
+              saveConfirmedLobbyMember(trip.id, id);
+              setSelectedMemberId(id);
+            }}
+            onGoogleSignIn={handleGoogleSignInAction}
+          />
+        </>
       )}
 
       {/* Mobile Fixed Bottom Navigation Bar */}
