@@ -9,6 +9,7 @@ import {
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
 import { BottomSheet } from './BottomSheet';
+import { CountUpAmount } from './CountUpAmount';
 
 interface PoolDepositsTabProps {
   trip: TripState;
@@ -120,29 +121,32 @@ export const PoolDepositsTab: React.FC<PoolDepositsTabProps> = ({
     <div className="space-y-5">
       {/* Pool Cash Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 text-white rounded-2xl p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-300 dark:text-teal-200/80">
+        <div className="dark-aura-card text-white rounded-2xl p-4 sm:p-5">
+          <p className="text-xs font-medium text-teal-100/75">
             Pool Collected
           </p>
-          <p className="text-lg sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate">
-            {formatAmount(analytics.totalPoolCollected, trip.currency)}
+          <p className="text-lg sm:text-2xl font-bold font-display tracking-tight tabular-nums mt-1.5 truncate">
+            <CountUpAmount
+              value={analytics.totalPoolCollected}
+              currency={trip.currency}
+            />
           </p>
         </div>
-        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5">
+        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Spent from Pool
           </p>
-          <p className="text-lg sm:text-2xl font-bold font-display tabular-nums text-slate-950 dark:text-white mt-1.5 truncate">
+          <p className="text-lg sm:text-2xl font-bold font-display tracking-tight tabular-nums text-slate-950 dark:text-white mt-1.5 truncate">
             {formatAmount(analytics.paidFromPool, trip.currency)}
           </p>
         </div>
-        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 flex sm:block items-center justify-between gap-4">
+        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 flex sm:block items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Pool Cash Left
             </p>
             <p
-              className={`text-lg sm:text-2xl font-bold font-display tabular-nums sm:mt-1.5 truncate ${
+              className={`text-lg sm:text-2xl font-bold font-display tracking-tight tabular-nums sm:mt-1.5 truncate ${
                 round2(analytics.remainingPoolCash) < 0
                   ? 'text-rose-700 dark:text-rose-400'
                   : 'text-teal-700 dark:text-teal-400'

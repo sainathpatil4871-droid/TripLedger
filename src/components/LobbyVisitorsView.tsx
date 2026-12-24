@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   MemberSlot,
+  TripEditorProfile,
   TripLobbyVisitor,
   TripState,
   TripUpiRequest,
@@ -21,6 +22,7 @@ import {
   rejectUpiRequest,
   subscribeOwnerLobbyAdmin,
 } from '../utils/firestoreTrips';
+import { getMemberHostOrEditorMatch } from '../utils/memberMatch';
 import { isInrCurrency } from '../utils/upi';
 
 interface LobbyVisitorsViewProps {
@@ -60,6 +62,7 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
   const isOwner = Boolean(cloud && cloud.ownerId === currentUserId);
   const showUpiSection = isInrCurrency(trip.currency);
 
+  const [editors, setEditors] = useState<TripEditorProfile[]>([]);
   const [lobbyVisitors, setLobbyVisitors] = useState<TripLobbyVisitor[]>([]);
   const [upiRequests, setUpiRequests] = useState<TripUpiRequest[]>([]);
   const [editingUpiMemberId, setEditingUpiMemberId] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
   useEffect(() => {
     if (!cloud?.tripId || !isOwner) return;
     return subscribeOwnerLobbyAdmin(cloud.tripId, {
+      onEditors: setEditors,
       onUpiRequests: setUpiRequests,
       onLobbyVisitors: setLobbyVisitors,
     });
@@ -86,7 +90,11 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
 
   const visitorMap = new Map(lobbyVisitors.map((v) => [v.memberId, v]));
   const pendingUpiMap = new Map(upiRequests.map((r) => [r.memberId, r]));
-  const enteredCount = trip.members.filter((m) => visitorMap.has(m.id)).length;
+  const enteredCount = trip.members.filter(
+    (m) =>
+      visitorMap.has(m.id) ||
+      Boolean(getMemberHostOrEditorMatch(m, cloud, editors)),
+  ).length;
   const notJoinedCount = Math.max(0, trip.members.length - enteredCount);
   const upiAddedCount = trip.members.filter((m) => Boolean(m.upiId)).length;
 
@@ -310,6 +318,9 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
               visitor.enteredBy.trim().toLowerCase() !==
                 member.name.trim().toLowerCase();
 
+            const roleMatch = getMemberHostOrEditorMatch(member, cloud, editors);
+            const isJoined = Boolean(visitor || roleMatch);
+
             return (
               <li
                 key={member.id}
@@ -320,7 +331,7 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`w-2 h-2 rounded-full shrink-0 ${
-                          visitor
+                          isJoined
                             ? 'bg-emerald-500'
                             : 'bg-slate-300 dark:bg-slate-600'
                         }`}
@@ -332,10 +343,21 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
                         {member.defaultHeadcount} head
                         {member.defaultHeadcount === 1 ? '' : 's'}
                       </span>
+                      {member.phone && (
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                          · {member.phone}
+                        </span>
+                      )}
                     </div>
 
                     <div className="pl-4 flex items-center gap-2 flex-wrap text-[11px]">
-                      {visitor ? (
+                      {roleMatch ? (
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                          <ShieldCheck className="w-3 h-3 shrink-0" />
+                          {roleMatch.label}
+                          {visitor && timeLabel ? ` · ${timeLabel}` : ''}
+                        </span>
+                      ) : visitor ? (
                         <span className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
                           <Clock className="w-3 h-3 shrink-0" />
                           Entered{timeLabel ? ` · ${timeLabel}` : ''}
@@ -346,7 +368,11 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
                         </span>
                       )}
 
-                      {visitor && (
+                      {roleMatch ? (
+                        <span className="text-slate-500 dark:text-slate-400 truncate">
+                          {roleMatch.detail}
+                        </span>
+                      ) : visitor ? (
                         <span className="text-slate-500 dark:text-slate-400 truncate">
                           {showVia
                             ? `via ${visitor.enteredBy}`
@@ -357,7 +383,7 @@ export const LobbyVisitorsView: React.FC<LobbyVisitorsViewProps> = ({
                             ? ` (${visitor.enteredByEmail})`
                             : ''}
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
                     {showUpiSection && !isEditing && (

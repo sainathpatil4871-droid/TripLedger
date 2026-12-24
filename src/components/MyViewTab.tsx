@@ -21,6 +21,7 @@ import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
 import { isInrCurrency } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
+import { CountUpAmount } from './CountUpAmount';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 import { UpiPaySheet } from './UpiPaySheet';
 
@@ -209,14 +210,14 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
       >
         <div className="lg:col-span-5 space-y-5">
           {/* Rich Obsidian/Teal Personal Balance Card */}
-          <section className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 dark:shadow-[0_12px_32px_-14px_rgba(20,184,166,0.22)] text-white rounded-3xl p-6 space-y-5">
+          <section className="dark-aura-card text-white rounded-3xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-300 dark:text-teal-200/80 tabular-nums">
+                <p className="text-xs font-medium text-teal-100/75 tabular-nums">
                   Family Ledger · {memberSummary.member.defaultHeadcount}{' '}
                   {memberSummary.member.defaultHeadcount === 1 ? 'head' : 'heads'}
                 </p>
-                <h2 className="font-display text-2xl font-bold mt-0.5 truncate">
+                <h2 className="font-display text-2xl font-bold tracking-tight mt-0.5 truncate">
                   {memberName}
                 </h2>
               </div>
@@ -228,19 +229,19 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               </span>
             </div>
 
-            <div className="pt-4 border-t border-white/10">
-              <p className="text-xs text-slate-300">Remaining Net Balance</p>
+            <div className="pt-4 border-t border-white/[0.08]">
+              <p className="text-xs text-slate-300/85">Remaining Net Balance</p>
               <p
-                className={`text-3xl sm:text-4xl font-bold font-display tabular-nums mt-1 ${statusTextColor}`}
+                className={`text-3xl sm:text-4xl font-bold font-display tracking-tight tabular-nums mt-1 ${statusTextColor}`}
               >
-                {formatAmount(
-                  memberSummary.remainingBalance,
-                  trip.currency,
-                  true,
-                )}
+                <CountUpAmount
+                  value={memberSummary.remainingBalance}
+                  currency={trip.currency}
+                  showSign
+                />
               </p>
               {round2(memberSummary.settledViaTransfers) !== 0 && (
-                <p className="text-xs text-slate-300 mt-1.5 tabular-nums">
+                <p className="text-xs text-slate-300/85 mt-1.5 tabular-nums">
                   Initial balance{' '}
                   {formatAmount(
                     memberSummary.initialNetBalance,
@@ -257,9 +258,9 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs">
+            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.08] text-xs">
               <div>
-                <span className="block text-[11px] text-slate-300">
+                <span className="block text-[11px] text-slate-300/80">
                   Pool Deposit
                 </span>
                 <span className="font-semibold font-display tabular-nums mt-0.5 block">
@@ -267,7 +268,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                 </span>
               </div>
               <div>
-                <span className="block text-[11px] text-slate-300">
+                <span className="block text-[11px] text-slate-300/80">
                   Direct Paid
                 </span>
                 <span className="font-semibold font-display tabular-nums mt-0.5 block">
@@ -275,7 +276,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                 </span>
               </div>
               <div className="text-right">
-                <span className="block text-[11px] text-slate-300">
+                <span className="block text-[11px] text-slate-300/80">
                   My Share
                 </span>
                 <span className="font-semibold font-display tabular-nums mt-0.5 block">
@@ -303,7 +304,9 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                   const isPayer = t.fromId === memberId;
                   const isPending = t.status === 'Pending';
                   const receiver = memberById.get(t.toId);
-                  const hasUpi = Boolean(isPending && canShowUpiLinks && receiver?.upiId);
+                  const hasUpi = Boolean(
+                    isPending && isPayer && canShowUpiLinks && receiver?.upiId,
+                  );
                   return (
                     <div
                       key={t.key}

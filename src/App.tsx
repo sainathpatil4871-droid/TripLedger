@@ -43,6 +43,7 @@ import {
   UserInviteSummary,
 } from './types/trip';
 import { computeTripAnalytics } from './utils/calculations';
+import { findMatchingMemberId } from './utils/memberMatch';
 import {
   acceptCoEditorInvite,
   declineCoEditorInvite,
@@ -1474,9 +1475,15 @@ export default function App() {
             <div className="min-w-0 flex-1 flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleBackToWelcome}
-                aria-label="Back to all trips"
-                title="All Trips"
+                onClick={() => {
+                  if (activeTab !== 'overview') {
+                    setActiveTab('overview');
+                  } else {
+                    handleBackToWelcome();
+                  }
+                }}
+                aria-label={activeTab !== 'overview' ? 'Back to overview' : 'Back to all trips'}
+                title={activeTab !== 'overview' ? 'Overview' : 'All Trips'}
                 className="lg:hidden min-h-[44px] min-w-[40px] -ml-1.5 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -1595,6 +1602,14 @@ export default function App() {
                 trip={trip}
                 analytics={analytics}
                 readOnly={isReadOnlyLobby}
+                currentMemberId={
+                  isReadOnlyLobby
+                    ? (loadConfirmedLobbyMembers()[trip.id] ?? effectiveSelectedMemberId)
+                    : findMatchingMemberId(
+                        trip.members,
+                        googleSession.user?.displayName || trip.cloud?.ownerName,
+                      )
+                }
                 onAddSettledTransfer={handleAddSettledTransfer}
                 onRemoveSettledTransfer={handleRemoveSettledTransfer}
                 onSelectMemberView={(memberId) => {

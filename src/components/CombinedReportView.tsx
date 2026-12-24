@@ -11,6 +11,7 @@ import {
 import { TripAnalytics, TripState } from '../types/trip';
 import { formatAmount, round2 } from '../utils/calculations';
 import { BrandLogo } from './BrandLogo';
+import { CountUpAmount } from './CountUpAmount';
 
 const OFFICIAL_SITE_URL = 'https://tripledger.trip-portal.workers.dev/';
 const FEEDBACK_FORM_URL = 'https://forms.gle/Nnpv5G4ggEgiDK4Z9';
@@ -226,36 +227,39 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
 
       {/* Section 1: Consolidated KPIs */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 text-white rounded-2xl p-4">
-          <span className="block text-[11px] font-medium text-slate-300 dark:text-teal-200/80">
+        <div className="dark-aura-card text-white rounded-2xl p-4">
+          <span className="block text-[11px] font-medium text-teal-100/75">
             Total Trip Spend
           </span>
-          <span className="block text-base sm:text-lg font-bold font-display tabular-nums mt-1">
-            {formatAmount(analytics.totalTripExpense, trip.currency)}
+          <span className="block text-base sm:text-lg font-bold font-display tracking-tight tabular-nums mt-1">
+            <CountUpAmount
+              value={analytics.totalTripExpense}
+              currency={trip.currency}
+            />
           </span>
         </div>
-        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4">
+        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4">
           <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Avg / Person
           </span>
-          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 dark:text-white mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tracking-tight tabular-nums text-slate-950 dark:text-white mt-1">
             {formatAmount(analytics.avgPerPersonCost, trip.currency)}
           </span>
         </div>
-        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4">
+        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4">
           <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Pool Collected
           </span>
-          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 dark:text-white mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tracking-tight tabular-nums text-slate-950 dark:text-white mt-1">
             {formatAmount(analytics.totalPoolCollected, trip.currency)}
           </span>
         </div>
-        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4">
+        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4">
           <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Pool Cash Left
           </span>
           <span
-            className={`block text-base sm:text-lg font-bold font-display tabular-nums mt-1 ${
+            className={`block text-base sm:text-lg font-bold font-display tracking-tight tabular-nums mt-1 ${
               round2(analytics.remainingPoolCash) < 0
                 ? 'text-rose-700 dark:text-rose-400'
                 : 'text-teal-700 dark:text-teal-400'
@@ -264,19 +268,19 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
             {formatAmount(analytics.remainingPoolCash, trip.currency)}
           </span>
         </div>
-        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4">
+        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4">
           <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Settled So Far
           </span>
-          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-emerald-700 dark:text-emerald-400 mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400 mt-1">
             {formatAmount(analytics.totalSettledSoFar, trip.currency)}
           </span>
         </div>
-        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4">
+        <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4">
           <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Unsettled Left
           </span>
-          <span className="block text-base sm:text-lg font-bold font-display tabular-nums text-slate-950 dark:text-white mt-1">
+          <span className="block text-base sm:text-lg font-bold font-display tracking-tight tabular-nums text-slate-950 dark:text-white mt-1">
             {formatAmount(analytics.remainingUnsettledTransfers, trip.currency)}
           </span>
         </div>

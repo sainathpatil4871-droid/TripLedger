@@ -136,6 +136,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
   const [customCurrency, setCustomCurrency] = useState('');
   const [members, setMembers] = useState<MemberSlot[]>([]);
   const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberPhone, setNewMemberPhone] = useState('');
   const [newMemberUpi, setNewMemberUpi] = useState('');
   const [underHeads, setUnderHeads] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
@@ -249,6 +250,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       setErrorMsg(`"${trimmed}" is already added.`);
       return;
     }
+    const cleanPhone = newMemberPhone.trim().slice(0, 24);
     const cleanUpi = supportsUpi ? normalizeUpiId(newMemberUpi) : '';
     if (cleanUpi && !isValidUpiId(cleanUpi)) {
       setErrorMsg('Enter a valid UPI ID (example: name@okaxis) or leave it blank.');
@@ -259,10 +261,12 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       id: createId('mem'),
       name: trimmed,
       defaultHeadcount: totalForLead,
+      ...(cleanPhone ? { phone: cleanPhone } : {}),
       ...(cleanUpi ? { upiId: cleanUpi, upiVerified: true } : {}),
     };
     setMembers((prev) => [...prev, nextMember]);
     setNewMemberName('');
+    setNewMemberPhone('');
     setNewMemberUpi('');
     setUnderHeads(0);
     setErrorMsg('');
@@ -301,6 +305,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
       finalMembers.length < MAX_SLOTS &&
       !finalMembers.some((m) => m.name.toLowerCase() === pendingName.toLowerCase())
     ) {
+      const cleanPhone = newMemberPhone.trim().slice(0, 24);
       const cleanUpi = supportsUpi ? normalizeUpiId(newMemberUpi) : '';
       if (cleanUpi && !isValidUpiId(cleanUpi)) {
         setErrorMsg('Enter a valid UPI ID (example: name@okaxis) or leave it blank.');
@@ -310,6 +315,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
         id: createId('mem'),
         name: pendingName,
         defaultHeadcount: 1 + Math.max(0, underHeads),
+        ...(cleanPhone ? { phone: cleanPhone } : {}),
         ...(cleanUpi ? { upiId: cleanUpi, upiVerified: true } : {}),
       });
     }
@@ -581,14 +587,6 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                   className="md:hidden h-10 w-10 rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192231] flex items-center justify-center transition-colors shrink-0"
                 >
                   <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                </button>
-                <button
-                  type="button"
-                  onClick={startNewTripWizard}
-                  className="min-h-[40px] px-4 py-2 rounded-full bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5 shrink-0" />
-                  <span>New Trip</span>
                 </button>
               </div>
             </>
@@ -1783,13 +1781,32 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                 </div>
               </div>
 
+              <div>
+                <label
+                  htmlFor="setup-lead-phone"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >
+                  3. Phone Number <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="setup-lead-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={newMemberPhone}
+                  onChange={(e) => setNewMemberPhone(e.target.value)}
+                  placeholder="e.g., 9876543210 (saved to Excel too)"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-500/25 focus:border-teal-700 dark:focus:border-teal-500"
+                />
+              </div>
+
               {supportsUpi && (
                 <div>
                   <label
                     htmlFor="setup-lead-upi"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                   >
-                    3. UPI ID <span className="font-normal text-slate-400">(optional)</span>
+                    4. UPI ID <span className="font-normal text-slate-400">(optional)</span>
                   </label>
                   <input
                     id="setup-lead-upi"
@@ -1849,6 +1866,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                             {under === 0
                               ? 'Solo lead · 1 head'
                               : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
+                            {m.phone ? ` · ${m.phone}` : ''}
                             {m.upiId ? ` · UPI: ${m.upiId}` : ''}
                           </span>
                         </div>

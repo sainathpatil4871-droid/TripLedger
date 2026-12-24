@@ -95,8 +95,6 @@ export const UpiPaySheet: React.FC<UpiPaySheetProps> = ({
 
   if (!transfer || !receiverUpiId) return null;
 
-  const halfAmount = round2(fullAmount / 2);
-
   const handleCopyUpi = async () => {
     try {
       await navigator.clipboard.writeText(receiverUpiId);
@@ -223,50 +221,21 @@ export const UpiPaySheet: React.FC<UpiPaySheetProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-display text-base font-bold text-teal-700 dark:text-teal-400">
-                  {trip.currency}
-                </span>
-                <input
-                  id="upi-pay-amount"
-                  type="number"
-                  inputMode="decimal"
-                  min="0.01"
-                  step="any"
-                  value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
-                  placeholder="0"
-                  className="w-full min-h-[44px] pl-8 pr-3 rounded-xl border border-slate-300 dark:border-white/[0.14] bg-white dark:bg-[#0B0F17] font-display text-lg font-bold tabular-nums text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40"
-                />
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                {halfAmount > 0 && halfAmount !== fullAmount && (
-                  <button
-                    type="button"
-                    onClick={() => setAmountInput(String(halfAmount))}
-                    className={`min-h-[44px] px-2.5 rounded-xl border text-[11px] font-semibold transition-colors whitespace-nowrap ${
-                      isValidAmount && Math.abs(activeAmount - halfAmount) < 0.01
-                        ? 'border-teal-500 bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300'
-                        : 'border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#222D40]'
-                    }`}
-                  >
-                    Half
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setAmountInput(String(fullAmount))}
-                  className={`min-h-[44px] px-2.5 rounded-xl border text-[11px] font-semibold transition-colors whitespace-nowrap ${
-                    isValidAmount && Math.abs(activeAmount - fullAmount) < 0.01
-                      ? 'border-teal-500 bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300'
-                      : 'border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#222D40]'
-                  }`}
-                >
-                  Full
-                </button>
-              </div>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-display text-base font-bold text-teal-700 dark:text-teal-400">
+                {trip.currency}
+              </span>
+              <input
+                id="upi-pay-amount"
+                type="number"
+                inputMode="decimal"
+                min="0.01"
+                step="any"
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                placeholder="0"
+                className="w-full min-h-[44px] pl-8 pr-3 rounded-xl border border-slate-300 dark:border-white/[0.14] bg-white dark:bg-[#0B0F17] font-display text-lg font-bold tabular-nums text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+              />
             </div>
 
             {!isValidAmount ? (

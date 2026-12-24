@@ -34,6 +34,8 @@ export interface MemberSlot {
   id: string;
   name: string;
   defaultHeadcount: number;
+  /** Optional contact phone number (stored on member.id and exported to Excel). */
+  phone?: string;
   /** Strictly optional UPI ID (INR trips only). Stored on member.id to prevent name collisions. */
   upiId?: string;
   /** Set to true when the trip owner adds or approves the UPI ID. */

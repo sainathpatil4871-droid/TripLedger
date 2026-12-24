@@ -108,14 +108,16 @@ export async function buildTripWorkbook(
   setCell(XLSX, ws1, 4, 0, strCell('Sr.'));
   setCell(XLSX, ws1, 4, 1, strCell('Member Name (Up to 20 Slots)'));
   setCell(XLSX, ws1, 4, 2, strCell('Default Family Headcount'));
+  setCell(XLSX, ws1, 4, 3, strCell('Phone Number (Optional)'));
+  setCell(XLSX, ws1, 4, 4, strCell('UPI ID (Optional)'));
 
   // Categories Table Header (Row 4)
-  setCell(XLSX, ws1, 4, 4, strCell('Sr.'));
-  setCell(XLSX, ws1, 4, 5, strCell('Expense Category (Up to 20 Slots)'));
+  setCell(XLSX, ws1, 4, 6, strCell('Sr.'));
+  setCell(XLSX, ws1, 4, 7, strCell('Expense Category (Up to 20 Slots)'));
 
   // Auto-Synced Paid By Header (Row 4)
-  setCell(XLSX, ws1, 4, 7, strCell('Paid By Options (Auto-Synced)'));
-  setCell(XLSX, ws1, 5, 7, strCell('Common Pool'));
+  setCell(XLSX, ws1, 4, 9, strCell('Paid By Options (Auto-Synced)'));
+  setCell(XLSX, ws1, 5, 9, strCell('Common Pool'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 5 + i;
@@ -127,16 +129,18 @@ export async function buildTripWorkbook(
     } else {
       setCell(XLSX, ws1, r, 2, strCell(''));
     }
+    setCell(XLSX, ws1, r, 3, strCell(member?.phone ?? ''));
+    setCell(XLSX, ws1, r, 4, strCell(member?.upiId ?? ''));
 
     const cat = trip.categories[i];
-    setCell(XLSX, ws1, r, 4, numCell(i + 1));
-    setCell(XLSX, ws1, r, 5, strCell(cat ?? ''));
+    setCell(XLSX, ws1, r, 6, numCell(i + 1));
+    setCell(XLSX, ws1, r, 7, strCell(cat ?? ''));
 
-    // H6:H25
+    // J6:J25
     setCell(XLSX, 
       ws1,
       6 + i,
-      7,
+      9,
       formulaStrCell(`IF(B${r}="","",B${r})`, member ? member.name : ''),
     );
   }
@@ -159,7 +163,7 @@ export async function buildTripWorkbook(
     formulaNumCell('SUM(C5:C24)', analytics.defaultTotalTravellers),
   );
 
-  finalizeSheet(XLSX, ws1, 25, 7, [8, 28, 24, 4, 8, 28, 4, 28]);
+  finalizeSheet(XLSX, ws1, 25, 9, [8, 28, 24, 20, 26, 4, 8, 28, 4, 28]);
   XLSX.utils.book_append_sheet(wb, ws1, 'Settings');
 
   // =========================================================================
@@ -519,7 +523,7 @@ export async function buildTripWorkbook(
       r,
       1,
       formulaStrCell(
-        `IF(Settings!F${sRow}="","",Settings!F${sRow})`,
+        `IF(Settings!H${sRow}="","",Settings!H${sRow})`,
         cs ? cs.category : '',
       ),
     );
@@ -764,12 +768,14 @@ export async function buildTripWorkbook(
   setCell(XLSX, ws5, 34, 6, strCell('Payment Mode'));
   setCell(XLSX, ws5, 34, 7, strCell('Date Paid'));
   setCell(XLSX, ws5, 34, 8, strCell('Remarks / UPI Ref'));
+  setCell(XLSX, ws5, 34, 9, strCell('Receiver UPI ID'));
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 35 + i;
     const t = analytics.allTransfers[i];
     setCell(XLSX, ws5, r, 0, numCell(i + 1));
     if (t) {
+      const receiverUpi = memberById[t.toId]?.upiId ?? '';
       setCell(XLSX, ws5, r, 1, strCell(t.fromName));
       setCell(XLSX, ws5, r, 2, strCell(t.toName));
       setCell(XLSX, 
@@ -786,6 +792,7 @@ export async function buildTripWorkbook(
       setCell(XLSX, ws5, r, 6, strCell(t.settledRecord?.paymentMode ?? ''));
       setCell(XLSX, ws5, r, 7, strCell(t.settledRecord?.datePaid ?? ''));
       setCell(XLSX, ws5, r, 8, strCell(t.settledRecord?.remarks ?? ''));
+      setCell(XLSX, ws5, r, 9, strCell(receiverUpi));
     }
   }
 
@@ -948,6 +955,15 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
     currency = m?.[1] || '₹';
   }
 
+  // Detect optional Phone (D) / UPI ID (E) and Category column (H in new exports, F in legacy)
+  const phoneHeader = getCellString(XLSX, ws1, 4, 3).toLowerCase();
+  const upiHeader = getCellString(XLSX, ws1, 4, 4).toLowerCase();
+  const hasPhoneCol = phoneHeader.includes('phone');
+  const hasUpiCol = upiHeader.includes('upi');
+  const catColIdx = getCellString(XLSX, ws1, 4, 7).toLowerCase().includes('category')
+    ? 7
+    : 5;
+
   // Parse Members (Rows 5-24)
   const members: MemberSlot[] = [];
   const memberByNameLower: Record<string, MemberSlot> = {};
@@ -956,10 +972,14 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
     const name = getCellString(XLSX, ws1, r, 1);
     if (name && !name.toLowerCase().includes('active leads')) {
       const head = getCellNumber(XLSX, ws1, r, 2);
+      const phone = hasPhoneCol ? getCellString(XLSX, ws1, r, 3).trim() : '';
+      const upiId = hasUpiCol ? getCellString(XLSX, ws1, r, 4).trim() : '';
       const slot: MemberSlot = {
         id: createId('mem'),
         name,
         defaultHeadcount: head !== null && head > 0 ? Math.round(head) : 1,
+        ...(phone ? { phone: phone.slice(0, 24) } : {}),
+        ...(upiId ? { upiId, upiVerified: true } : {}),
       };
       members.push(slot);
       memberByNameLower[name.toLowerCase()] = slot;
@@ -970,7 +990,7 @@ export async function importTripFromExcel(file: File): Promise<TripState> {
   const categories: string[] = [];
   for (let i = 0; i < MAX_SLOTS; i++) {
     const r = 5 + i;
-    const cat = getCellString(XLSX, ws1, r, 5);
+    const cat = getCellString(XLSX, ws1, r, catColIdx);
     if (cat && !categories.includes(cat)) {
       categories.push(cat);
     }

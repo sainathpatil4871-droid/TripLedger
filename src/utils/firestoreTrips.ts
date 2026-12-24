@@ -114,11 +114,15 @@ function timestampToIso(val: unknown): string {
 function serializeMembers(members: MemberSlot[]): Array<Record<string, unknown>> {
   return members.slice(0, MAX_SLOTS).map((m, idx) => {
     const cleanUpi = m.upiId ? normalizeUpiId(m.upiId) : '';
+    const cleanPhone = m.phone ? clampString(m.phone, 24) : '';
     const entry: Record<string, unknown> = {
       id: sanitizeDocId(m.id, `m${idx + 1}`),
       name: clampString(m.name, 60, `Lead ${idx + 1}`),
       defaultHeadcount: Math.max(1, Math.min(99, Math.round(Number(m.defaultHeadcount) || 1))),
     };
+    if (cleanPhone) {
+      entry.phone = cleanPhone;
+    }
     if (cleanUpi && isValidUpiId(cleanUpi)) {
       entry.upiId = cleanUpi;
       entry.upiVerified = Boolean(m.upiVerified);
@@ -134,6 +138,7 @@ function parseMembers(raw: unknown): MemberSlot[] {
     .slice(0, MAX_SLOTS)
     .map((m, idx) => {
       const upiId = typeof m.upiId === 'string' && isValidUpiId(m.upiId) ? m.upiId.trim() : undefined;
+      const phone = typeof m.phone === 'string' && m.phone.trim() ? m.phone.trim().slice(0, 24) : undefined;
       return {
         id: typeof m.id === 'string' && m.id ? m.id : `m_${idx + 1}`,
         name: typeof m.name === 'string' && m.name ? m.name : `Lead ${idx + 1}`,
@@ -141,6 +146,7 @@ function parseMembers(raw: unknown): MemberSlot[] {
           typeof m.defaultHeadcount === 'number' && Number.isFinite(m.defaultHeadcount)
             ? Math.max(1, Math.round(m.defaultHeadcount))
             : 1,
+        ...(phone ? { phone } : {}),
         ...(upiId ? { upiId, upiVerified: Boolean(m.upiVerified) } : {}),
       };
     });

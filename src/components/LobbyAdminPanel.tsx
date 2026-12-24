@@ -38,6 +38,7 @@ import {
   subscribeOwnerLobbyAdmin,
   toggleCloudLobbyEnabled,
 } from '../utils/firestoreTrips';
+import { getMemberHostOrEditorMatch } from '../utils/memberMatch';
 import { isInrCurrency } from '../utils/upi';
 
 interface LobbyAdminPanelProps {
@@ -88,7 +89,11 @@ export const LobbyAdminPanel: React.FC<LobbyAdminPanelProps> = ({
 
   const lobbyUrl = buildLobbyShareUrl(cloud.lobbyCode);
   const visitorIds = new Set(lobbyVisitors.map((v) => v.memberId));
-  const enteredCount = trip.members.filter((m) => visitorIds.has(m.id)).length;
+  const enteredCount = trip.members.filter(
+    (m) =>
+      visitorIds.has(m.id) ||
+      Boolean(getMemberHostOrEditorMatch(m, cloud, editors)),
+  ).length;
   const pendingCount = editRequests.length + (showUpiSection ? upiRequests.length : 0);
 
   const handleCopyCode = async () => {

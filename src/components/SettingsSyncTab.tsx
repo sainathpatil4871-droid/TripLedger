@@ -93,11 +93,14 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const showUpiFields = isInrCurrency(trip.currency);
 
   const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberPhone, setNewMemberPhone] = useState('');
   const [newMemberUpi, setNewMemberUpi] = useState('');
   const [underHeads, setUnderHeads] = useState(0);
   const [newCategory, setNewCategory] = useState('');
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
   const [editingMemberName, setEditingMemberName] = useState('');
+  const [editingPhoneMemberId, setEditingPhoneMemberId] = useState<string | null>(null);
+  const [editingPhoneValue, setEditingPhoneValue] = useState('');
   const [editingUpiMemberId, setEditingUpiMemberId] = useState<string | null>(null);
   const [editingUpiValue, setEditingUpiValue] = useState('');
   const [editingCatIndex, setEditingCatIndex] = useState<number | null>(null);
@@ -256,6 +259,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       setMemberNotice({ type: 'error', text: `Member "${clean}" already exists.` });
       return;
     }
+    const cleanPhone = newMemberPhone.trim().slice(0, 24);
     const cleanUpi = normalizeUpiId(newMemberUpi);
     if (showUpiFields && cleanUpi && !isValidUpiId(cleanUpi)) {
       setMemberNotice({
@@ -269,12 +273,35 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       id: createId('mem'),
       name: clean,
       defaultHeadcount: 1 + Math.max(0, underHeads),
+      ...(cleanPhone ? { phone: cleanPhone } : {}),
       ...(showUpiFields && cleanUpi
         ? { upiId: cleanUpi, upiVerified: true }
         : {}),
     };
     setMemberNotice(null);
     setPendingMemberUpdate({ type: 'add', member: added });
+  };
+
+  const handleSaveMemberPhone = (member: MemberSlot) => {
+    const clean = editingPhoneValue.trim().slice(0, 24);
+    onUpdateTrip((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== member.id) return m;
+        if (!clean) {
+          const { phone: _p, ...rest } = m;
+          return rest;
+        }
+        return { ...m, phone: clean };
+      }),
+    }));
+    setEditingPhoneMemberId(null);
+    setMemberNotice({
+      type: 'success',
+      text: clean
+        ? `Saved phone number for ${member.name}.`
+        : `Cleared phone number for ${member.name}.`,
+    });
   };
 
   const applyMemberUpiUpdate = (
@@ -367,6 +394,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         members: [...prev.members, action.member],
       }));
       setNewMemberName('');
+      setNewMemberPhone('');
       setNewMemberUpi('');
       setUnderHeads(0);
       setMemberNotice({
@@ -1123,6 +1151,16 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                 className="w-full min-h-[40px] sm:min-h-[44px] px-3 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400"
               />
 
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={newMemberPhone}
+                onChange={(e) => setNewMemberPhone(e.target.value)}
+                placeholder="Optional phone number (e.g., 9876543210)"
+                className="w-full min-h-[38px] sm:min-h-[40px] px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#0B0F17] text-xs text-slate-900 dark:text-white placeholder:text-slate-400"
+              />
+
               {showUpiFields && (
                 <input
                   type="text"
@@ -1278,6 +1316,61 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
+                    )}
+                  </div>
+
+                  {/* Optional Phone Number row */}
+                  <div className="pl-7 flex items-center justify-between gap-2">
+                    {editingPhoneMemberId === m.id && isOwner ? (
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <input
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          value={editingPhoneValue}
+                          onChange={(e) => setEditingPhoneValue(e.target.value)}
+                          placeholder="Optional phone (blank clears)"
+                          className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-teal-500 bg-white dark:bg-[#0B0F17] text-xs text-slate-900 dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveMemberPhone(m)}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-teal-700 text-white text-[11px] font-semibold"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingPhoneMemberId(null)}
+                          className="min-h-[34px] px-2 text-[11px] text-slate-500"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                          {m.phone ? (
+                            <span className="text-slate-700 dark:text-slate-200">
+                              Phone: {m.phone}
+                            </span>
+                          ) : (
+                            <span>No phone (optional)</span>
+                          )}
+                        </span>
+                        {isOwner && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingPhoneMemberId(m.id);
+                              setEditingPhoneValue(m.phone || '');
+                            }}
+                            className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline shrink-0"
+                          >
+                            {m.phone ? 'Edit Phone' : '+ Add Phone'}
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
 

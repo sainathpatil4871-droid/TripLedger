@@ -23,6 +23,7 @@ import { createId } from '../utils/storage';
 import { isInrCurrency } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
 import { CombinedReportView } from './CombinedReportView';
+import { CountUpAmount } from './CountUpAmount';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 import { UpiPaySheet } from './UpiPaySheet';
 
@@ -30,6 +31,7 @@ interface CreatorOverviewTabProps {
   trip: TripState;
   analytics: TripAnalytics;
   readOnly?: boolean;
+  currentMemberId?: string;
   onAddSettledTransfer: (record: SettledTransfer) => Promise<void> | void;
   onRemoveSettledTransfer: (id: string) => Promise<void> | void;
   onSelectMemberView: (memberId: string) => void;
@@ -40,6 +42,7 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
   trip,
   analytics,
   readOnly = false,
+  currentMemberId,
   onAddSettledTransfer,
   onRemoveSettledTransfer,
   onSelectMemberView,
@@ -143,39 +146,42 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
           {/* 4-Column Financial Summary Strip (with rich focal anchor on Total Spend) */}
           <section aria-label="Trip summary metrics">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-slate-900 dark:bg-gradient-to-br dark:from-[#0E2B2E] dark:via-[#0D1E26] dark:to-[#131A26] dark:border dark:border-teal-400/25 dark:shadow-[0_12px_30px_-14px_rgba(20,184,166,0.22)] text-white rounded-2xl p-4 sm:p-5 min-w-0 flex flex-col justify-between">
-                <p className="text-xs font-medium text-slate-300 dark:text-teal-200/80 truncate">
+              <div className="dark-aura-card text-white rounded-2xl p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+                <p className="text-xs font-medium text-teal-100/75 truncate">
                   Total Trip Expense
                 </p>
-                <p className="text-xl sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate">
-                  {formatAmount(analytics.totalTripExpense, trip.currency)}
+                <p className="text-xl sm:text-2xl font-bold font-display tracking-tight tabular-nums mt-1.5 truncate">
+                  <CountUpAmount
+                    value={analytics.totalTripExpense}
+                    currency={trip.currency}
+                  />
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-300 dark:text-slate-300/90 mt-2 tabular-nums truncate">
+                <p className="text-[11px] sm:text-xs text-slate-300/85 mt-2 tabular-nums truncate">
                   {trip.expenses.length}{' '}
                   {trip.expenses.length === 1 ? 'bill' : 'bills'} ·{' '}
                   {formatAmount(analytics.directOutOfPocket, trip.currency)} direct
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Avg Per-Person Cost
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white font-display tabular-nums mt-1.5 truncate">
+                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white font-display tracking-tight tabular-nums mt-1.5 truncate">
                   {formatAmount(analytics.avgPerPersonCost, trip.currency)}
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums truncate">
+                <p className="text-[11px] sm:text-xs text-slate-500/90 dark:text-slate-400 mt-2 tabular-nums truncate">
                   {analytics.activeLeadsCount} leads ·{' '}
                   {analytics.defaultTotalTravellers} heads
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Pool Cash Left
                 </p>
                 <p
-                  className={`text-xl sm:text-2xl font-bold font-display tabular-nums mt-1.5 truncate ${
+                  className={`text-xl sm:text-2xl font-bold font-display tracking-tight tabular-nums mt-1.5 truncate ${
                     round2(analytics.remainingPoolCash) < 0
                       ? 'text-rose-700 dark:text-rose-400'
                       : 'text-teal-700 dark:text-teal-400'
@@ -183,20 +189,20 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                 >
                   {formatAmount(analytics.remainingPoolCash, trip.currency)}
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums truncate">
+                <p className="text-[11px] sm:text-xs text-slate-500/90 dark:text-slate-400 mt-2 tabular-nums truncate">
                   {formatAmount(analytics.totalPoolCollected, trip.currency)} in ·{' '}
                   {formatAmount(analytics.paidFromPool, trip.currency)} out
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5 min-w-0 flex flex-col justify-between">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Unsettled Transfers
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white font-display tabular-nums mt-1.5 truncate">
+                <p className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white font-display tracking-tight tabular-nums mt-1.5 truncate">
                   {formatAmount(analytics.remainingUnsettledTransfers, trip.currency)}
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums truncate">
+                <p className="text-[11px] sm:text-xs text-slate-500/90 dark:text-slate-400 mt-2 tabular-nums truncate">
                   {analytics.pendingTransfers.length} pending ·{' '}
                   {formatAmount(analytics.totalSettledSoFar, trip.currency)} paid
                 </p>
@@ -363,7 +369,12 @@ export const CreatorOverviewTab: React.FC<CreatorOverviewTabProps> = ({
                     <>
                       {analytics.pendingTransfers.map((t) => {
                         const receiver = memberById.get(t.toId);
-                        const hasUpi = Boolean(canShowUpiLinks && receiver?.upiId);
+                        const isCurrentPayer = Boolean(
+                          currentMemberId && t.fromId === currentMemberId,
+                        );
+                        const hasUpi = Boolean(
+                          isCurrentPayer && canShowUpiLinks && receiver?.upiId,
+                        );
                         return (
                           <div
                             key={t.key}
