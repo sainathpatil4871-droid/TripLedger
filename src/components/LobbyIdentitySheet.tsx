@@ -193,7 +193,7 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
             ))}
           </select>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-            No sign-in needed. Choosing your name links straight to your balance and lets the organizer see who entered the lobby.
+            No sign-in needed. Once you continue, your name is locked for this lobby for payment safety. You can still browse everyone in My View.
           </p>
         </div>
 

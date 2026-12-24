@@ -12,6 +12,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   Loader2,
+  Lock,
   MessageSquarePlus,
   Plus,
   Receipt,
@@ -195,7 +196,11 @@ export default function App() {
   const [viewerActionsOpen, setViewerActionsOpen] = useState(false);
   const [lobbyIdentityOpen, setLobbyIdentityOpen] = useState(false);
   const [lobbyEntryPendingPrompt, setLobbyEntryPendingPrompt] = useState(false);
+  const [confirmedLobbyMap, setConfirmedLobbyMap] = useState<Record<string, string>>(
+    () => loadConfirmedLobbyMembers(),
+  );
   const lobbyPromptedTripRef = useRef<string | null>(null);
+  const lobbyInitializedMemberTripRef = useRef<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [googleSession, setGoogleSession] = useState<GoogleSessionSnapshot>(() =>
     getGoogleSessionSnapshot(),
@@ -508,15 +513,46 @@ export default function App() {
     }
   }, [isReadOnlyLobby, activeTab, settingsSubPage]);
 
+  const confirmedLobbyMember = useMemo(() => {
+    if (!isReadOnlyLobby || !trip) return null;
+    const savedId = confirmedLobbyMap[trip.id];
+    if (!savedId) return null;
+    return trip.members.find((m) => m.id === savedId) ?? null;
+  }, [isReadOnlyLobby, trip, confirmedLobbyMap]);
+  const confirmedLobbyMemberId = confirmedLobbyMember?.id ?? '';
+
+  const lockLobbyMember = useCallback(
+    (tripId: string, memberId: string, members: MemberSlot[]) => {
+      if (!memberId || !members.some((m) => m.id === memberId)) return false;
+      let locked = false;
+      setConfirmedLobbyMap((prev) => {
+        const existingId = prev[tripId];
+        if (existingId && members.some((m) => m.id === existingId)) {
+          return prev;
+        }
+        saveConfirmedLobbyMember(tripId, memberId);
+        locked = true;
+        return { ...prev, [tripId]: memberId };
+      });
+      return locked;
+    },
+    [],
+  );
+
   // Prompt anyone entering a read-only Trip Lobby to pick who they are (+ optional UPI ID)
   useEffect(() => {
     if (!isReadOnlyLobby || !trip || trip.members.length === 0) return;
-    const savedMap = loadConfirmedLobbyMembers();
-    const savedMemberId = savedMap[trip.id];
+    const savedMemberId = confirmedLobbyMap[trip.id];
     const hasValidSaved =
       Boolean(savedMemberId) && trip.members.some((m) => m.id === savedMemberId);
 
-    if (hasValidSaved && !lobbyEntryPendingPrompt && savedMemberId !== selectedMemberId) {
+    // Pre-select the locked member ONCE on trip entry so My View remains open for browsing everyone
+    if (
+      hasValidSaved &&
+      !lobbyEntryPendingPrompt &&
+      lobbyInitializedMemberTripRef.current !== trip.id
+    ) {
+      lobbyInitializedMemberTripRef.current = trip.id;
       setSelectedMemberId(savedMemberId);
     }
 
@@ -529,7 +565,7 @@ export default function App() {
       setLobbyEntryPendingPrompt(false);
       setLobbyIdentityOpen(true);
     }
-  }, [isReadOnlyLobby, trip, lobbyEntryPendingPrompt, selectedMemberId]);
+  }, [isReadOnlyLobby, trip, confirmedLobbyMap, lobbyEntryPendingPrompt]);
 
   const analytics = useMemo(() => {
     if (!trip) return null;
@@ -1077,6 +1113,7 @@ export default function App() {
     }
     clearActiveCloudSession();
     lobbyPromptedTripRef.current = null;
+    lobbyInitializedMemberTripRef.current = null;
     setLobbyEntryPendingPrompt(false);
     setLobbyIdentityOpen(false);
     setActiveCloudTripId(null);
@@ -1676,32 +1713,58 @@ export default function App() {
                 )
               )}
 
-              <label htmlFor="top-role-switch" className="sr-only">
-                Switch view or member
-              </label>
-              <select
-                id="top-role-switch"
-                value={activeTab === 'myview' ? effectiveSelectedMemberId : '__creator__'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (val === '__creator__') {
-                    setActiveTab('overview');
-                  } else {
-                    setSelectedMemberId(val);
-                    setActiveTab('myview');
-                  }
-                }}
-                className="min-h-[40px] max-w-[115px] sm:max-w-[165px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-800 dark:text-slate-100 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25"
-              >
-                <option value="__creator__">
-                  {isReadOnlyLobby ? 'Overview' : 'Creator View'}
-                </option>
-                {trip.members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+              {isReadOnlyLobby ? (
+                confirmedLobbyMember ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedMemberId(confirmedLobbyMember.id);
+                      setActiveTab('myview');
+                    }}
+                    title={`Locked Lobby Identity: ${confirmedLobbyMember.name}`}
+                    className="min-h-[38px] max-w-[130px] sm:max-w-[175px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-xs font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <Lock className="w-3 h-3 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span className="truncate">{confirmedLobbyMember.name}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setLobbyIdentityOpen(true)}
+                    className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-teal-200 dark:border-teal-400/30 bg-teal-50 dark:bg-teal-500/15 hover:bg-teal-100 dark:hover:bg-teal-500/25 text-xs font-semibold text-teal-800 dark:text-teal-300 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                  >
+                    <User className="w-3.5 h-3.5 shrink-0" />
+                    <span>Pick Name</span>
+                  </button>
+                )
+              ) : (
+                <>
+                  <label htmlFor="top-role-switch" className="sr-only">
+                    Switch view or member
+                  </label>
+                  <select
+                    id="top-role-switch"
+                    value={activeTab === 'myview' ? effectiveSelectedMemberId : '__creator__'}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__creator__') {
+                        setActiveTab('overview');
+                      } else {
+                        setSelectedMemberId(val);
+                        setActiveTab('myview');
+                      }
+                    }}
+                    className="min-h-[40px] max-w-[115px] sm:max-w-[165px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-[#192231] text-xs font-semibold text-slate-800 dark:text-slate-100 truncate focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:focus:ring-teal-400/25"
+                  >
+                    <option value="__creator__">Creator View</option>
+                    {trip.members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
 
               <button
                 type="button"
@@ -1752,7 +1815,7 @@ export default function App() {
                 readOnly={isReadOnlyLobby}
                 currentMemberId={
                   isReadOnlyLobby
-                    ? (loadConfirmedLobbyMembers()[trip.id] ?? effectiveSelectedMemberId)
+                    ? confirmedLobbyMemberId
                     : findMatchingMemberId(
                         trip.members,
                         googleSession.user?.displayName || trip.cloud?.ownerName,
@@ -1782,6 +1845,9 @@ export default function App() {
                 analytics={analytics}
                 readOnly={isReadOnlyLobby}
                 selectedMemberId={effectiveSelectedMemberId}
+                currentMemberId={
+                  isReadOnlyLobby ? confirmedLobbyMemberId : undefined
+                }
                 onSelectMemberId={setSelectedMemberId}
                 onAddSettledTransfer={handleAddSettledTransfer}
               />
@@ -1853,19 +1919,21 @@ export default function App() {
       {isReadOnlyLobby && (
         <>
           <LobbyIdentitySheet
-            open={lobbyIdentityOpen}
+            open={lobbyIdentityOpen && !confirmedLobbyMember}
             onClose={() => setLobbyIdentityOpen(false)}
             trip={trip}
-            initialMemberId={loadConfirmedLobbyMembers()[trip.id] ?? ''}
+            initialMemberId=""
             googleSession={googleSession}
             onConfirm={(memberId, submittedUpiMessage) => {
-              saveConfirmedLobbyMember(trip.id, memberId);
-              setSelectedMemberId(memberId);
+              const targetId = confirmedLobbyMemberId || memberId;
+              lockLobbyMember(trip.id, targetId, trip.members);
+              lobbyInitializedMemberTripRef.current = trip.id;
+              setSelectedMemberId(targetId);
               setLobbyIdentityOpen(false);
               if (submittedUpiMessage) {
                 showToast(submittedUpiMessage);
               } else {
-                const chosen = trip.members.find((m) => m.id === memberId);
+                const chosen = trip.members.find((m) => m.id === targetId);
                 if (chosen) {
                   showToast(`Viewing lobby as ${chosen.name}`);
                 }
@@ -1877,9 +1945,11 @@ export default function App() {
             onClose={() => setViewerActionsOpen(false)}
             trip={trip}
             googleSession={googleSession}
-            selectedMemberId={effectiveSelectedMemberId}
-            onSelectMemberId={(id) => {
-              saveConfirmedLobbyMember(trip.id, id);
+            lockedMemberId={confirmedLobbyMemberId}
+            onConfirmIdentity={(id) => {
+              if (confirmedLobbyMemberId) return;
+              lockLobbyMember(trip.id, id, trip.members);
+              lobbyInitializedMemberTripRef.current = trip.id;
               setSelectedMemberId(id);
             }}
             onGoogleSignIn={handleGoogleSignInAction}

@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   KeyRound,
   Loader2,
+  Lock,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
@@ -25,8 +26,8 @@ interface LobbyViewerActionsSheetProps {
   onClose: () => void;
   trip: TripState;
   googleSession: GoogleSessionSnapshot;
-  selectedMemberId: string;
-  onSelectMemberId: (id: string) => void;
+  lockedMemberId: string;
+  onConfirmIdentity: (id: string) => void;
   onGoogleSignIn: () => Promise<void>;
 }
 
@@ -35,22 +36,32 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
   onClose,
   trip,
   googleSession,
-  selectedMemberId,
-  onSelectMemberId,
+  lockedMemberId,
+  onConfirmIdentity,
   onGoogleSignIn,
 }) => {
   const cloud = trip.cloud;
   const showUpiOption = isInrCurrency(trip.currency);
 
+  const [draftMemberId, setDraftMemberId] = useState('');
   const [upiInput, setUpiInput] = useState('');
-  const [busy, setBusy] = useState<'auth' | 'edit' | 'upi' | null>(null);
+  const [busy, setBusy] = useState<'auth' | 'edit' | 'upi' | 'lock' | null>(null);
   const [editStatus, setEditStatus] = useState<TripEditRequest['status'] | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null,
   );
 
-  const selectedMember =
-    trip.members.find((m) => m.id === selectedMemberId) ?? trip.members[0];
+  const lockedMember =
+    lockedMemberId
+      ? (trip.members.find((m) => m.id === lockedMemberId) ?? null)
+      : null;
+
+  useEffect(() => {
+    if (!open) return;
+    setDraftMemberId('');
+    setNotice(null);
+    setUpiInput('');
+  }, [open, trip.id]);
 
   useEffect(() => {
     if (!open || !cloud?.tripId || !googleSession.user?.uid) {
@@ -67,6 +78,43 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
   }, [open, cloud?.tripId, googleSession.user?.uid]);
 
   if (!cloud) return null;
+
+  const handleLockIdentity = async () => {
+    if (lockedMember) return;
+    const chosen = trip.members.find((m) => m.id === draftMemberId);
+    if (!chosen) {
+      setNotice({ type: 'error', text: 'Select your name first to lock it.' });
+      return;
+    }
+    setBusy('lock');
+    setNotice(null);
+    try {
+      await recordLobbyVisitor({
+        tripId: cloud.tripId,
+        memberId: chosen.id,
+        memberName: chosen.name,
+        user:
+          googleSession.user && googleSession.user.email
+            ? {
+                displayName: googleSession.user.displayName,
+                email: googleSession.user.email,
+              }
+            : null,
+      });
+      onConfirmIdentity(chosen.id);
+      setNotice({
+        type: 'success',
+        text: `Locked as ${chosen.name}. You can still view everyone in My View.`,
+      });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Could not save your name.',
+      });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const handleSignIn = async () => {
     setBusy('auth');
@@ -108,7 +156,7 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
 
   const handleSubmitUpi = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedMember) return;
+    if (!lockedMember) return;
     const cleanUpi = normalizeUpiId(upiInput);
     if (!isValidUpiId(cleanUpi)) {
       setNotice({
@@ -130,15 +178,15 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
     try {
       await submitOptionalMemberUpi({
         tripId: cloud.tripId,
-        memberId: selectedMember.id,
-        memberName: selectedMember.name,
+        memberId: lockedMember.id,
+        memberName: lockedMember.name,
         upiId: cleanUpi,
         user: verifiedUser,
       });
       setUpiInput('');
       setNotice({
         type: 'success',
-        text: `Submitted optional UPI ID for ${selectedMember.name}. It will appear once the trip organizer approves & locks it.`,
+        text: `Submitted optional UPI ID for ${lockedMember.name}. It will appear once the trip organizer approves & locks it.`,
       });
     } catch (err) {
       setNotice({
@@ -175,52 +223,79 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
           </div>
         )}
 
-        {/* Select Your Lead */}
+        {/* Locked Lobby Identity (or one-time pick if skipped on entry) */}
         <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-4 space-y-2.5">
-          <label
-            htmlFor="lobby-lead-select"
-            className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5"
-          >
-            <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-            <span>Select Your Family Lead</span>
-          </label>
-          <select
-            id="lobby-lead-select"
-            value={selectedMember?.id ?? ''}
-            onChange={(e) => {
-              const nextId = e.target.value;
-              onSelectMemberId(nextId);
-              const nextMember = trip.members.find((m) => m.id === nextId);
-              if (nextMember) {
-                recordLobbyVisitor({
-                  tripId: cloud.tripId,
-                  memberId: nextMember.id,
-                  memberName: nextMember.name,
-                  user:
-                    googleSession.user && googleSession.user.email
-                      ? {
-                          displayName: googleSession.user.displayName,
-                          email: googleSession.user.email,
-                        }
-                      : null,
-                });
-              }
-            }}
-            className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm font-medium text-slate-900 dark:text-white"
-          >
-            {trip.members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({m.defaultHeadcount} {m.defaultHeadcount === 1 ? 'head' : 'heads'})
-              </option>
-            ))}
-          </select>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Selecting your pre-set lead avoids duplicate names and jumps straight to your personal balance ledger.
-          </p>
+          {lockedMember ? (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
+                  <Lock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                  <span>Your Lobby Identity</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/25">
+                  Locked
+                </span>
+              </div>
+              <div className="rounded-xl bg-white dark:bg-[#131A26] border border-slate-200/80 dark:border-white/[0.08] px-3.5 py-2.5">
+                <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                  {lockedMember.name}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                  {lockedMember.defaultHeadcount}{' '}
+                  {lockedMember.defaultHeadcount === 1 ? 'head' : 'heads'}
+                </p>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Locked for this lobby for payment safety, so it cannot be changed later. You can still view everyone&apos;s balance in <strong>My View</strong>.
+              </p>
+            </>
+          ) : (
+            <>
+              <label
+                htmlFor="lobby-lead-select"
+                className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5"
+              >
+                <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                <span>Choose Your Name (One-Time)</span>
+              </label>
+              <select
+                id="lobby-lead-select"
+                value={draftMemberId}
+                onChange={(e) => {
+                  setDraftMemberId(e.target.value);
+                  setNotice(null);
+                }}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm font-medium text-slate-900 dark:text-white"
+              >
+                <option value="">-- Choose your name --</option>
+                {trip.members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.defaultHeadcount} {m.defaultHeadcount === 1 ? 'head' : 'heads'})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={busy === 'lock' || !draftMemberId}
+                onClick={handleLockIdentity}
+                className="w-full min-h-[40px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+              >
+                {busy === 'lock' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5" />
+                )}
+                <span>Confirm &amp; Lock My Name</span>
+              </button>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Once confirmed, your name is locked for payment safety and cannot be changed later.
+              </p>
+            </>
+          )}
         </div>
 
-        {/* Optional UPI Submission (INR trips only — NO sign-in required!) */}
-        {showUpiOption && selectedMember && (
+        {/* Optional UPI Submission (INR trips only — locked strictly to your identity!) */}
+        {showUpiOption && lockedMember && (
           <form
             onSubmit={handleSubmitUpi}
             className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131A26] p-3.5 sm:p-4 space-y-2.5"
@@ -228,15 +303,15 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
             <div>
               <p className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                <span>Submit Optional UPI ID ({selectedMember.name})</span>
+                <span>Submit Optional UPI ID ({lockedMember.name})</span>
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                 No sign-in needed. The organizer approves &amp; locks it so nobody can overwrite an approved UPI ID.
               </p>
             </div>
-            {selectedMember.upiId && (
+            {lockedMember.upiId && (
               <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                Current UPI on file: <span className="font-mono">{selectedMember.upiId}</span>
+                Current UPI on file: <span className="font-mono">{lockedMember.upiId}</span>
               </p>
             )}
             <div className="flex flex-col sm:flex-row gap-2">

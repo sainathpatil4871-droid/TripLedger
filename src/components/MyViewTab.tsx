@@ -29,6 +29,7 @@ interface MyViewTabProps {
   trip: TripState;
   analytics: TripAnalytics;
   selectedMemberId: string;
+  currentMemberId?: string;
   readOnly?: boolean;
   onSelectMemberId: (id: string) => void;
   onAddSettledTransfer: (record: SettledTransfer) => Promise<void> | void;
@@ -38,6 +39,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
   trip,
   analytics,
   selectedMemberId,
+  currentMemberId,
   readOnly = false,
   onSelectMemberId,
   onAddSettledTransfer,
@@ -304,8 +306,16 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                   const isPayer = t.fromId === memberId;
                   const isPending = t.status === 'Pending';
                   const receiver = memberById.get(t.toId);
+                  const isAuthorizedPayer = readOnly
+                    ? Boolean(currentMemberId && t.fromId === currentMemberId)
+                    : currentMemberId
+                      ? t.fromId === currentMemberId
+                      : isPayer;
                   const hasUpi = Boolean(
-                    isPending && isPayer && canShowUpiLinks && receiver?.upiId,
+                    isPending &&
+                      isAuthorizedPayer &&
+                      canShowUpiLinks &&
+                      receiver?.upiId,
                   );
                   return (
                     <div
