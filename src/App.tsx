@@ -701,6 +701,108 @@ export default function App() {
     };
   }, [commitVault]);
 
+  // Mobile browser back button support:
+  // Going from Overview to any other tab pushes one lightweight history entry
+  // so the browser Back button returns to Dashboard/Overview first, and pressing
+  // Back again from Overview exits normally.
+  const pushedTabHistoryRef = useRef(false);
+  const skipNextPopRef = useRef(false);
+  const hasActiveTrip = Boolean(trip);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || Capacitor.isNativePlatform()) return;
+
+    const handlePopState = () => {
+      if (skipNextPopRef.current) {
+        skipNextPopRef.current = false;
+        return;
+      }
+      const state = backNavRef.current;
+      const keepSubTabEntry = () => {
+        if (state.hasActiveTrip && state.activeTab !== 'overview') {
+          try {
+            window.history.pushState(
+              { ...(window.history.state || {}), tlTab: state.activeTab },
+              '',
+              window.location.href,
+            );
+            pushedTabHistoryRef.current = true;
+          } catch {
+            // Ignore history API restrictions
+          }
+        }
+      };
+      if (state.lobbyIdentityOpen) {
+        setLobbyIdentityOpen(false);
+        keepSubTabEntry();
+        return;
+      }
+      if (state.viewerActionsOpen) {
+        setViewerActionsOpen(false);
+        keepSubTabEntry();
+        return;
+      }
+      if (state.helpOpen) {
+        setHelpOpen(false);
+        keepSubTabEntry();
+        return;
+      }
+      if (state.hasActiveTrip && state.activeTab !== 'overview') {
+        pushedTabHistoryRef.current = false;
+        setActiveTab('overview');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || Capacitor.isNativePlatform()) return;
+
+    if (!hasActiveTrip) {
+      pushedTabHistoryRef.current = false;
+      return;
+    }
+
+    if (activeTab !== 'overview') {
+      if (!pushedTabHistoryRef.current) {
+        try {
+          window.history.pushState(
+            { ...(window.history.state || {}), tlTab: activeTab },
+            '',
+            window.location.href,
+          );
+          pushedTabHistoryRef.current = true;
+        } catch {
+          // Ignore history API restrictions in embedded sandboxes
+        }
+      } else {
+        try {
+          window.history.replaceState(
+            { ...(window.history.state || {}), tlTab: activeTab },
+            '',
+            window.location.href,
+          );
+        } catch {
+          // Ignore history API restrictions
+        }
+      }
+    } else if (pushedTabHistoryRef.current) {
+      // Returned to Overview via in-app tap (bottom nav, sidebar, or header arrow):
+      // pop the synthetic sub-tab entry so the next browser Back exits immediately.
+      pushedTabHistoryRef.current = false;
+      skipNextPopRef.current = true;
+      try {
+        window.history.back();
+      } catch {
+        skipNextPopRef.current = false;
+      }
+    }
+  }, [hasActiveTrip, activeTab]);
+
   const effectiveSelectedMemberId = useMemo(() => {
     if (!trip || trip.members.length === 0) return '';
     if (trip.members.some((m) => m.id === selectedMemberId)) {
