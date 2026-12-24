@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronRight,
   Cloud,
   CloudOff,
   Download,
@@ -13,14 +14,11 @@ import {
   Loader2,
   LogOut,
   MessageSquarePlus,
-  Minus,
   Moon,
   Plus,
   Share2,
-  ShieldCheck,
   Sun,
   Trash2,
-  UserPlus,
   Users,
 } from 'lucide-react';
 import {
@@ -34,24 +32,21 @@ import {
   TripState,
 } from '../types/trip';
 import {
-  computeTripAnalytics,
-  formatAmount,
-  round2,
-} from '../utils/calculations';
-import {
   formatGoogleAuthError,
   GoogleSessionSnapshot,
 } from '../utils/googleAuth';
 import { createKonkanSampleTrip } from '../utils/sampleKonkanTrip';
 import { shareTripLedgerSite } from '../utils/shareSiteLink';
-import { createId } from '../utils/storage';
 import { ThemeMode } from '../utils/theme';
 import { isInrCurrency, isValidUpiId, normalizeUpiId } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { LeadsManagerView } from './LeadsManagerView';
 import { LobbyAdminPanel } from './LobbyAdminPanel';
 import { LobbyVisitorsView } from './LobbyVisitorsView';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
+
+export type SettingsSubPage = 'none' | 'visitors' | 'leads';
 
 interface SettingsSyncTabProps {
   trip: TripState;
@@ -59,6 +54,8 @@ interface SettingsSyncTabProps {
   theme: ThemeMode;
   googleSession: GoogleSessionSnapshot;
   syncStatus: CloudSyncStatus;
+  activeSubPage?: SettingsSubPage;
+  onSubPageChange?: (page: SettingsSubPage) => void;
   onGoogleSignIn: () => Promise<void>;
   onGoogleSignOut: () => Promise<void>;
   onPublishToCloud: () => Promise<void>;
@@ -77,6 +74,8 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   theme,
   googleSession,
   syncStatus,
+  activeSubPage,
+  onSubPageChange,
   onGoogleSignIn,
   onGoogleSignOut,
   onPublishToCloud,
@@ -92,38 +91,25 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const isOwner = !isCloudTrip || trip.cloud?.role === 'owner';
   const showUpiFields = isInrCurrency(trip.currency);
 
-  const [newMemberName, setNewMemberName] = useState('');
-  const [newMemberPhone, setNewMemberPhone] = useState('');
-  const [newMemberUpi, setNewMemberUpi] = useState('');
-  const [underHeads, setUnderHeads] = useState(0);
   const [newCategory, setNewCategory] = useState('');
-  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
-  const [editingMemberName, setEditingMemberName] = useState('');
-  const [editingPhoneMemberId, setEditingPhoneMemberId] = useState<string | null>(null);
-  const [editingPhoneValue, setEditingPhoneValue] = useState('');
-  const [editingUpiMemberId, setEditingUpiMemberId] = useState<string | null>(null);
-  const [editingUpiValue, setEditingUpiValue] = useState('');
   const [editingCatIndex, setEditingCatIndex] = useState<number | null>(null);
   const [editingCatName, setEditingCatName] = useState('');
   const [confirmClearCategories, setConfirmClearCategories] = useState(false);
   const [showDeleteWarning, setShowDeleteWarning] = useState(false);
-  const [showVisitorsPage, setShowVisitorsPage] = useState(false);
+  const [localSubPage, setLocalSubPage] = useState<SettingsSubPage>('none');
   const [deletingTrip, setDeletingTrip] = useState(false);
   const [deleteTripError, setDeleteTripError] = useState('');
-  const [pendingDeleteMember, setPendingDeleteMember] =
-    useState<MemberSlot | null>(null);
-  const [pendingMemberUpdate, setPendingMemberUpdate] = useState<
-    | { type: 'add'; member: MemberSlot }
-    | { type: 'rename'; member: MemberSlot; nextName: string }
-    | { type: 'headcount'; member: MemberSlot; nextHeadcount: number }
-    | null
-  >(null);
+
+  const subPage = activeSubPage ?? localSubPage;
+  const setSubPage = (next: SettingsSubPage) => {
+    if (onSubPageChange) {
+      onSubPageChange(next);
+    } else {
+      setLocalSubPage(next);
+    }
+  };
 
   const [statusNotice, setStatusNotice] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-  const [memberNotice, setMemberNotice] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
@@ -143,29 +129,6 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
       (expenseCountByCategory.get(exp.category) ?? 0) + 1,
     );
   }
-
-  const memberSummaryById = new Map(
-    analytics.memberSummaries.map((ms) => [ms.member.id, ms] as const),
-  );
-
-  const getMemberPendingInfo = (
-    memberId: string,
-    targetAnalytics: TripAnalytics = analytics,
-  ) => {
-    const ms =
-      targetAnalytics === analytics
-        ? memberSummaryById.get(memberId)
-        : targetAnalytics.memberSummaries.find((s) => s.member.id === memberId);
-    const roundedRemaining = ms ? round2(ms.remainingBalance) : 0;
-    const hasPendingTransfer = targetAnalytics.pendingTransfers.some(
-      (t) => t.fromId === memberId || t.toId === memberId,
-    );
-    const hasPending =
-      Math.abs(roundedRemaining) > 0 ||
-      (ms !== undefined && ms.liveStatusType !== 'settled') ||
-      hasPendingTransfer;
-    return { ms, roundedRemaining, hasPending };
-  };
 
   const handleDownloadOrShare = async (mode: 'download' | 'share') => {
     setBusyExcel(true);
@@ -247,63 +210,6 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     }
   };
 
-  const handleAddMember = () => {
-    const clean = newMemberName.trim();
-    if (!clean) return;
-    if (trip.members.length >= MAX_SLOTS) {
-      const msg = `Maximum ${MAX_SLOTS} member slots allowed.`;
-      setMemberNotice({ type: 'error', text: msg });
-      return;
-    }
-    if (trip.members.some((m) => m.name.toLowerCase() === clean.toLowerCase())) {
-      setMemberNotice({ type: 'error', text: `Member "${clean}" already exists.` });
-      return;
-    }
-    const cleanPhone = newMemberPhone.trim().slice(0, 24);
-    const cleanUpi = normalizeUpiId(newMemberUpi);
-    if (showUpiFields && cleanUpi && !isValidUpiId(cleanUpi)) {
-      setMemberNotice({
-        type: 'error',
-        text: 'Invalid UPI ID format. Leave it blank or enter like name@okaxis.',
-      });
-      return;
-    }
-
-    const added: MemberSlot = {
-      id: createId('mem'),
-      name: clean,
-      defaultHeadcount: 1 + Math.max(0, underHeads),
-      ...(cleanPhone ? { phone: cleanPhone } : {}),
-      ...(showUpiFields && cleanUpi
-        ? { upiId: cleanUpi, upiVerified: true }
-        : {}),
-    };
-    setMemberNotice(null);
-    setPendingMemberUpdate({ type: 'add', member: added });
-  };
-
-  const handleSaveMemberPhone = (member: MemberSlot) => {
-    const clean = editingPhoneValue.trim().slice(0, 24);
-    onUpdateTrip((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => {
-        if (m.id !== member.id) return m;
-        if (!clean) {
-          const { phone: _p, ...rest } = m;
-          return rest;
-        }
-        return { ...m, phone: clean };
-      }),
-    }));
-    setEditingPhoneMemberId(null);
-    setMemberNotice({
-      type: 'success',
-      text: clean
-        ? `Saved phone number for ${member.name}.`
-        : `Cleared phone number for ${member.name}.`,
-    });
-  };
-
   const applyMemberUpiUpdate = (
     member: MemberSlot,
     rawUpi: string,
@@ -332,168 +238,6 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         ? `Saved optional UPI ID for ${member.name}.`
         : `Cleared UPI ID for ${member.name}.`,
     };
-  };
-
-  const handleSaveMemberUpi = (member: MemberSlot) => {
-    const result = applyMemberUpiUpdate(member, editingUpiValue);
-    if (result.ok) {
-      setEditingUpiMemberId(null);
-    }
-    setMemberNotice({
-      type: result.ok ? 'success' : 'error',
-      text: result.message,
-    });
-  };
-
-  const handleMemberHeadDelta = (member: MemberSlot, delta: number) => {
-    const nextHeadcount = Math.max(
-      1,
-      Math.min(30, member.defaultHeadcount + delta),
-    );
-    if (nextHeadcount === member.defaultHeadcount) return;
-    setMemberNotice(null);
-    setPendingMemberUpdate({
-      type: 'headcount',
-      member,
-      nextHeadcount,
-    });
-  };
-
-  const handleSaveMemberName = (member: MemberSlot) => {
-    const clean = editingMemberName.trim();
-    if (!clean) return;
-    if (clean === member.name) {
-      setEditingMemberId(null);
-      return;
-    }
-    if (
-      trip.members.some(
-        (m) => m.id !== member.id && m.name.toLowerCase() === clean.toLowerCase(),
-      )
-    ) {
-      setMemberNotice({ type: 'error', text: `Member "${clean}" already exists.` });
-      return;
-    }
-    setMemberNotice(null);
-    setPendingMemberUpdate({
-      type: 'rename',
-      member,
-      nextName: clean,
-    });
-  };
-
-  const confirmMemberUpdate = () => {
-    if (!pendingMemberUpdate) return;
-    const action = pendingMemberUpdate;
-    setPendingMemberUpdate(null);
-
-    if (action.type === 'add') {
-      if (trip.members.length >= MAX_SLOTS) return;
-      onUpdateTrip((prev) => ({
-        ...prev,
-        members: [...prev.members, action.member],
-      }));
-      setNewMemberName('');
-      setNewMemberPhone('');
-      setNewMemberUpi('');
-      setUnderHeads(0);
-      setMemberNotice({
-        type: 'success',
-        text: `Added "${action.member.name}" (${action.member.defaultHeadcount} ${
-          action.member.defaultHeadcount === 1 ? 'head' : 'heads'
-        }).`,
-      });
-      return;
-    }
-
-    if (action.type === 'rename') {
-      onUpdateTrip((prev) => ({
-        ...prev,
-        members: prev.members.map((m) =>
-          m.id === action.member.id ? { ...m, name: action.nextName } : m,
-        ),
-      }));
-      setEditingMemberId(null);
-      setMemberNotice({
-        type: 'success',
-        text: `Renamed "${action.member.name}" to "${action.nextName}".`,
-      });
-      return;
-    }
-
-    if (action.type === 'headcount') {
-      onUpdateTrip((prev) => ({
-        ...prev,
-        members: prev.members.map((m) =>
-          m.id === action.member.id
-            ? { ...m, defaultHeadcount: action.nextHeadcount }
-            : m,
-        ),
-      }));
-      setMemberNotice({
-        type: 'success',
-        text: `Updated "${action.member.name}" headcount to ${action.nextHeadcount}.`,
-      });
-    }
-  };
-
-  const requestDeleteMember = (member: MemberSlot) => {
-    if (trip.members.length <= 1) {
-      setMemberNotice({ type: 'error', text: 'At least one active member is required.' });
-      return;
-    }
-    const { ms, hasPending } = getMemberPendingInfo(member.id);
-    if (hasPending) {
-      const msg =
-        ms?.liveStatusType === 'due'
-          ? `Cannot delete "${member.name}" — pending payment due (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their balance first.`
-          : ms?.liveStatusType === 'receive'
-            ? `Cannot delete "${member.name}" — pending refund to receive (${formatAmount(Math.abs(ms.remainingBalance), trip.currency)}). Settle their balance first.`
-            : `Cannot delete "${member.name}" — settle all pending transfers first.`;
-      setMemberNotice({ type: 'error', text: msg });
-      return;
-    }
-    setPendingDeleteMember(member);
-  };
-
-  const confirmDeleteMember = () => {
-    if (!pendingDeleteMember) return;
-    const id = pendingDeleteMember.id;
-    const deletedName = pendingDeleteMember.name;
-    setPendingDeleteMember(null);
-
-    if (trip.members.length <= 1) return;
-    const { hasPending } = getMemberPendingInfo(id);
-    if (hasPending) return;
-
-    onUpdateTrip((prev) => {
-      if (prev.members.length <= 1) return prev;
-      if (getMemberPendingInfo(id, computeTripAnalytics(prev)).hasPending) {
-        return prev;
-      }
-      return {
-        ...prev,
-        members: prev.members.filter((m) => m.id !== id),
-        poolDeposits: prev.poolDeposits.filter((d) => d.memberId !== id),
-        expenses: prev.expenses.map((exp) => {
-          const nextPartial = { ...exp.partialHeads };
-          delete nextPartial[id];
-          return {
-            ...exp,
-            paidBy: exp.paidBy === id ? 'Common Pool' : exp.paidBy,
-            partialHeads: nextPartial,
-          };
-        }),
-        settledTransfers: prev.settledTransfers.filter(
-          (s) => s.fromId !== id && s.toId !== id,
-        ),
-      };
-    });
-
-    setMemberNotice({
-      type: 'success',
-      text: `Deleted "${deletedName}" and recalculated balances.`,
-    });
   };
 
   const handleAddCategory = () => {
@@ -641,16 +385,28 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     );
   };
 
-  if (showVisitorsPage && isCloudTrip && googleSession.user && isOwner) {
+  if (subPage === 'visitors' && isCloudTrip && googleSession.user && isOwner) {
     return (
       <LobbyVisitorsView
         trip={trip}
         currentUserId={googleSession.user.uid}
-        onBack={() => setShowVisitorsPage(false)}
+        onBack={() => setSubPage('none')}
         onTripMembersUpdated={(nextMembers) =>
           onUpdateTrip((prev) => ({ ...prev, members: nextMembers }))
         }
         onSaveMemberUpi={applyMemberUpiUpdate}
+      />
+    );
+  }
+
+  if (subPage === 'leads') {
+    return (
+      <LeadsManagerView
+        trip={trip}
+        analytics={analytics}
+        isOwner={isOwner}
+        onBack={() => setSubPage('none')}
+        onUpdateTrip={onUpdateTrip}
       />
     );
   }
@@ -723,7 +479,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             onTripMembersUpdated={(nextMembers) =>
               onUpdateTrip((prev) => ({ ...prev, members: nextMembers }))
             }
-            onOpenVisitors={() => setShowVisitorsPage(true)}
+            onOpenVisitors={() => setSubPage('visitors')}
             onNotify={setStatusNotice}
             extraMoreOptions={
               isOwner && showUpiFields ? (
@@ -1099,345 +855,71 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
 
       {/* Members & Categories Split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
-        {/* Member / Family CRUD (Owner-only edits for cloud trips) */}
+        {/* Compact Leads & People Under Lead Card (opens dedicated LeadsManagerView) */}
         <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-3.5 sm:p-6 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm sm:text-lg font-bold text-slate-950 dark:text-white leading-tight">
-                Leads &amp; People Under Lead
-              </h2>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {isOwner
-                  ? `Up to ${MAX_SLOTS} slots${showUpiFields ? ' · Optional UPI ID' : ''}`
-                  : 'Only the trip owner can edit leads & optional UPI IDs'}
-              </p>
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-400/20 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-display text-sm sm:text-lg font-bold text-slate-950 dark:text-white leading-tight">
+                  Leads &amp; People Under Lead
+                </h2>
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                  {isOwner
+                    ? `Add, rename, and edit headcounts, phone numbers${showUpiFields ? ' & optional UPI IDs' : ''}.`
+                    : 'View all registered leads and headcounts for this trip.'}
+                </p>
+              </div>
             </div>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0 pt-0.5">
               {trip.members.length}/{MAX_SLOTS}
             </span>
           </div>
 
-          {memberNotice && (
-            <div
-              className={`flex items-start gap-2 p-3 rounded-xl border text-xs font-medium ${
-                memberNotice.type === 'success'
-                  ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-                  : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
-              }`}
-            >
-              {memberNotice.type === 'success' ? (
-                <Check className="w-4 h-4 shrink-0 mt-0.5" />
-              ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              )}
-              <span>{memberNotice.text}</span>
+          <div
+            className={`grid gap-2 ${
+              showUpiFields ? 'grid-cols-3' : 'grid-cols-2'
+            }`}
+          >
+            <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200/80 dark:border-white/[0.06] px-3 py-2">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                Leads
+              </p>
+              <p className="font-display text-base sm:text-lg font-bold tabular-nums text-slate-950 dark:text-white leading-tight mt-0.5">
+                {trip.members.length}
+              </p>
             </div>
-          )}
-
-          {isOwner && (
-            <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3 sm:p-3.5 space-y-2.5 sm:space-y-3">
-              <input
-                type="text"
-                autoComplete="off"
-                value={newMemberName}
-                onChange={(e) => setNewMemberName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddMember();
-                  }
-                }}
-                placeholder="Lead name (e.g., Suresh)"
-                className="w-full min-h-[40px] sm:min-h-[44px] px-3 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400"
-              />
-
-              <input
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                value={newMemberPhone}
-                onChange={(e) => setNewMemberPhone(e.target.value)}
-                placeholder="Optional phone number (e.g., 9876543210)"
-                className="w-full min-h-[38px] sm:min-h-[40px] px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#0B0F17] text-xs text-slate-900 dark:text-white placeholder:text-slate-400"
-              />
-
-              {showUpiFields && (
-                <input
-                  type="text"
-                  autoComplete="off"
-                  value={newMemberUpi}
-                  onChange={(e) => setNewMemberUpi(e.target.value)}
-                  placeholder="Optional UPI ID (e.g., suresh@okaxis)"
-                  className="w-full min-h-[38px] sm:min-h-[40px] px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#0B0F17] text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400"
-                />
-              )}
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  People under lead
-                </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-teal-800 dark:text-teal-400 tabular-nums">
-                  {underHeads === 0
-                    ? '1 Lead = 1 head'
-                    : `1 + ${underHeads} = ${1 + underHeads} heads`}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-5 gap-1.5">
-                {[0, 1, 2, 3, 4].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setUnderHeads(preset)}
-                    className={`min-h-[36px] sm:min-h-[40px] px-1 rounded-lg sm:rounded-xl text-xs font-semibold border transition-colors ${
-                      underHeads === preset
-                        ? 'bg-teal-700 dark:bg-teal-600 text-white border-teal-700 dark:border-teal-500'
-                        : 'bg-white dark:bg-[#192231] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/[0.08] hover:bg-slate-100'
-                    }`}
-                  >
-                    {preset === 0 ? 'Solo' : `+${preset}`}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleAddMember}
-                disabled={trip.members.length >= MAX_SLOTS}
-                className="w-full min-h-[40px] sm:min-h-[44px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#1E293B] dark:hover:bg-[#28354A] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>
-                  Add Lead ({1 + underHeads}{' '}
-                  {1 + underHeads === 1 ? 'head' : 'heads'})
-                </span>
-              </button>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200/80 dark:border-white/[0.06] px-3 py-2">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                Total heads
+              </p>
+              <p className="font-display text-base sm:text-lg font-bold tabular-nums text-slate-950 dark:text-white leading-tight mt-0.5">
+                {analytics.defaultTotalTravellers}
+              </p>
             </div>
-          )}
+            {showUpiFields && (
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200/80 dark:border-white/[0.06] px-3 py-2">
+                <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  UPI added
+                </p>
+                <p className="font-display text-base sm:text-lg font-bold tabular-nums text-slate-950 dark:text-white leading-tight mt-0.5">
+                  {trip.members.filter((m) => Boolean(m.upiId)).length}
+                </p>
+              </div>
+            )}
+          </div>
 
-          {/* Member Rows */}
-          <ul className="divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
-            {trip.members.map((m, idx) => {
-              const under = Math.max(0, m.defaultHeadcount - 1);
-              const { ms, hasPending } = getMemberPendingInfo(m.id);
-              const deleteBlocked = hasPending || trip.members.length <= 1;
-              return (
-                <li
-                  key={m.id}
-                  className="px-3.5 py-2.5 bg-white dark:bg-[#131A26] space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0 w-5">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      {editingMemberId === m.id && isOwner ? (
-                        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                          <input
-                            type="text"
-                            autoComplete="off"
-                            value={editingMemberName}
-                            onChange={(e) => setEditingMemberName(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') handleSaveMemberName(m);
-                              if (e.key === 'Escape') setEditingMemberId(null);
-                            }}
-                            autoFocus
-                            className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg border border-teal-600 bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleSaveMemberName(m)}
-                            className="min-h-[36px] px-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
-                          >
-                            Save
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!isOwner}
-                          onClick={() => {
-                            if (!isOwner) return;
-                            setEditingMemberId(m.id);
-                            setEditingMemberName(m.name);
-                          }}
-                          className="text-left min-w-0 py-0.5 disabled:cursor-default"
-                        >
-                          <span className="block text-sm font-medium text-slate-950 dark:text-white truncate">
-                            {m.name}
-                          </span>
-                          <span className="block text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                            {under === 0
-                              ? 'Solo lead · 1 head'
-                              : `1 lead + ${under} under = ${m.defaultHeadcount} heads`}
-                            {hasPending && ms && (
-                              <span className="text-amber-700 dark:text-amber-400 font-medium">
-                                {' · '}Pending
-                              </span>
-                            )}
-                          </span>
-                        </button>
-                      )}
-                    </div>
-
-                    {isOwner && (
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleMemberHeadDelta(m, -1)}
-                          aria-label={`Decrease headcount for ${m.name}`}
-                          className="min-h-[40px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="w-6 text-center text-xs font-bold font-display tabular-nums text-slate-950 dark:text-white">
-                          {m.defaultHeadcount}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleMemberHeadDelta(m, 1)}
-                          aria-label={`Increase headcount for ${m.name}`}
-                          className="min-h-[40px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => requestDeleteMember(m)}
-                          aria-disabled={deleteBlocked}
-                          aria-label={`Remove ${m.name}`}
-                          className={`min-h-[40px] min-w-[34px] flex items-center justify-center rounded-lg ${
-                            deleteBlocked
-                              ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
-                              : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15'
-                          }`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Optional Phone Number row */}
-                  <div className="pl-7 flex items-center justify-between gap-2">
-                    {editingPhoneMemberId === m.id && isOwner ? (
-                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                        <input
-                          type="tel"
-                          inputMode="tel"
-                          autoComplete="tel"
-                          value={editingPhoneValue}
-                          onChange={(e) => setEditingPhoneValue(e.target.value)}
-                          placeholder="Optional phone (blank clears)"
-                          className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-teal-500 bg-white dark:bg-[#0B0F17] text-xs text-slate-900 dark:text-white"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveMemberPhone(m)}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-teal-700 text-white text-[11px] font-semibold"
-                        >
-                          Save
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingPhoneMemberId(null)}
-                          className="min-h-[34px] px-2 text-[11px] text-slate-500"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
-                          {m.phone ? (
-                            <span className="text-slate-700 dark:text-slate-200">
-                              Phone: {m.phone}
-                            </span>
-                          ) : (
-                            <span>No phone (optional)</span>
-                          )}
-                        </span>
-                        {isOwner && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingPhoneMemberId(m.id);
-                              setEditingPhoneValue(m.phone || '');
-                            }}
-                            className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline shrink-0"
-                          >
-                            {m.phone ? 'Edit Phone' : '+ Add Phone'}
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  {/* Optional UPI ID row (INR trips only) */}
-                  {showUpiFields && (
-                    <div className="pl-7 flex items-center justify-between gap-2">
-                      {editingUpiMemberId === m.id && isOwner ? (
-                        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                          <input
-                            type="text"
-                            autoComplete="off"
-                            value={editingUpiValue}
-                            onChange={(e) => setEditingUpiValue(e.target.value)}
-                            placeholder="Optional UPI ID (blank clears)"
-                            className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-teal-500 bg-white dark:bg-[#0B0F17] text-xs font-mono text-slate-900 dark:text-white"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleSaveMemberUpi(m)}
-                            className="min-h-[34px] px-2.5 rounded-lg bg-teal-700 text-white text-[11px] font-semibold"
-                          >
-                            Save
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingUpiMemberId(null)}
-                            className="min-h-[34px] px-2 text-[11px] text-slate-500"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 inline-flex items-center gap-1 truncate">
-                            {m.upiId ? (
-                              <>
-                                {m.upiVerified && (
-                                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                )}
-                                <span className="font-mono text-slate-700 dark:text-slate-200 truncate">
-                                  {m.upiId}
-                                </span>
-                              </>
-                            ) : (
-                              <span>No UPI ID (optional)</span>
-                            )}
-                          </span>
-                          {isOwner && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingUpiMemberId(m.id);
-                                setEditingUpiValue(m.upiId || '');
-                              }}
-                              className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline shrink-0"
-                            >
-                              {m.upiId ? 'Edit UPI' : '+ Add UPI'}
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <button
+            type="button"
+            onClick={() => setSubPage('leads')}
+            className="w-full min-h-[42px] sm:min-h-[46px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span>View Leads ({trip.members.length})</span>
+            <ChevronRight className="w-4 h-4 shrink-0" />
+          </button>
         </section>
 
         {/* Category Manager */}
@@ -1693,90 +1175,6 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
             </div>
           </div>
         </div>
-      </BottomSheet>
-
-      {/* Warning Confirmation Sheet for Deleting a Member */}
-      <BottomSheet
-        open={Boolean(pendingDeleteMember)}
-        onClose={() => setPendingDeleteMember(null)}
-        title="Warning: Delete Member?"
-        subtitle={
-          pendingDeleteMember
-            ? `${pendingDeleteMember.name} · ${pendingDeleteMember.defaultHeadcount} heads`
-            : ''
-        }
-        footer={
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setPendingDeleteMember(null)}
-              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={confirmDeleteMember}
-              className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold"
-            >
-              Yes, Delete Member
-            </button>
-          </div>
-        }
-      >
-        {pendingDeleteMember && (
-          <div className="rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-4 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-rose-900 dark:text-rose-200 leading-relaxed">
-              Removing <strong>{pendingDeleteMember.name}</strong> removes their pool deposits, reassigns their direct expenses to Common Pool, and recalculates everyone&apos;s balance.
-            </p>
-          </div>
-        )}
-      </BottomSheet>
-
-      {/* Confirmation Sheet for Updating / Adding a Family Member */}
-      <BottomSheet
-        open={Boolean(pendingMemberUpdate)}
-        onClose={() => setPendingMemberUpdate(null)}
-        title={
-          pendingMemberUpdate?.type === 'add'
-            ? 'Confirm Add Family Member'
-            : pendingMemberUpdate?.type === 'rename'
-              ? 'Confirm Update Member Name'
-              : 'Confirm Update Family Headcount'
-        }
-        subtitle={pendingMemberUpdate ? pendingMemberUpdate.member.name : ''}
-        footer={
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setPendingMemberUpdate(null)}
-              className="flex-1 min-h-[48px] rounded-xl border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#192231] text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={confirmMemberUpdate}
-              className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold"
-            >
-              {pendingMemberUpdate?.type === 'add' ? 'Yes, Add Member' : 'Yes, Update'}
-            </button>
-          </div>
-        }
-      >
-        {pendingMemberUpdate && (
-          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 flex items-start gap-3">
-            <Users className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
-              {pendingMemberUpdate.type === 'add'
-                ? `Add ${pendingMemberUpdate.member.name} (${pendingMemberUpdate.member.defaultHeadcount} heads) and recalculate Full Group splits?`
-                : pendingMemberUpdate.type === 'rename'
-                  ? `Rename "${pendingMemberUpdate.member.name}" to "${pendingMemberUpdate.nextName}" across this trip?`
-                  : `Update ${pendingMemberUpdate.member.name}'s headcount from ${pendingMemberUpdate.member.defaultHeadcount} to ${pendingMemberUpdate.nextHeadcount}?`}
-            </p>
-          </div>
-        )}
       </BottomSheet>
     </div>
   );

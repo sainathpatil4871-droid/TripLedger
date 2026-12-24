@@ -29,7 +29,7 @@ import { LobbyViewerActionsSheet } from './components/LobbyViewerActionsSheet';
 import { MyViewTab } from './components/MyViewTab';
 import { OnboardingSetup } from './components/OnboardingSetup';
 import { PoolDepositsTab } from './components/PoolDepositsTab';
-import { SettingsSyncTab } from './components/SettingsSyncTab';
+import { SettingsSubPage, SettingsSyncTab } from './components/SettingsSyncTab';
 import { testConnection } from './lib/firebase';
 import {
   CloudSyncStatus,
@@ -182,6 +182,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>(
     () => initialSessionRef.current.activeTab,
   );
+  const [settingsSubPage, setSettingsSubPage] = useState<SettingsSubPage>('none');
   const [selectedMemberId, setSelectedMemberId] = useState<string>(
     () => initialSessionRef.current.selectedMemberId,
   );
@@ -502,7 +503,10 @@ export default function App() {
     if (!isReadOnlyLobby && activeTab === 'report') {
       setActiveTab('overview');
     }
-  }, [isReadOnlyLobby, activeTab]);
+    if (activeTab !== 'settings' && settingsSubPage !== 'none') {
+      setSettingsSubPage('none');
+    }
+  }, [isReadOnlyLobby, activeTab, settingsSubPage]);
 
   // Prompt anyone entering a read-only Trip Lobby to pick who they are (+ optional UPI ID)
   useEffect(() => {
@@ -648,6 +652,7 @@ export default function App() {
     lobbyIdentityOpen: false,
     hasActiveTrip: false,
     activeTab: 'overview' as ActiveWorkspaceTab,
+    settingsSubPage: 'none' as SettingsSubPage,
   });
   backNavRef.current = {
     helpOpen,
@@ -655,6 +660,7 @@ export default function App() {
     lobbyIdentityOpen,
     hasActiveTrip: Boolean(trip),
     activeTab,
+    settingsSubPage,
   };
 
   useEffect(() => {
@@ -672,6 +678,10 @@ export default function App() {
       }
       if (state.helpOpen) {
         setHelpOpen(false);
+        return;
+      }
+      if (state.hasActiveTrip && state.activeTab === 'settings' && state.settingsSubPage !== 'none') {
+        setSettingsSubPage('none');
         return;
       }
       if (state.hasActiveTrip && state.activeTab !== 'overview') {
@@ -701,11 +711,10 @@ export default function App() {
     };
   }, [commitVault]);
 
-  // Mobile browser back button support:
-  // Going from Overview to any other tab pushes one lightweight history entry
-  // so the browser Back button returns to Dashboard/Overview first, and pressing
+  // Mobile browser back button support (depth 0 = Overview, 1 = Tab, 2 = Settings sub-page):
+  // Back inside Leads/Visitors returns to Settings; Back from any tab returns to Overview;
   // Back again from Overview exits normally.
-  const pushedTabHistoryRef = useRef(false);
+  const historyDepthRef = useRef(0);
   const skipNextPopRef = useRef(false);
   const hasActiveTrip = Boolean(trip);
 
@@ -718,15 +727,18 @@ export default function App() {
         return;
       }
       const state = backNavRef.current;
-      const keepSubTabEntry = () => {
-        if (state.hasActiveTrip && state.activeTab !== 'overview') {
+      const keepCurrentEntry = () => {
+        if (historyDepthRef.current > 0) {
           try {
             window.history.pushState(
-              { ...(window.history.state || {}), tlTab: state.activeTab },
+              {
+                ...(window.history.state || {}),
+                tlTab: state.activeTab,
+                tlSub: state.settingsSubPage,
+              },
               '',
               window.location.href,
             );
-            pushedTabHistoryRef.current = true;
           } catch {
             // Ignore history API restrictions
           }
@@ -734,21 +746,26 @@ export default function App() {
       };
       if (state.lobbyIdentityOpen) {
         setLobbyIdentityOpen(false);
-        keepSubTabEntry();
+        keepCurrentEntry();
         return;
       }
       if (state.viewerActionsOpen) {
         setViewerActionsOpen(false);
-        keepSubTabEntry();
+        keepCurrentEntry();
         return;
       }
       if (state.helpOpen) {
         setHelpOpen(false);
-        keepSubTabEntry();
+        keepCurrentEntry();
+        return;
+      }
+      if (state.hasActiveTrip && state.activeTab === 'settings' && state.settingsSubPage !== 'none') {
+        historyDepthRef.current = Math.max(0, historyDepthRef.current - 1);
+        setSettingsSubPage('none');
         return;
       }
       if (state.hasActiveTrip && state.activeTab !== 'overview') {
-        pushedTabHistoryRef.current = false;
+        historyDepthRef.current = 0;
         setActiveTab('overview');
       }
     };
@@ -763,45 +780,60 @@ export default function App() {
     if (typeof window === 'undefined' || Capacitor.isNativePlatform()) return;
 
     if (!hasActiveTrip) {
-      pushedTabHistoryRef.current = false;
+      historyDepthRef.current = 0;
       return;
     }
 
-    if (activeTab !== 'overview') {
-      if (!pushedTabHistoryRef.current) {
-        try {
+    const targetDepth =
+      activeTab === 'overview'
+        ? 0
+        : activeTab === 'settings' && settingsSubPage !== 'none'
+          ? 2
+          : 1;
+    const currentDepth = historyDepthRef.current;
+
+    if (targetDepth > currentDepth) {
+      try {
+        for (let d = currentDepth + 1; d <= targetDepth; d += 1) {
           window.history.pushState(
-            { ...(window.history.state || {}), tlTab: activeTab },
+            {
+              ...(window.history.state || {}),
+              tlTab: activeTab,
+              tlSub: d === 2 ? settingsSubPage : 'none',
+            },
             '',
             window.location.href,
           );
-          pushedTabHistoryRef.current = true;
-        } catch {
-          // Ignore history API restrictions in embedded sandboxes
         }
-      } else {
-        try {
-          window.history.replaceState(
-            { ...(window.history.state || {}), tlTab: activeTab },
-            '',
-            window.location.href,
-          );
-        } catch {
-          // Ignore history API restrictions
-        }
+        historyDepthRef.current = targetDepth;
+      } catch {
+        // Ignore history API restrictions in embedded sandboxes
       }
-    } else if (pushedTabHistoryRef.current) {
-      // Returned to Overview via in-app tap (bottom nav, sidebar, or header arrow):
-      // pop the synthetic sub-tab entry so the next browser Back exits immediately.
-      pushedTabHistoryRef.current = false;
+    } else if (targetDepth < currentDepth) {
+      const delta = targetDepth - currentDepth;
+      historyDepthRef.current = targetDepth;
       skipNextPopRef.current = true;
       try {
-        window.history.back();
+        window.history.go(delta);
       } catch {
         skipNextPopRef.current = false;
       }
+    } else if (targetDepth > 0) {
+      try {
+        window.history.replaceState(
+          {
+            ...(window.history.state || {}),
+            tlTab: activeTab,
+            tlSub: settingsSubPage,
+          },
+          '',
+          window.location.href,
+        );
+      } catch {
+        // Ignore history API restrictions
+      }
     }
-  }, [hasActiveTrip, activeTab]);
+  }, [hasActiveTrip, activeTab, settingsSubPage]);
 
   const effectiveSelectedMemberId = useMemo(() => {
     if (!trip || trip.members.length === 0) return '';
@@ -1578,14 +1610,28 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  if (activeTab !== 'overview') {
+                  if (activeTab === 'settings' && settingsSubPage !== 'none') {
+                    setSettingsSubPage('none');
+                  } else if (activeTab !== 'overview') {
                     setActiveTab('overview');
                   } else {
                     handleBackToWelcome();
                   }
                 }}
-                aria-label={activeTab !== 'overview' ? 'Back to overview' : 'Back to all trips'}
-                title={activeTab !== 'overview' ? 'Overview' : 'All Trips'}
+                aria-label={
+                  activeTab === 'settings' && settingsSubPage !== 'none'
+                    ? 'Back to settings'
+                    : activeTab !== 'overview'
+                      ? 'Back to overview'
+                      : 'Back to all trips'
+                }
+                title={
+                  activeTab === 'settings' && settingsSubPage !== 'none'
+                    ? 'Settings'
+                    : activeTab !== 'overview'
+                      ? 'Overview'
+                      : 'All Trips'
+                }
                 className="lg:hidden min-h-[44px] min-w-[40px] -ml-1.5 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -1769,6 +1815,8 @@ export default function App() {
                 theme={theme}
                 googleSession={googleSession}
                 syncStatus={cloudSyncStatus}
+                activeSubPage={settingsSubPage}
+                onSubPageChange={setSettingsSubPage}
                 onGoogleSignIn={handleGoogleSignInAction}
                 onGoogleSignOut={handleGoogleSignOutAction}
                 onPublishToCloud={() => handlePublishLocalTripToCloud(trip.id)}
