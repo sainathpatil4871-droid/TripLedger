@@ -703,7 +703,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-                Track common pool advances, full-group or partial rider bills, and live Who-Pays-Whom settlements—saved privately on your device with 5-tab formula Excel and PDF reports.
+                Track common pool advances, full-group or partial rider bills, and live Who-Pays-Whom settlements with optional UPI IDs—saved offline on your device or synced with Cloud Sync, Co-Editors, and Live Trip Lobbies, plus 5-tab formula Excel and PDF reports.
               </p>
 
               {/* Hero CTAs */}
@@ -1278,7 +1278,7 @@ export const OnboardingSetup: React.FC<OnboardingSetupProps> = ({
                                 >
                                   <div className="col-span-6 min-w-0">
                                     <p className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white truncate">
-                                      {expense.description}
+                                      {expense.description || expense.category}
                                     </p>
                                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                                       Paid by{' '}

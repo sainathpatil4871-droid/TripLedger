@@ -122,8 +122,11 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
     if (sortedExpenses.length > 0) {
       lines.push('', `Expenses (${sortedExpenses.length}):`);
       for (const { expense, totalHeads } of sortedExpenses) {
+        const label = expense.description
+          ? `${expense.description} (${expense.category})`
+          : expense.category;
         lines.push(
-          `- ${expense.date} | ${expense.description} (${expense.category}) | Paid by ${memberNameById[expense.paidBy] ?? 'Common Pool'} | ${totalHeads}h | ${formatAmount(expense.amount, trip.currency)}`,
+          `- ${expense.date} | ${label} | Paid by ${memberNameById[expense.paidBy] ?? 'Common Pool'} | ${totalHeads}h | ${formatAmount(expense.amount, trip.currency)}`,
         );
       }
     }
@@ -697,7 +700,7 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-950 dark:text-white truncate">
-                      {expense.description}
+                      {expense.description || expense.category}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       {expense.date} · {expense.category} ·{' '}
@@ -750,7 +753,11 @@ export const CombinedReportView: React.FC<CombinedReportViewProps> = ({
                         {expense.date}
                       </td>
                       <td className="py-3 px-3.5 font-medium text-slate-950 dark:text-white">
-                        {expense.description}
+                        {expense.description || (
+                          <span className="text-slate-400 dark:text-slate-500 font-normal">
+                            {expense.category}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-3.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         {expense.category}

@@ -1065,7 +1065,10 @@ export async function buildTripPdfDocument(
         String(idx + 1),
         expense.date,
         pdfSafeText(
-          expense.notes ? `${expense.description} (${expense.notes})` : expense.description,
+          (() => {
+            const desc = expense.description.trim() || expense.category;
+            return expense.notes ? `${desc} (${expense.notes})` : desc;
+          })(),
         ),
         pdfSafeText(expense.category),
         pdfSafeText(memberNameById[expense.paidBy] ?? 'Common Pool'),

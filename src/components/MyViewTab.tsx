@@ -417,7 +417,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                     >
                       <div className="min-w-0 space-y-1">
                         <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
-                          {ec.expense.description}
+                          {ec.expense.description || ec.expense.category}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           {ec.expense.date} · {ec.expense.category} · Paid by{' '}
@@ -467,7 +467,7 @@ export const MyViewTab: React.FC<MyViewTabProps> = ({
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
-                          {exp.description}
+                          {exp.description || exp.category}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           {exp.date} · {exp.category}

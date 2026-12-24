@@ -163,10 +163,6 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     const cleanDesc = description.trim();
     const cleanAmtStr = amount.trim().replace(/,/g, '');
     const amt = round2(Number(cleanAmtStr));
-    if (!cleanDesc) {
-      setFormError('Enter a short description for this expense.');
-      return;
-    }
     if (!cleanAmtStr || !Number.isFinite(amt) || amt <= 0) {
       setFormError('Enter a valid expense amount greater than 0.');
       return;
@@ -332,7 +328,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               >
                 <div className="min-w-0 space-y-1">
                   <span className="block text-sm font-semibold text-slate-950 dark:text-white truncate">
-                    {expense.description}
+                    {expense.description || expense.category}
                   </span>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {expense.date} · {expense.category} · Paid by {paidByName}
@@ -492,13 +488,15 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               htmlFor="exp-desc"
               className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
-              Description
+              Description{' '}
+              <span className="font-normal text-slate-400 dark:text-slate-500">
+                (Optional)
+              </span>
             </label>
             <input
               id="exp-desc"
               type="text"
               autoComplete="off"
-              required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g., Highway Toll, Beach Shack Lunch"
