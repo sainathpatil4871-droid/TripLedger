@@ -50,6 +50,7 @@ import { isInrCurrency, isValidUpiId, normalizeUpiId } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { LobbyAdminPanel } from './LobbyAdminPanel';
+import { LobbyVisitorsView } from './LobbyVisitorsView';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
 interface SettingsSyncTabProps {
@@ -103,6 +104,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   const [editingCatName, setEditingCatName] = useState('');
   const [confirmClearCategories, setConfirmClearCategories] = useState(false);
   const [showDeleteWarning, setShowDeleteWarning] = useState(false);
+  const [showVisitorsPage, setShowVisitorsPage] = useState(false);
   const [deletingTrip, setDeletingTrip] = useState(false);
   const [deleteTripError, setDeleteTripError] = useState('');
   const [pendingDeleteMember, setPendingDeleteMember] =
@@ -275,14 +277,16 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     setPendingMemberUpdate({ type: 'add', member: added });
   };
 
-  const handleSaveMemberUpi = (member: MemberSlot) => {
-    const clean = normalizeUpiId(editingUpiValue);
+  const applyMemberUpiUpdate = (
+    member: MemberSlot,
+    rawUpi: string,
+  ): { ok: boolean; message: string } => {
+    const clean = normalizeUpiId(rawUpi);
     if (clean && !isValidUpiId(clean)) {
-      setMemberNotice({
-        type: 'error',
-        text: 'Invalid UPI ID format (example: name@okaxis or 9876543210@ybl).',
-      });
-      return;
+      return {
+        ok: false,
+        message: 'Invalid UPI ID format (example: name@okaxis or 9876543210@ybl).',
+      };
     }
     onUpdateTrip((prev) => ({
       ...prev,
@@ -295,12 +299,22 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         return { ...m, upiId: clean, upiVerified: true };
       }),
     }));
-    setEditingUpiMemberId(null);
-    setMemberNotice({
-      type: 'success',
-      text: clean
+    return {
+      ok: true,
+      message: clean
         ? `Saved optional UPI ID for ${member.name}.`
         : `Cleared UPI ID for ${member.name}.`,
+    };
+  };
+
+  const handleSaveMemberUpi = (member: MemberSlot) => {
+    const result = applyMemberUpiUpdate(member, editingUpiValue);
+    if (result.ok) {
+      setEditingUpiMemberId(null);
+    }
+    setMemberNotice({
+      type: result.ok ? 'success' : 'error',
+      text: result.message,
     });
   };
 
@@ -599,6 +613,20 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
     );
   };
 
+  if (showVisitorsPage && isCloudTrip && googleSession.user && isOwner) {
+    return (
+      <LobbyVisitorsView
+        trip={trip}
+        currentUserId={googleSession.user.uid}
+        onBack={() => setShowVisitorsPage(false)}
+        onTripMembersUpdated={(nextMembers) =>
+          onUpdateTrip((prev) => ({ ...prev, members: nextMembers }))
+        }
+        onSaveMemberUpi={applyMemberUpiUpdate}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {statusNotice && (
@@ -661,42 +689,50 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         </div>
 
         {isCloudTrip && googleSession.user ? (
-          <>
-            <LobbyAdminPanel
-              trip={trip}
-              currentUserId={googleSession.user.uid}
-              onNotify={setStatusNotice}
-            />
-            {isOwner && showUpiFields && (
-              <label className="flex items-start gap-2 sm:gap-2.5 cursor-pointer select-none pt-2 border-t border-slate-100 dark:border-white/[0.07]">
-                <input
-                  type="checkbox"
-                  checked={trip.cloud?.showUpiInLobby !== false}
-                  onChange={async (e) => {
-                    const next = e.target.checked;
-                    try {
-                      await onToggleShowUpiInLobby?.(next);
-                      setStatusNotice({
-                        type: 'success',
-                        text: next
-                          ? 'Optional UPI payment links are now visible in the shared Lobby.'
-                          : 'Hidden UPI payment links inside the shared Lobby.',
-                      });
-                    } catch (err) {
-                      setStatusNotice({
-                        type: 'error',
-                        text: err instanceof Error ? err.message : 'Could not update setting.',
-                      });
-                    }
-                  }}
-                  className="mt-0.5 w-4 h-4 rounded accent-teal-700 dark:accent-teal-500 shrink-0"
-                />
-                <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed">
-                  <strong>Show optional UPI Pay &amp; QR buttons in Lobby</strong> (INR trips, only for members who add a UPI ID).
-                </span>
-              </label>
-            )}
-          </>
+          <LobbyAdminPanel
+            trip={trip}
+            currentUserId={googleSession.user.uid}
+            onTripMembersUpdated={(nextMembers) =>
+              onUpdateTrip((prev) => ({ ...prev, members: nextMembers }))
+            }
+            onOpenVisitors={() => setShowVisitorsPage(true)}
+            onNotify={setStatusNotice}
+            extraMoreOptions={
+              isOwner && showUpiFields ? (
+                <label className="flex items-start gap-2 sm:gap-2.5 cursor-pointer select-none rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3">
+                  <input
+                    type="checkbox"
+                    checked={trip.cloud?.showUpiInLobby !== false}
+                    onChange={async (e) => {
+                      const next = e.target.checked;
+                      try {
+                        await onToggleShowUpiInLobby?.(next);
+                        setStatusNotice({
+                          type: 'success',
+                          text: next
+                            ? 'Optional UPI payment links are now visible in the shared Lobby.'
+                            : 'Hidden UPI payment links inside the shared Lobby.',
+                        });
+                      } catch (err) {
+                        setStatusNotice({
+                          type: 'error',
+                          text:
+                            err instanceof Error
+                              ? err.message
+                              : 'Could not update setting.',
+                        });
+                      }
+                    }}
+                    className="mt-0.5 w-4 h-4 rounded accent-teal-700 dark:accent-teal-500 shrink-0"
+                  />
+                  <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed">
+                    <strong>Show optional UPI Pay &amp; QR buttons in Lobby</strong>{' '}
+                    (INR trips, only for members who add a UPI ID).
+                  </span>
+                </label>
+              ) : null
+            }
+          />
         ) : !googleSession.user ? (
           <div className="rounded-xl bg-slate-50 dark:bg-[#0E141E] border border-slate-200/80 dark:border-white/[0.08] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed">

@@ -134,6 +134,14 @@ export interface TripUpiRequest {
   updatedAt?: string;
 }
 
+export interface TripLobbyVisitor {
+  memberId: string;
+  memberName: string;
+  enteredBy: string;
+  enteredByEmail: string;
+  lastEnteredAt?: string;
+}
+
 export interface TripState {
   id: string;
   tripName: string;

@@ -11,6 +11,7 @@ import {
 import { TripEditRequest, TripState } from '../types/trip';
 import {
   getMyEditRequestStatus,
+  recordLobbyVisitor,
   submitEditAccessRequest,
   submitOptionalMemberUpi,
 } from '../utils/firestoreTrips';
@@ -107,8 +108,7 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
 
   const handleSubmitUpi = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = googleSession.user;
-    if (!user || !user.email || !selectedMember) return;
+    if (!selectedMember) return;
     const cleanUpi = normalizeUpiId(upiInput);
     if (!isValidUpiId(cleanUpi)) {
       setNotice({
@@ -119,17 +119,21 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
     }
     setBusy('upi');
     setNotice(null);
+    const verifiedUser =
+      googleSession.user && googleSession.user.email
+        ? {
+            uid: googleSession.user.uid,
+            email: googleSession.user.email,
+            displayName: googleSession.user.displayName || googleSession.user.email,
+          }
+        : null;
     try {
       await submitOptionalMemberUpi({
         tripId: cloud.tripId,
         memberId: selectedMember.id,
         memberName: selectedMember.name,
         upiId: cleanUpi,
-        user: {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || user.email,
-        },
+        user: verifiedUser,
       });
       setUpiInput('');
       setNotice({
@@ -183,8 +187,26 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
           <select
             id="lobby-lead-select"
             value={selectedMember?.id ?? ''}
-            onChange={(e) => onSelectMemberId(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm font-medium text-slate-900 dark:text-white"
+            onChange={(e) => {
+              const nextId = e.target.value;
+              onSelectMemberId(nextId);
+              const nextMember = trip.members.find((m) => m.id === nextId);
+              if (nextMember) {
+                recordLobbyVisitor({
+                  tripId: cloud.tripId,
+                  memberId: nextMember.id,
+                  memberName: nextMember.name,
+                  user:
+                    googleSession.user && googleSession.user.email
+                      ? {
+                          displayName: googleSession.user.displayName,
+                          email: googleSession.user.email,
+                        }
+                      : null,
+                });
+              }
+            }}
+            className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm font-medium text-slate-900 dark:text-white"
           >
             {trip.members.map((m) => (
               <option key={m.id} value={m.id}>
@@ -197,97 +219,92 @@ export const LobbyViewerActionsSheet: React.FC<LobbyViewerActionsSheetProps> = (
           </p>
         </div>
 
-        {/* Sign-in gate for optional write actions only */}
-        {!googleSession.user ? (
-          <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131A26] p-4 space-y-3">
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Viewing this Lobby requires <strong>no sign-in</strong>. Sign in with Google only if you want to request edit access or optionally submit your UPI ID for organizer approval.
-            </p>
-            <GoogleSignInButton
-              onClick={handleSignIn}
-              loading={busy === 'auth'}
-              className="w-full"
-            />
-          </div>
-        ) : (
-          <>
-            {/* Optional UPI Submission (INR trips only) */}
-            {showUpiOption && selectedMember && (
-              <form
-                onSubmit={handleSubmitUpi}
-                className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131A26] p-4 space-y-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                      <span>Submit Optional UPI ID ({selectedMember.name})</span>
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Completely optional. The organizer approves &amp; locks it so nobody can overwrite it.
-                    </p>
-                  </div>
-                </div>
-                {selectedMember.upiId && (
-                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                    Current UPI on file: <span className="font-mono">{selectedMember.upiId}</span>
-                  </p>
-                )}
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    value={upiInput}
-                    onChange={(e) => setUpiInput(e.target.value)}
-                    placeholder="Optional e.g. name@okaxis"
-                    className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={busy === 'upi' || !upiInput.trim()}
-                    className="min-h-[42px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-                  >
-                    {busy === 'upi' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>Submit</span>
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Request Co-Editor Access */}
-            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131A26] p-4 space-y-2.5">
+        {/* Optional UPI Submission (INR trips only — NO sign-in required!) */}
+        {showUpiOption && selectedMember && (
+          <form
+            onSubmit={handleSubmitUpi}
+            className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131A26] p-3.5 sm:p-4 space-y-2.5"
+          >
+            <div>
               <p className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                <KeyRound className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                <span>Co-Editor Access</span>
+                <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                <span>Submit Optional UPI ID ({selectedMember.name})</span>
               </p>
-              {editStatus === 'pending' ? (
-                <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200 font-medium">
-                  <Loader2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>Request pending approval from {cloud.ownerName}.</span>
-                </div>
-              ) : editStatus === 'approved' ? (
-                <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Approved! Your edit access updates automatically in real time.</span>
-                </div>
-              ) : (
-                <>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Signed in as <strong>{googleSession.user.email}</strong>. Need to add or edit bills? Ask the owner for Co-Editor permission.
-                  </p>
-                  <button
-                    type="button"
-                    disabled={busy === 'edit'}
-                    onClick={handleRequestEdit}
-                    className="w-full min-h-[42px] px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {busy === 'edit' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>Request Edit Access</span>
-                  </button>
-                </>
-              )}
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                No sign-in needed. The organizer approves &amp; locks it so nobody can overwrite an approved UPI ID.
+              </p>
             </div>
-          </>
+            {selectedMember.upiId && (
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                Current UPI on file: <span className="font-mono">{selectedMember.upiId}</span>
+              </p>
+            )}
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                value={upiInput}
+                onChange={(e) => setUpiInput(e.target.value)}
+                placeholder="Optional e.g. name@okaxis"
+                className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400"
+              />
+              <button
+                type="submit"
+                disabled={busy === 'upi' || !upiInput.trim()}
+                className="min-h-[40px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                {busy === 'upi' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Submit</span>
+              </button>
+            </div>
+          </form>
         )}
+
+        {/* Request Co-Editor Access (requires Google Sign-In) */}
+        <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131A26] p-3.5 sm:p-4 space-y-2.5">
+          <p className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
+            <KeyRound className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+            <span>Co-Editor Access</span>
+          </p>
+          {!googleSession.user ? (
+            <div className="space-y-2.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Viewing and submitting an optional UPI ID need <strong>no sign-in</strong>. Sign in with Google only if you want to request edit access.
+              </p>
+              <GoogleSignInButton
+                onClick={handleSignIn}
+                loading={busy === 'auth'}
+                className="w-full"
+              />
+            </div>
+          ) : editStatus === 'pending' ? (
+            <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200 font-medium">
+              <Loader2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Request pending approval from {cloud.ownerName}.</span>
+            </div>
+          ) : editStatus === 'approved' ? (
+            <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>Approved! Your edit access updates automatically in real time.</span>
+            </div>
+          ) : (
+            <>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Signed in as <strong>{googleSession.user.email}</strong>. Need to add or edit bills? Ask the owner for Co-Editor permission.
+              </p>
+              <button
+                type="button"
+                disabled={busy === 'edit'}
+                onClick={handleRequestEdit}
+                className="w-full min-h-[40px] px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-slate-50 dark:bg-[#192231] hover:bg-slate-100 dark:hover:bg-[#222D40] text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {busy === 'edit' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Request Edit Access</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </BottomSheet>
   );

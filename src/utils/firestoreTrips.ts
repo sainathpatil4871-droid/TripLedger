@@ -30,6 +30,7 @@ import {
   TripEditRequest,
   TripExpense,
   TripInviteRecord,
+  TripLobbyVisitor,
   TripState,
   TripUpiRequest,
   UserInviteSummary,
@@ -978,7 +979,7 @@ export async function submitOptionalMemberUpi(params: {
   memberId: string;
   memberName: string;
   upiId: string;
-  user: { uid: string; email: string; displayName: string };
+  user?: { uid: string; email: string; displayName: string } | null;
 }): Promise<void> {
   const db = requireDb();
   const cleanUpi = normalizeUpiId(params.upiId);
@@ -986,21 +987,53 @@ export async function submitOptionalMemberUpi(params: {
     throw new Error('Enter a valid UPI ID (example: name@okaxis or 9876543210@ybl).');
   }
   const memberId = sanitizeDocId(params.memberId, 'm');
+  const memberName = clampString(params.memberName, 60, 'Lead');
   const path = `trips/${params.tripId}/upiRequests/${memberId}`;
+  const isSignedInUser = Boolean(params.user && params.user.uid && params.user.email);
   try {
     await setDoc(doc(db, 'trips', params.tripId, 'upiRequests', memberId), {
       memberId,
-      memberName: clampString(params.memberName, 60, 'Lead'),
+      memberName,
       upiId: cleanUpi,
-      submittedByUid: params.user.uid,
-      submittedByName: clampString(params.user.displayName, 80, params.user.email),
-      submittedByEmail: clampString(params.user.email, 160),
+      submittedByUid: isSignedInUser ? params.user!.uid : 'guest',
+      submittedByName: isSignedInUser
+        ? clampString(params.user!.displayName, 80, params.user!.email)
+        : memberName,
+      submittedByEmail: isSignedInUser
+        ? clampString(params.user!.email, 160)
+        : 'guest@lobby',
       status: 'pending',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
     throw handleFirestoreError(err, OperationType.WRITE, path);
+  }
+}
+
+export async function recordLobbyVisitor(params: {
+  tripId: string;
+  memberId: string;
+  memberName: string;
+  user?: { displayName?: string | null; email?: string | null } | null;
+}): Promise<void> {
+  const db = getFirebaseDb();
+  if (!db) return;
+  const memberId = sanitizeDocId(params.memberId, 'm');
+  const memberName = clampString(params.memberName, 60, 'Lead');
+  const hasVerifiedEmail = Boolean(params.user?.email);
+  try {
+    await setDoc(doc(db, 'trips', params.tripId, 'lobbyVisitors', memberId), {
+      memberId,
+      memberName,
+      enteredBy: hasVerifiedEmail
+        ? clampString(params.user?.displayName || params.user?.email || memberName, 80, memberName)
+        : memberName,
+      enteredByEmail: hasVerifiedEmail ? clampString(params.user!.email!, 160) : '',
+      lastEnteredAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking attendance ping — never block entering the lobby
   }
 }
 
@@ -1047,114 +1080,150 @@ export async function rejectUpiRequest(tripId: string, memberId: string): Promis
 export function subscribeOwnerLobbyAdmin(
   tripId: string,
   callbacks: {
-    onEditors: (editors: TripEditorProfile[]) => void;
-    onInvites: (invites: TripInviteRecord[]) => void;
-    onEditRequests: (reqs: TripEditRequest[]) => void;
-    onUpiRequests: (reqs: TripUpiRequest[]) => void;
+    onEditors?: (editors: TripEditorProfile[]) => void;
+    onInvites?: (invites: TripInviteRecord[]) => void;
+    onEditRequests?: (reqs: TripEditRequest[]) => void;
+    onUpiRequests?: (reqs: TripUpiRequest[]) => void;
+    onLobbyVisitors?: (visitors: TripLobbyVisitor[]) => void;
   },
 ): () => void {
   const db = getFirebaseDb();
   if (!db) return () => {};
   const unsubs: Array<() => void> = [];
 
-  unsubs.push(
-    onSnapshot(
-      query(collection(db, 'trips', tripId, 'editorProfiles'), limit(MAX_EDITORS)),
-      (snap) => {
-        callbacks.onEditors(
-          snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              uid: String(data.uid || d.id),
-              displayName: String(data.displayName || 'Co-Editor'),
-              email: String(data.email || ''),
-              ownerId: String(data.ownerId || ''),
-              addedAt: timestampToIso(data.addedAt),
-            };
-          }),
-        );
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/editorProfiles`);
-      },
-    ),
-  );
-
-  unsubs.push(
-    onSnapshot(
-      query(collection(db, 'trips', tripId, 'invites'), limit(20)),
-      (snap) => {
-        callbacks.onInvites(
-          snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              email: String(data.email || d.id),
-              ownerId: String(data.ownerId || ''),
-              createdAt: timestampToIso(data.createdAt),
-            };
-          }),
-        );
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/invites`);
-      },
-    ),
-  );
-
-  unsubs.push(
-    onSnapshot(
-      query(collection(db, 'trips', tripId, 'editRequests'), limit(30)),
-      (snap) => {
-        callbacks.onEditRequests(
-          snap.docs
-            .map((d) => {
+  if (callbacks.onEditors) {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'trips', tripId, 'editorProfiles'), limit(MAX_EDITORS)),
+        (snap) => {
+          callbacks.onEditors?.(
+            snap.docs.map((d) => {
               const data = d.data();
               return {
                 uid: String(data.uid || d.id),
-                displayName: String(data.displayName || 'Visitor'),
+                displayName: String(data.displayName || 'Co-Editor'),
                 email: String(data.email || ''),
-                status: (data.status || 'pending') as TripEditRequest['status'],
-                createdAt: timestampToIso(data.createdAt),
-                updatedAt: timestampToIso(data.updatedAt),
+                ownerId: String(data.ownerId || ''),
+                addedAt: timestampToIso(data.addedAt),
               };
-            })
-            .filter((r) => r.status === 'pending'),
-        );
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/editRequests`);
-      },
-    ),
-  );
+            }),
+          );
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/editorProfiles`);
+        },
+      ),
+    );
+  }
 
-  unsubs.push(
-    onSnapshot(
-      query(collection(db, 'trips', tripId, 'upiRequests'), limit(25)),
-      (snap) => {
-        callbacks.onUpiRequests(
-          snap.docs
-            .map((d) => {
+  if (callbacks.onInvites) {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'trips', tripId, 'invites'), limit(20)),
+        (snap) => {
+          callbacks.onInvites?.(
+            snap.docs.map((d) => {
               const data = d.data();
               return {
-                memberId: String(data.memberId || d.id),
-                memberName: String(data.memberName || 'Lead'),
-                upiId: String(data.upiId || ''),
-                submittedByUid: String(data.submittedByUid || ''),
-                submittedByName: String(data.submittedByName || ''),
-                submittedByEmail: String(data.submittedByEmail || ''),
-                status: (data.status || 'pending') as TripUpiRequest['status'],
+                email: String(data.email || d.id),
+                ownerId: String(data.ownerId || ''),
                 createdAt: timestampToIso(data.createdAt),
-                updatedAt: timestampToIso(data.updatedAt),
               };
-            })
-            .filter((r) => r.status === 'pending'),
-        );
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/upiRequests`);
-      },
-    ),
-  );
+            }),
+          );
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/invites`);
+        },
+      ),
+    );
+  }
+
+  if (callbacks.onEditRequests) {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'trips', tripId, 'editRequests'), limit(30)),
+        (snap) => {
+          callbacks.onEditRequests?.(
+            snap.docs
+              .map((d) => {
+                const data = d.data();
+                return {
+                  uid: String(data.uid || d.id),
+                  displayName: String(data.displayName || 'Visitor'),
+                  email: String(data.email || ''),
+                  status: (data.status || 'pending') as TripEditRequest['status'],
+                  createdAt: timestampToIso(data.createdAt),
+                  updatedAt: timestampToIso(data.updatedAt),
+                };
+              })
+              .filter((r) => r.status === 'pending'),
+          );
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/editRequests`);
+        },
+      ),
+    );
+  }
+
+  if (callbacks.onUpiRequests) {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'trips', tripId, 'upiRequests'), limit(25)),
+        (snap) => {
+          callbacks.onUpiRequests?.(
+            snap.docs
+              .map((d) => {
+                const data = d.data();
+                return {
+                  memberId: String(data.memberId || d.id),
+                  memberName: String(data.memberName || 'Lead'),
+                  upiId: String(data.upiId || ''),
+                  submittedByUid: String(data.submittedByUid || ''),
+                  submittedByName: String(data.submittedByName || ''),
+                  submittedByEmail: String(data.submittedByEmail || ''),
+                  status: (data.status || 'pending') as TripUpiRequest['status'],
+                  createdAt: timestampToIso(data.createdAt),
+                  updatedAt: timestampToIso(data.updatedAt),
+                };
+              })
+              .filter((r) => r.status === 'pending'),
+          );
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/upiRequests`);
+        },
+      ),
+    );
+  }
+
+  if (callbacks.onLobbyVisitors) {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'trips', tripId, 'lobbyVisitors'), limit(MAX_SLOTS)),
+        (snap) => {
+          callbacks.onLobbyVisitors?.(
+            snap.docs
+              .map((d) => {
+                const data = d.data();
+                return {
+                  memberId: String(data.memberId || d.id),
+                  memberName: String(data.memberName || 'Lead'),
+                  enteredBy: String(data.enteredBy || data.memberName || 'Lead'),
+                  enteredByEmail: String(data.enteredByEmail || ''),
+                  lastEnteredAt: timestampToIso(data.lastEnteredAt),
+                };
+              })
+              .sort((a, b) => (b.lastEnteredAt || '').localeCompare(a.lastEnteredAt || '')),
+          );
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, `trips/${tripId}/lobbyVisitors`);
+        },
+      ),
+    );
+  }
 
   return () => {
     for (const u of unsubs) u();
@@ -1178,6 +1247,7 @@ export async function deleteCloudTripPermanently(
     'invites',
     'editRequests',
     'upiRequests',
+    'lobbyVisitors',
   ] as const;
 
   try {

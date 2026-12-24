@@ -1693,7 +1693,6 @@ export default function App() {
             trip={trip}
             initialMemberId={loadConfirmedLobbyMembers()[trip.id] ?? ''}
             googleSession={googleSession}
-            onGoogleSignIn={handleGoogleSignInAction}
             onConfirm={(memberId, submittedUpiMessage) => {
               saveConfirmedLobbyMember(trip.id, memberId);
               setSelectedMemberId(memberId);

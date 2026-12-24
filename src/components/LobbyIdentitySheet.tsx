@@ -8,11 +8,13 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { TripState } from '../types/trip';
-import { submitOptionalMemberUpi } from '../utils/firestoreTrips';
-import { formatGoogleAuthError, GoogleSessionSnapshot } from '../utils/googleAuth';
+import {
+  recordLobbyVisitor,
+  submitOptionalMemberUpi,
+} from '../utils/firestoreTrips';
+import { GoogleSessionSnapshot } from '../utils/googleAuth';
 import { isInrCurrency, isValidUpiId, normalizeUpiId } from '../utils/upi';
 import { BottomSheet } from './BottomSheet';
-import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface LobbyIdentitySheetProps {
   open: boolean;
@@ -20,7 +22,6 @@ interface LobbyIdentitySheetProps {
   trip: TripState;
   initialMemberId?: string;
   googleSession: GoogleSessionSnapshot;
-  onGoogleSignIn: () => Promise<void>;
   onConfirm: (memberId: string, submittedUpiMessage?: string) => void;
 }
 
@@ -30,7 +31,6 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
   trip,
   initialMemberId = '',
   googleSession,
-  onGoogleSignIn,
   onConfirm,
 }) => {
   const cloud = trip.cloud;
@@ -38,7 +38,7 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
 
   const [chosenMemberId, setChosenMemberId] = useState(initialMemberId);
   const [upiInput, setUpiInput] = useState('');
-  const [busy, setBusy] = useState<'auth' | 'submit' | null>(null);
+  const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
     setChosenMemberId(validInitial);
     setUpiInput('');
     setErrorMsg('');
-    setBusy(null);
+    setBusy(false);
   }, [open, initialMemberId, trip.id, trip.members]);
 
   if (!cloud) return null;
@@ -57,19 +57,6 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
   const selectedMember = trip.members.find((m) => m.id === chosenMemberId) ?? null;
   const cleanUpi = normalizeUpiId(upiInput);
   const wantsUpiSubmit = showUpiOption && Boolean(cleanUpi);
-  const needsAuthForUpi = wantsUpiSubmit && !googleSession.user;
-
-  const handleSignIn = async () => {
-    setBusy('auth');
-    setErrorMsg('');
-    try {
-      await onGoogleSignIn();
-    } catch (err) {
-      setErrorMsg(formatGoogleAuthError(err));
-    } finally {
-      setBusy(null);
-    }
-  };
 
   const handleContinue = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -78,47 +65,54 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
       return;
     }
 
-    if (wantsUpiSubmit) {
-      if (!isValidUpiId(cleanUpi)) {
-        setErrorMsg('Enter a valid UPI ID (example: name@okaxis) or leave it blank.');
-        return;
-      }
-      if (!googleSession.user || !googleSession.user.email) {
-        setErrorMsg(
-          'Sign in with Google below to submit your UPI ID for approval, or clear the field to continue read-only.',
-        );
-        return;
-      }
+    if (wantsUpiSubmit && !isValidUpiId(cleanUpi)) {
+      setErrorMsg('Enter a valid UPI ID (example: name@okaxis) or leave it blank.');
+      return;
+    }
 
-      setBusy('submit');
-      setErrorMsg('');
-      try {
+    setBusy(true);
+    setErrorMsg('');
+
+    try {
+      const verifiedUser =
+        googleSession.user && googleSession.user.email
+          ? {
+              uid: googleSession.user.uid,
+              email: googleSession.user.email,
+              displayName: googleSession.user.displayName || googleSession.user.email,
+            }
+          : null;
+
+      await recordLobbyVisitor({
+        tripId: cloud.tripId,
+        memberId: selectedMember.id,
+        memberName: selectedMember.name,
+        user: verifiedUser,
+      });
+
+      if (wantsUpiSubmit) {
         await submitOptionalMemberUpi({
           tripId: cloud.tripId,
           memberId: selectedMember.id,
           memberName: selectedMember.name,
           upiId: cleanUpi,
-          user: {
-            uid: googleSession.user.uid,
-            email: googleSession.user.email,
-            displayName: googleSession.user.displayName || googleSession.user.email,
-          },
+          user: verifiedUser,
         });
         onConfirm(
           selectedMember.id,
           `Joined as ${selectedMember.name}. Optional UPI ID sent for organizer approval.`,
         );
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error ? err.message : 'Could not submit UPI ID right now.',
-        );
-      } finally {
-        setBusy(null);
+        return;
       }
-      return;
-    }
 
-    onConfirm(selectedMember.id);
+      onConfirm(selectedMember.id);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Could not submit UPI ID right now.',
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -133,7 +127,7 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            disabled={Boolean(busy)}
+            disabled={busy}
             onClick={onClose}
             className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#192231] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap"
           >
@@ -141,21 +135,23 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
           </button>
           <button
             type="button"
-            disabled={Boolean(busy) || !selectedMember}
+            disabled={busy || !selectedMember}
             onClick={() => handleContinue()}
             className="flex-1 min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-45 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
           >
-            {busy === 'submit' ? (
+            {busy ? (
               <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-            ) : wantsUpiSubmit && !needsAuthForUpi ? (
+            ) : wantsUpiSubmit ? (
               <Check className="w-4 h-4 shrink-0" />
             ) : (
               <ArrowRight className="w-4 h-4 shrink-0" />
             )}
             <span>
-              {busy === 'submit'
-                ? 'Submitting...'
-                : wantsUpiSubmit && !needsAuthForUpi
+              {busy
+                ? wantsUpiSubmit
+                  ? 'Submitting...'
+                  : 'Entering...'
+                : wantsUpiSubmit
                   ? 'Save UPI & Enter'
                   : 'Continue to Lobby'}
             </span>
@@ -197,7 +193,7 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
             ))}
           </select>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-            Choosing from the organizer&apos;s pre-set list avoids duplicate names and links straight to your balance.
+            No sign-in needed. Choosing your name links straight to your balance and lets the organizer see who entered the lobby.
           </p>
         </div>
 
@@ -210,7 +206,7 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
             >
               <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
               <span>
-                UPI ID <span className="font-normal text-slate-400">(optional)</span>
+                UPI ID <span className="font-normal text-slate-400">(optional, no sign-in)</span>
               </span>
             </label>
 
@@ -235,21 +231,8 @@ export const LobbyIdentitySheet: React.FC<LobbyIdentitySheetProps> = ({
             />
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              Optional — share only if you want one-tap UPI settlement links. The organizer approves and locks it before it appears.
+              Optional — no Google login required. Submissions go to the organizer&apos;s approval list first so nobody can overwrite a locked UPI ID.
             </p>
-
-            {needsAuthForUpi && (
-              <div className="pt-2 border-t border-slate-100 dark:border-white/[0.07] space-y-2">
-                <p className="text-[11px] text-amber-800 dark:text-amber-200 leading-snug">
-                  Quick Google sign-in is required to submit a UPI ID (prevents spoofing). Leave the UPI field blank to enter with no sign-in.
-                </p>
-                <GoogleSignInButton
-                  onClick={handleSignIn}
-                  loading={busy === 'auth'}
-                  className="w-full"
-                />
-              </div>
-            )}
           </div>
         )}
       </form>

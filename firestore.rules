@@ -326,6 +326,29 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidLobbyVisitor(data, memberId) {
+      return data.keys().hasAll([
+          'memberId',
+          'memberName',
+          'enteredBy',
+          'enteredByEmail',
+          'lastEnteredAt'
+        ])
+        && data.keys().hasOnly([
+          'memberId',
+          'memberName',
+          'enteredBy',
+          'enteredByEmail',
+          'lastEnteredAt'
+        ])
+        && data.memberId == memberId
+        && data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 60
+        && data.enteredBy is string && data.enteredBy.size() >= 1 && data.enteredBy.size() <= 80
+        && data.enteredByEmail is string && data.enteredByEmail.size() <= 160
+        && data.lastEnteredAt is timestamp
+        && data.lastEnteredAt == request.time;
+    }
+
     function isInvitedUserAccepting(tripId) {
       return isVerifiedAuth()
         && !(request.auth.uid in resource.data.editorIds)
@@ -580,6 +603,8 @@ service cloud.firestore {
 
       // -----------------------------------------------------------------------
       // Optional Member UPI Submissions (Owner approves & locks on trip.members)
+      // Sign-in is optional — guest submissions go into pending approval queue
+      // and can never directly overwrite approved UPI IDs on trip.members.
       // -----------------------------------------------------------------------
       match /upiRequests/{memberId} {
         allow get: if isValidId(tripId) && isValidId(memberId)
@@ -589,14 +614,23 @@ service cloud.firestore {
           );
         allow list: if isValidId(tripId) && isTripOwner(tripId);
         allow create: if isValidId(tripId) && isValidId(memberId)
-          && isVerifiedAuth()
           && tripExists(tripId)
           && getTrip(tripId).lobbyEnabled == true
           && isValidUpiRequest(request.resource.data, memberId)
-          && request.resource.data.submittedByUid == request.auth.uid
-          && request.resource.data.submittedByEmail == request.auth.token.email
           && request.resource.data.status == 'pending'
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt == request.time
+          && (
+            (
+              isVerifiedAuth()
+              && request.resource.data.submittedByUid == request.auth.uid
+              && request.resource.data.submittedByEmail == request.auth.token.email
+            )
+            || (
+              !isSignedIn()
+              && request.resource.data.submittedByUid == 'guest'
+              && request.resource.data.submittedByEmail == 'guest@lobby'
+            )
+          );
         allow update: if isValidId(tripId) && isValidId(memberId)
           && isValidUpiRequest(request.resource.data, memberId)
           && (
@@ -608,7 +642,7 @@ service cloud.firestore {
               && request.resource.data.submittedByEmail == resource.data.submittedByEmail
               && request.resource.data.createdAt == resource.data.createdAt
             )
-            // Original submitter can revise only while still pending
+            // Original verified submitter can revise only while still pending
             || (
               isVerifiedAuth()
               && resource.data.submittedByUid == request.auth.uid
@@ -618,12 +652,54 @@ service cloud.firestore {
               && request.resource.data.status == 'pending'
               && request.resource.data.createdAt == resource.data.createdAt
             )
+            // Allow re-submitting a fresh pending request only after rejection
+            || (
+              tripExists(tripId)
+              && getTrip(tripId).lobbyEnabled == true
+              && resource.data.status == 'rejected'
+              && request.resource.data.status == 'pending'
+              && request.resource.data.createdAt == request.time
+              && (
+                (
+                  isVerifiedAuth()
+                  && request.resource.data.submittedByUid == request.auth.uid
+                  && request.resource.data.submittedByEmail == request.auth.token.email
+                )
+                || (
+                  !isSignedIn()
+                  && request.resource.data.submittedByUid == 'guest'
+                  && request.resource.data.submittedByEmail == 'guest@lobby'
+                )
+              )
+            )
           );
         allow delete: if isValidId(tripId) && isValidId(memberId)
           && (
             isTripOwner(tripId)
             || (isVerifiedAuth() && resource.data.submittedByUid == request.auth.uid)
           );
+      }
+
+      // -----------------------------------------------------------------------
+      // Live Lobby Visitors (Tracks which family leads entered the Lobby)
+      // -----------------------------------------------------------------------
+      match /lobbyVisitors/{memberId} {
+        allow get, list: if isValidId(tripId) && isTripOwner(tripId);
+        allow create, update: if isValidId(tripId) && isValidId(memberId)
+          && tripExists(tripId)
+          && getTrip(tripId).lobbyEnabled == true
+          && isValidLobbyVisitor(request.resource.data, memberId)
+          && (
+            (
+              isVerifiedAuth()
+              && request.resource.data.enteredByEmail == request.auth.token.email
+            )
+            || (
+              !isSignedIn()
+              && request.resource.data.enteredByEmail == ''
+            )
+          );
+        allow delete: if isValidId(tripId) && isValidId(memberId) && isTripOwner(tripId);
       }
     }
 
