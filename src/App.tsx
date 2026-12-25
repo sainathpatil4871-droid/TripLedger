@@ -1245,6 +1245,52 @@ export default function App() {
     showToast('Expense saved');
   };
 
+  const handleAddLeadWithExpenses = async (
+    newMember: MemberSlot,
+    updatedExpenses: TripExpense[],
+  ): Promise<void> => {
+    const expenseById = new Map(updatedExpenses.map((e) => [e.id, e]));
+    if (activeCloudTripId && cloudActiveTrip) {
+      if (cloudActiveTrip.cloud?.role !== 'owner') return;
+      const nextMembers = [...cloudActiveTrip.members, newMember];
+      setCloudSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
+      // Save updated expenses first so existing splits stay locked before the new member syncs
+      try {
+        await Promise.all(
+          updatedExpenses.map((exp) => saveCloudExpense(activeCloudTripId, exp)),
+        );
+        setCloudActiveTrip((prev) =>
+          prev && prev.id === activeCloudTripId
+            ? {
+                ...prev,
+                members: nextMembers,
+                expenses: prev.expenses.map((e) => expenseById.get(e.id) ?? e),
+                updatedAt: new Date().toISOString(),
+              }
+            : prev,
+        );
+        scheduleCloudHeaderUpdate(activeCloudTripId, 'owner', {
+          members: nextMembers,
+        });
+        showToast(`Added ${newMember.name} without changing previous splits`);
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : 'Failed to update previous expenses.';
+        setCloudSyncStatus({ state: 'error', message: msg });
+        showToast(msg, 'error');
+        throw err instanceof Error ? err : new Error(msg);
+      }
+      return;
+    }
+
+    updateTrip((prev) => ({
+      ...prev,
+      members: [...prev.members, newMember],
+      expenses: prev.expenses.map((e) => expenseById.get(e.id) ?? e),
+    }));
+    showToast(`Added ${newMember.name} without changing previous splits`);
+  };
+
   const handleAddCategory = (categoryName: string) => {
     const clean = categoryName.trim();
     if (!clean) return;
@@ -1889,6 +1935,7 @@ export default function App() {
                 onToggleShowUpiInLobby={handleToggleShowUpiInLobby}
                 onToggleTheme={handleToggleTheme}
                 onUpdateTrip={updateTrip}
+                onAddLeadWithExpenses={handleAddLeadWithExpenses}
                 onReplaceTrip={handleReplaceTrip}
                 onBackToAllTrips={handleBackToWelcome}
                 onDeleteTrip={handleDeleteActiveTrip}

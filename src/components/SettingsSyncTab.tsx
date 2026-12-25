@@ -29,6 +29,7 @@ import {
   MAX_SLOTS,
   MemberSlot,
   TripAnalytics,
+  TripExpense,
   TripState,
 } from '../types/trip';
 import {
@@ -62,6 +63,10 @@ interface SettingsSyncTabProps {
   onToggleShowUpiInLobby?: (show: boolean) => Promise<void>;
   onToggleTheme: (nextTheme?: ThemeMode) => void;
   onUpdateTrip: (updater: (prev: TripState) => TripState) => void;
+  onAddLeadWithExpenses?: (
+    member: MemberSlot,
+    updatedExpenses: TripExpense[],
+  ) => Promise<void>;
   onReplaceTrip: (next: TripState) => void;
   onBackToAllTrips: () => void;
   onDeleteTrip: () => Promise<void> | void;
@@ -82,6 +87,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
   onToggleShowUpiInLobby,
   onToggleTheme,
   onUpdateTrip,
+  onAddLeadWithExpenses,
   onReplaceTrip,
   onBackToAllTrips,
   onDeleteTrip,
@@ -407,6 +413,7 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
         isOwner={isOwner}
         onBack={() => setSubPage('none')}
         onUpdateTrip={onUpdateTrip}
+        onAddLeadWithExpenses={onAddLeadWithExpenses}
       />
     );
   }

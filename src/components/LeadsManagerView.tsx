@@ -17,6 +17,7 @@ import {
   MAX_SLOTS,
   MemberSlot,
   TripAnalytics,
+  TripExpense,
   TripState,
 } from '../types/trip';
 import {
@@ -34,6 +35,10 @@ interface LeadsManagerViewProps {
   isOwner: boolean;
   onBack: () => void;
   onUpdateTrip: (updater: (prev: TripState) => TripState) => void;
+  onAddLeadWithExpenses?: (
+    member: MemberSlot,
+    updatedExpenses: TripExpense[],
+  ) => Promise<void>;
 }
 
 export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
@@ -42,6 +47,7 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
   isOwner,
   onBack,
   onUpdateTrip,
+  onAddLeadWithExpenses,
 }) => {
   const showUpiFields = isInrCurrency(trip.currency);
 
@@ -50,6 +56,7 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
   const [newMemberPhone, setNewMemberPhone] = useState('');
   const [newMemberUpi, setNewMemberUpi] = useState('');
   const [underHeads, setUnderHeads] = useState(0);
+  const [excludePreviousExpenses, setExcludePreviousExpenses] = useState(true);
 
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
   const [editingMemberName, setEditingMemberName] = useState('');
@@ -65,7 +72,7 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
   const [pendingDeleteMember, setPendingDeleteMember] =
     useState<MemberSlot | null>(null);
   const [pendingMemberUpdate, setPendingMemberUpdate] = useState<
-    | { type: 'add'; member: MemberSlot }
+    | { type: 'add'; member: MemberSlot; excludePrevious: boolean }
     | { type: 'rename'; member: MemberSlot; nextName: string }
     | { type: 'headcount'; member: MemberSlot; nextHeadcount: number }
     | null
@@ -145,7 +152,11 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
         : {}),
     };
     setMemberNotice(null);
-    setPendingMemberUpdate({ type: 'add', member: added });
+    setPendingMemberUpdate({
+      type: 'add',
+      member: added,
+      excludePrevious: trip.expenses.length > 0 && excludePreviousExpenses,
+    });
   };
 
   const handleSaveMemberName = (member: MemberSlot) => {
@@ -246,20 +257,97 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
 
     if (action.type === 'add') {
       if (trip.members.length >= MAX_SLOTS) return;
-      onUpdateTrip((prev) => ({
-        ...prev,
-        members: [...prev.members, action.member],
-      }));
+
+      const updatedExpenses: TripExpense[] =
+        action.excludePrevious && trip.expenses.length > 0
+          ? trip.expenses.map((exp) => {
+              const nextPartial: Record<string, number | null> = {};
+              for (const m of trip.members) {
+                if (exp.isPartialSplit) {
+                  const custom = exp.partialHeads[m.id];
+                  nextPartial[m.id] =
+                    custom !== null &&
+                    custom !== undefined &&
+                    !Number.isNaN(custom)
+                      ? Math.max(0, custom)
+                      : m.defaultHeadcount;
+                } else {
+                  nextPartial[m.id] = m.defaultHeadcount;
+                }
+              }
+              nextPartial[action.member.id] = 0;
+              return {
+                ...exp,
+                isPartialSplit: true,
+                partialHeads: nextPartial,
+              };
+            })
+          : [];
+
+      if (updatedExpenses.length > 0 && onAddLeadWithExpenses) {
+        void onAddLeadWithExpenses(action.member, updatedExpenses).catch(
+          (err) => {
+            setMemberNotice({
+              type: 'error',
+              text:
+                err instanceof Error
+                  ? err.message
+                  : 'Lead added, but failed to lock previous expenses.',
+            });
+          },
+        );
+      } else {
+        onUpdateTrip((prev) => {
+          const nextMembers = [...prev.members, action.member];
+          if (!action.excludePrevious || prev.expenses.length === 0) {
+            return { ...prev, members: nextMembers };
+          }
+          return {
+            ...prev,
+            members: nextMembers,
+            expenses: prev.expenses.map((exp) => {
+              const nextPartial: Record<string, number | null> = {};
+              for (const m of prev.members) {
+                if (exp.isPartialSplit) {
+                  const custom = exp.partialHeads[m.id];
+                  nextPartial[m.id] =
+                    custom !== null &&
+                    custom !== undefined &&
+                    !Number.isNaN(custom)
+                      ? Math.max(0, custom)
+                      : m.defaultHeadcount;
+                } else {
+                  nextPartial[m.id] = m.defaultHeadcount;
+                }
+              }
+              nextPartial[action.member.id] = 0;
+              return {
+                ...exp,
+                isPartialSplit: true,
+                partialHeads: nextPartial,
+              };
+            }),
+          };
+        });
+      }
+
       setNewMemberName('');
       setNewMemberPhone('');
       setNewMemberUpi('');
       setUnderHeads(0);
+      setExcludePreviousExpenses(true);
       setShowAddForm(false);
       setMemberNotice({
         type: 'success',
-        text: `Added "${action.member.name}" (${action.member.defaultHeadcount} ${
-          action.member.defaultHeadcount === 1 ? 'head' : 'heads'
-        }).`,
+        text: action.excludePrevious
+          ? `Added "${action.member.name}" (${action.member.defaultHeadcount} ${
+              action.member.defaultHeadcount === 1 ? 'head' : 'heads'
+            }). Previous ${trip.expenses.length} ${
+              trip.expenses.length === 1 ? 'expense was' : 'expenses were'
+            } kept unchanged.`
+          : `Added "${action.member.name}" (${action.member.defaultHeadcount} ${
+              action.member.defaultHeadcount === 1 ? 'head' : 'heads'
+            }) and recalculated splits.`,
       });
       return;
     }
@@ -555,6 +643,25 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
                   </button>
                 ))}
               </div>
+
+              {trip.expenses.length > 0 && (
+                <label className="flex items-start gap-2.5 cursor-pointer select-none rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0B0F17] p-3">
+                  <input
+                    type="checkbox"
+                    checked={excludePreviousExpenses}
+                    onChange={(e) => setExcludePreviousExpenses(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded accent-teal-700 dark:accent-teal-500 shrink-0"
+                  />
+                  <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                    <strong className="text-slate-900 dark:text-white">
+                      Do not include in previous expenses ({trip.expenses.length})
+                    </strong>
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Keeps past splits unchanged — only new expenses added from now on will include this lead.
+                    </span>
+                  </span>
+                </label>
+              )}
 
               <button
                 type="button"
@@ -915,15 +1022,41 @@ export const LeadsManagerView: React.FC<LeadsManagerViewProps> = ({
         }
       >
         {pendingMemberUpdate && (
-          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 flex items-start gap-3">
-            <Users className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
-              {pendingMemberUpdate.type === 'add'
-                ? `Add ${pendingMemberUpdate.member.name} (${pendingMemberUpdate.member.defaultHeadcount} heads) and recalculate Full Group splits?`
-                : pendingMemberUpdate.type === 'rename'
-                  ? `Rename "${pendingMemberUpdate.member.name}" to "${pendingMemberUpdate.nextName}" across this trip?`
-                  : `Update ${pendingMemberUpdate.member.name}'s headcount from ${pendingMemberUpdate.member.defaultHeadcount} to ${pendingMemberUpdate.nextHeadcount}?`}
-            </p>
+          <div className="space-y-3">
+            <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 flex items-start gap-3">
+              <Users className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                {pendingMemberUpdate.type === 'add'
+                  ? pendingMemberUpdate.excludePrevious
+                    ? `Add ${pendingMemberUpdate.member.name} (${pendingMemberUpdate.member.defaultHeadcount} heads) without changing the ${trip.expenses.length} previous expense(s)? Only new expenses will split with them.`
+                    : `Add ${pendingMemberUpdate.member.name} (${pendingMemberUpdate.member.defaultHeadcount} heads) and recalculate all Full Group splits?`
+                  : pendingMemberUpdate.type === 'rename'
+                    ? `Rename "${pendingMemberUpdate.member.name}" to "${pendingMemberUpdate.nextName}" across this trip?`
+                    : `Update ${pendingMemberUpdate.member.name}'s headcount from ${pendingMemberUpdate.member.defaultHeadcount} to ${pendingMemberUpdate.nextHeadcount}?`}
+              </p>
+            </div>
+
+            {pendingMemberUpdate.type === 'add' && trip.expenses.length > 0 && (
+              <label className="flex items-start gap-2.5 cursor-pointer select-none rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0E141E] p-3">
+                <input
+                  type="checkbox"
+                  checked={pendingMemberUpdate.excludePrevious}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setExcludePreviousExpenses(checked);
+                    setPendingMemberUpdate((prev) =>
+                      prev && prev.type === 'add'
+                        ? { ...prev, excludePrevious: checked }
+                        : prev,
+                    );
+                  }}
+                  className="mt-0.5 w-4 h-4 rounded accent-teal-700 dark:accent-teal-500 shrink-0"
+                />
+                <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+                  <strong>Exclude from previous expenses</strong> (leave past splits untouched)
+                </span>
+              </label>
+            )}
           </div>
         )}
       </BottomSheet>
