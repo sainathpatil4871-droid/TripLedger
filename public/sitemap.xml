@@ -1,20 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://tripledger.trip-portal.workers.dev/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://tripledger.trip-portal.workers.dev/og-share.jpg</image:loc>
+      <image:title>Trip Ledger – Group Trip Expense Tracker &amp; Bill Splitter</image:title>
+      <image:caption>Split group and family trip bills by headcount with UPI QR settlements, Live Trip Lobbies, and 5-tab Excel exports.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://tripledger.trip-portal.workers.dev/privacy.html</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://tripledger.trip-portal.workers.dev/terms.html</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>

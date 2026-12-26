@@ -8,3 +8,6 @@ import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/fraunces/500.css';
+import '@fontsource/fraunces/500-italic.css';
+import '@fontsource/fraunces/600.css';

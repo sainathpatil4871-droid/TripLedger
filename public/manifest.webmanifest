@@ -1,10 +1,13 @@
 {
   "name": "Trip Ledger",
   "short_name": "Trip Ledger",
-  "description": "Split trip bills by family headcount, track pool funds & instant settlements, and export 5-tab Excel & PDF reports—100% offline.",
+  "description": "Split group and family trip bills by headcount in INR, USD, EUR, or any currency. Track pool funds, UPI QR, Live Lobbies, and 5-tab Excel or PDF exports—free and offline.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
+  "categories": ["finance", "travel", "productivity"],
   "background_color": "#F5F7F8",
   "theme_color": "#0F766E",
   "icons": [

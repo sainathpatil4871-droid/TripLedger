@@ -14,21 +14,22 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
 
-    <title>Trip Ledger – Group &amp; Family Trip Expense Tracker</title>
+    <title>Trip Ledger – Group Trip Expense Tracker &amp; Bill Splitter</title>
     <meta
       name="description"
-      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
+      content="Split group &amp; family trip bills by headcount in INR, USD, EUR, or any currency. Track pool funds, UPI QR, Live Lobbies &amp; 5-tab Excel/PDF—free &amp; offline."
     />
 
     <!-- OpenGraph Social Preview Card (WhatsApp, Telegram, iMessage, Slack, Discord, Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Trip Ledger" />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="en_IN" />
     <meta property="og:url" content="https://tripledger.trip-portal.workers.dev/" />
-    <meta property="og:title" content="Trip Ledger – Group &amp; Family Trip Expense Tracker" />
+    <meta property="og:title" content="Trip Ledger – Group Trip Expense Tracker &amp; Bill Splitter" />
     <meta
       property="og:description"
-      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
+      content="Split group &amp; family trip bills by headcount in INR, USD, EUR, or any currency. Track pool funds, UPI QR, Live Lobbies &amp; 5-tab Excel/PDF—free &amp; offline."
     />
     <meta
       property="og:image"
@@ -43,15 +44,15 @@
     <meta property="og:image:height" content="768" />
     <meta
       property="og:image:alt"
-      content="Trip Ledger — Offline Group & Family Trip Expense Tracker preview banner"
+      content="Trip Ledger — Group & Family Trip Expense Tracker, UPI QR settlements, Live Lobby, and 5-tab Excel export preview"
     />
 
     <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Trip Ledger – Group &amp; Family Trip Expense Tracker" />
+    <meta name="twitter:title" content="Trip Ledger – Group Trip Expense Tracker &amp; Bill Splitter" />
     <meta
       name="twitter:description"
-      content="Split trip bills by family headcount, track pool funds &amp; instant settlements, and export 5-tab Excel &amp; PDF reports—100% offline, no login required."
+      content="Split group &amp; family trip bills by headcount in INR, USD, EUR, or any currency. Track pool funds, UPI QR, Live Lobbies &amp; 5-tab Excel/PDF—free &amp; offline."
     />
     <meta
       name="twitter:image"
@@ -59,7 +60,7 @@
     />
     <meta
       name="twitter:image:alt"
-      content="Trip Ledger — Offline Group & Family Trip Expense Tracker preview banner"
+      content="Trip Ledger — Group & Family Trip Expense Tracker, UPI QR settlements, Live Lobby, and 5-tab Excel export preview"
     />
 
     <!-- Google Search Site Name Structured Data (Standalone WebSite Schema) -->
@@ -83,25 +84,141 @@
         "alternateName": "TripLedger",
         "url": "https://tripledger.trip-portal.workers.dev/",
         "applicationCategory": "FinanceApplication",
+        "applicationSubCategory": "Travel Expense Tracker & Bill Splitter",
         "operatingSystem": "All",
         "browserRequirements": "Requires JavaScript. Works offline after first load.",
         "isAccessibleForFree": true,
         "inLanguage": "en",
         "image": "https://tripledger.trip-portal.workers.dev/og-share.jpg",
         "screenshot": "https://tripledger.trip-portal.workers.dev/og-share.jpg",
-        "description": "Split trip bills by family headcount, track pool funds & settlements, and export 5-tab Excel & PDF reports—100% offline, no login required.",
+        "description": "Split group and family trip bills by headcount in INR, USD, EUR, or any currency. Track pool funds, UPI QR, Live Lobbies, and 5-tab Excel or PDF exports—free and offline.",
         "featureList": [
           "Split shared travel bills by family lead and headcount up to 20 slots",
           "Track common pool advances alongside direct out-of-pocket expenses",
           "Support partial rider and room splits bounded per family headcount",
+          "Exclude previous expenses when adding a new family lead mid-trip",
+          "Multi-currency support including INR, USD, EUR, GBP, JPY, AUD, and custom symbols",
+          "Instant UPI payment links and QR codes for INR settlements when owing balances",
+          "Optional Cloud Sync with Co-Editor roles and zero-login Live Trip Lobbies",
           "Compute minimum Who-Pays-Whom settlement transfers",
-          "Export 5-tab formula-ready Excel (.xlsx) workbooks and PDF reports offline"
+          "Export 5-tab formula-ready Excel (.xlsx) workbooks with phone and UPI columns plus PDF reports"
         ],
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
         }
+      }
+    </script>
+
+    <!-- Structured Data (Schema.org HowTo) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to split group and family trip bills with Trip Ledger",
+        "description": "Step-by-step workflow to track pool funds, partial splits, Live Trip Lobbies, and minimum settlements for group travel.",
+        "totalTime": "PT2M",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Set Currency & Add Family Leads",
+            "text": "Choose INR, USD, EUR, GBP, or any custom currency symbol. Add each family lead, the number of people travelling under them, plus optional phone numbers and INR UPI IDs."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Record Pool Advances & Partial Splits",
+            "text": "Log upfront common pool deposits alongside direct out-of-pocket bills. Keep full-group expenses automatic or restrict side rides and rooms between 0 and each family's headcount."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Share a Live Trip Lobby or Invite Co-Editors",
+            "text": "Keep trips strictly offline on your device, or turn on Cloud Sync to invite Co-Editors by email and share a zero-login Trip Lobby code so travellers can view their live balance."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Settle Minimum Transfers & Export Excel or PDF",
+            "text": "Review the fewest Who-Pays-Whom payments with direct UPI QR support for INR trips, mark transfers settled, and export a formula-ready 5-tab Excel workbook or printable PDF report."
+          }
+        ]
+      }
+    </script>
+
+    <!-- Structured Data (Schema.org FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Trip Ledger work offline without signing up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every trip can be created, edited, and saved entirely in your browser or on your device with zero account setup. Sign in with Google only if you want Cloud Sync across devices, Co-Editor collaboration, or a Live Trip Lobby."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does splitting by family headcount work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Instead of splitting every bill equally per person or forcing every family to manage separate accounts, you add each family lead with their total headcount (1 lead plus anyone travelling under them). Solo travellers count as 1 head; a family of 4 counts as 4 heads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I split only specific bills with part of the group?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. When logging an expense, switch to a partial split and pick any count between 0 and each family's headcount—for example, when only 2 members from a family join a boat ride or book an extra room."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if I add a new family lead after expenses are already logged?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When adding a lead later in Settings under View Leads, you can keep the exclude previous expenses option checked. Existing expenses are snapshotted with 0 heads for the new lead so past splits remain untouched while future expenses include them automatically."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Trip Ledger support both Indian UPI payments and global currencies?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. For INR trips, you can store optional UPI IDs so travellers who owe money get instant UPI payment links and QR codes directly inside the settlement view. For international trips, pick USD, EUR, GBP, JPY, AUD, or any custom currency symbol."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between a Live Trip Lobby and Co-Editors?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A Live Trip Lobby lets anyone on the trip view balances, expenses, and their personal settlement plan using a shared code with no login required, and lock their own name. Co-Editors sign in with Google after an email invite to help log deposits, bills, and settlements alongside the organizer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is included in the 5-tab Excel workbook export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The exported .xlsx workbook contains five structured sheets—Settings, Pool Contributions, Common Expense Log, Expense & Summary, and Settlement & Live Report—including member phone numbers and UPI IDs plus live formulas you can inspect or re-import anytime."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Trip Ledger free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Trip Ledger is completely free to use for local offline trips, Excel and PDF exports, Cloud Sync, Co-Editors, and Live Trip Lobbies."
+            }
+          }
+        ]
       }
     </script>
 
@@ -130,6 +247,19 @@
   </head>
   <body class="bg-[#F5F7F8] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 antialiased selection:bg-teal-700/15 dark:selection:bg-teal-400/25 selection:text-teal-950 dark:selection:text-teal-100">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:48px auto;padding:0 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#0f172a;">
+        <h1>Trip Ledger – Group Trip Expense Tracker &amp; Bill Splitter</h1>
+        <p>
+          Split group and family trip bills by headcount in INR, USD, EUR, GBP, or any custom currency.
+          Track common pool advances, partial rider or room splits, instant UPI QR settlements for India trips,
+          Live Trip Lobbies, Co-Editor Cloud Sync, and formula-ready 5-tab Excel and PDF reports—free and offline.
+        </p>
+        <p>
+          <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a>
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
