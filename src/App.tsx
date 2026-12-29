@@ -20,6 +20,7 @@ import {
   User,
   Wallet,
 } from 'lucide-react';
+import { BottomSheet } from './components/BottomSheet';
 import { BrandLogo } from './components/BrandLogo';
 import { CombinedReportView } from './components/CombinedReportView';
 import { CreatorOverviewTab } from './components/CreatorOverviewTab';
@@ -81,6 +82,12 @@ import {
   StoredTripsVault,
 } from './utils/storage';
 import { applyTheme, loadTheme, ThemeMode } from './utils/theme';
+import {
+  consumePendingSharedReceipt,
+  parseSharedReceipt,
+  SharedReceiptDraft,
+  SharedReceiptPayload,
+} from './utils/sharedReceipt';
 
 type ActiveWorkspaceTab = TabId | 'report';
 
@@ -188,6 +195,12 @@ export default function App() {
     () => initialSessionRef.current.selectedMemberId,
   );
   const [openAddExpenseRequest, setOpenAddExpenseRequest] = useState(false);
+  const [pendingSharedReceipt, setPendingSharedReceipt] =
+    useState<SharedReceiptPayload | null>(null);
+  const [sharedReceiptDraft, setSharedReceiptDraft] =
+    useState<SharedReceiptDraft | null>(null);
+  const [receiptTripPickerOpen, setReceiptTripPickerOpen] = useState(false);
+  const handledShareIdsRef = useRef<Set<string>>(new Set());
   const [toastNotice, setToastNotice] = useState<{
     text: string;
     tone?: 'default' | 'error';
@@ -629,6 +642,140 @@ export default function App() {
       }
     });
   }, [hydrated, handleEnterLobby, showToast]);
+
+  // Listen for incoming shared UPI receipts (PWA Share Target or Android ACTION_SEND)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.__TRIPLEDGER_SHARE_LISTENER_READY__ = true;
+
+    const acceptPayload = (payload: SharedReceiptPayload | null) => {
+      if (!payload || handledShareIdsRef.current.has(payload.id)) return;
+      handledShareIdsRef.current.add(payload.id);
+      setPendingSharedReceipt(payload);
+    };
+
+    void consumePendingSharedReceipt().then(acceptPayload);
+
+    const handleCustomShare = (evt: Event) => {
+      const detail = (evt as CustomEvent<SharedReceiptPayload>).detail;
+      if (detail) {
+        delete window.__TRIPLEDGER_SHARED_RECEIPT__;
+        acceptPayload(detail);
+      }
+    };
+
+    window.addEventListener('tripledger:shared-receipt', handleCustomShare);
+    return () => {
+      window.__TRIPLEDGER_SHARE_LISTENER_READY__ = false;
+      window.removeEventListener('tripledger:shared-receipt', handleCustomShare);
+    };
+  }, []);
+
+  const editableTripsForReceipt = useMemo(() => {
+    const cloudEditable = cloudTrips
+      .filter((t) => t.cloud?.role !== 'viewer')
+      .map((t) => ({ trip: t, isCloud: true }));
+    const localEditable = vault.trips.map((t) => ({ trip: t, isCloud: false }));
+    return [...cloudEditable, ...localEditable];
+  }, [cloudTrips, vault.trips]);
+
+  const startReceiptParseIntoTrip = useCallback(
+    (payload: SharedReceiptPayload, targetTrip: TripState) => {
+      setReceiptTripPickerOpen(false);
+      setPendingSharedReceipt(null);
+      setActiveTab('expenses');
+      setSharedReceiptDraft({
+        id: payload.id,
+        status: 'parsing',
+      });
+
+      void parseSharedReceipt(payload, {
+        currency: targetTrip.currency,
+        categories: targetTrip.categories,
+        onProgress: (progress) => {
+          setSharedReceiptDraft((prev) =>
+            prev && prev.id === payload.id && prev.status === 'parsing'
+              ? { ...prev, progress }
+              : prev,
+          );
+        },
+      })
+        .then((parsed) => {
+          setSharedReceiptDraft((prev) =>
+            prev && prev.id === payload.id
+              ? { id: payload.id, status: 'ready', parsed }
+              : prev,
+          );
+        })
+        .catch((err) => {
+          const message =
+            err instanceof Error
+              ? err.message
+              : 'Could not read details from this receipt. Enter the amount manually.';
+          setSharedReceiptDraft((prev) =>
+            prev && prev.id === payload.id
+              ? { id: payload.id, status: 'error', error: message }
+              : prev,
+          );
+        });
+    },
+    [],
+  );
+
+  // Route a pending shared UPI receipt straight into the active/selected editable trip
+  useEffect(() => {
+    if (!pendingSharedReceipt || !hydrated) return;
+    if (activeCloudTripId && (!googleSession.ready || cloudLoadingActive)) return;
+    if (googleSession.isSignedIn && loadingCloud && !trip) return;
+
+    if (trip && !isReadOnlyLobby) {
+      startReceiptParseIntoTrip(pendingSharedReceipt, trip);
+      return;
+    }
+
+    if (editableTripsForReceipt.length === 1) {
+      const only = editableTripsForReceipt[0];
+      if (only.isCloud) {
+        commitVault((prev) => ({ ...prev, activeTripId: null }));
+        setCloudActiveTrip(only.trip);
+        setActiveCloudTripId(only.trip.id);
+      } else {
+        setActiveCloudTripId(null);
+        setCloudActiveTrip(null);
+        commitVault((prev) => ({ ...prev, activeTripId: only.trip.id }));
+      }
+      setSelectedMemberId(only.trip.members[0]?.id ?? '');
+      startReceiptParseIntoTrip(pendingSharedReceipt, only.trip);
+      return;
+    }
+
+    if (editableTripsForReceipt.length > 1) {
+      setReceiptTripPickerOpen(true);
+      return;
+    }
+
+    setPendingSharedReceipt(null);
+    showToast(
+      isReadOnlyLobby
+        ? 'Cannot add expenses inside a read-only Lobby. Open one of your trips first.'
+        : 'Create or open a trip first, then share the UPI receipt again.',
+      'error',
+    );
+  }, [
+    pendingSharedReceipt,
+    hydrated,
+    activeCloudTripId,
+    googleSession.ready,
+    googleSession.isSignedIn,
+    cloudLoadingActive,
+    loadingCloud,
+    trip,
+    isReadOnlyLobby,
+    editableTripsForReceipt,
+    commitVault,
+    startReceiptParseIntoTrip,
+    showToast,
+  ]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1546,6 +1693,49 @@ export default function App() {
           onOpenHelp={() => setHelpOpen(true)}
         />
         <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+        <BottomSheet
+          open={receiptTripPickerOpen && Boolean(pendingSharedReceipt)}
+          onClose={() => {
+            setReceiptTripPickerOpen(false);
+            setPendingSharedReceipt(null);
+          }}
+          title="Add Shared Receipt To..."
+          subtitle="Select which trip should receive this UPI payment"
+        >
+          <div className="space-y-2">
+            {editableTripsForReceipt.map(({ trip: t, isCloud }) => (
+              <button
+                key={`${isCloud ? 'c' : 'l'}-${t.id}`}
+                type="button"
+                onClick={() => {
+                  if (!pendingSharedReceipt) return;
+                  if (isCloud) {
+                    commitVault((prev) => ({ ...prev, activeTripId: null }));
+                    setCloudActiveTrip(t);
+                    setActiveCloudTripId(t.id);
+                  } else {
+                    setActiveCloudTripId(null);
+                    setCloudActiveTrip(null);
+                    commitVault((prev) => ({ ...prev, activeTripId: t.id }));
+                  }
+                  setSelectedMemberId(t.members[0]?.id ?? '');
+                  startReceiptParseIntoTrip(pendingSharedReceipt, t);
+                }}
+                className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#131A26] hover:border-teal-600 dark:hover:border-teal-400 text-left flex items-center justify-between gap-3 transition-colors"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                    {t.tripName}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {isCloud ? 'Cloud Trip' : 'Offline Trip'} · {t.currency}
+                  </p>
+                </div>
+                <Receipt className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+              </button>
+            ))}
+          </div>
+        </BottomSheet>
         {toastNotice && (
           <div
             className={`fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl text-white text-xs font-semibold shadow-lg animate-pop-in flex items-center gap-2 ${
@@ -1908,6 +2098,8 @@ export default function App() {
                 onAddCategory={handleAddCategory}
                 openAddRequest={openAddExpenseRequest}
                 onConsumeAddRequest={() => setOpenAddExpenseRequest(false)}
+                sharedReceiptDraft={sharedReceiptDraft}
+                onDismissSharedReceipt={() => setSharedReceiptDraft(null)}
               />
             )}
 
@@ -1962,6 +2154,49 @@ export default function App() {
       )}
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <BottomSheet
+        open={receiptTripPickerOpen && Boolean(pendingSharedReceipt)}
+        onClose={() => {
+          setReceiptTripPickerOpen(false);
+          setPendingSharedReceipt(null);
+        }}
+        title="Add Shared Receipt To..."
+        subtitle="Select which trip should receive this UPI payment"
+      >
+        <div className="space-y-2">
+          {editableTripsForReceipt.map(({ trip: t, isCloud }) => (
+            <button
+              key={`${isCloud ? 'c' : 'l'}-${t.id}`}
+              type="button"
+              onClick={() => {
+                if (!pendingSharedReceipt) return;
+                if (isCloud) {
+                  commitVault((prev) => ({ ...prev, activeTripId: null }));
+                  setCloudActiveTrip(t);
+                  setActiveCloudTripId(t.id);
+                } else {
+                  setActiveCloudTripId(null);
+                  setCloudActiveTrip(null);
+                  commitVault((prev) => ({ ...prev, activeTripId: t.id }));
+                }
+                setSelectedMemberId(t.members[0]?.id ?? '');
+                startReceiptParseIntoTrip(pendingSharedReceipt, t);
+              }}
+              className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#131A26] hover:border-teal-600 dark:hover:border-teal-400 text-left flex items-center justify-between gap-3 transition-colors"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                  {t.tripName}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {isCloud ? 'Cloud Trip' : 'Offline Trip'} · {t.currency}
+                </p>
+              </div>
+              <Receipt className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+            </button>
+          ))}
+        </div>
+      </BottomSheet>
 
       {isReadOnlyLobby && (
         <>

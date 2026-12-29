@@ -41,8 +41,10 @@ export default defineConfig(() => {
           'sitemap.xml',
           'privacy.html',
           'terms.html',
+          'sw-share-target.js',
         ],
         workbox: {
+          importScripts: ['/sw-share-target.js'],
           globPatterns: ['**/*.{js,css,ico,png,jpg,webp,svg,woff,woff2}'],
           navigateFallback: null,
           cleanupOutdatedCaches: true,

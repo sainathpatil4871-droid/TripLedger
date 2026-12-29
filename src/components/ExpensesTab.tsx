@@ -16,6 +16,7 @@ import {
 } from '../types/trip';
 import { formatAmount, round2, todayISO } from '../utils/calculations';
 import { createId } from '../utils/storage';
+import { SharedReceiptDraft } from '../utils/sharedReceipt';
 import { BottomSheet } from './BottomSheet';
 import { SlidingSegmentedControl } from './SlidingSegmentedControl';
 
@@ -27,6 +28,8 @@ interface ExpensesTabProps {
   onAddCategory?: (category: string) => void;
   openAddRequest: boolean;
   onConsumeAddRequest: () => void;
+  sharedReceiptDraft?: SharedReceiptDraft | null;
+  onDismissSharedReceipt?: () => void;
 }
 
 export const ExpensesTab: React.FC<ExpensesTabProps> = ({
@@ -37,6 +40,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   onAddCategory,
   openAddRequest,
   onConsumeAddRequest,
+  sharedReceiptDraft,
+  onDismissSharedReceipt,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
@@ -56,6 +61,14 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
   const [formError, setFormError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [receiptHint, setReceiptHint] = useState<{
+    status: 'parsing' | 'ready';
+    payeeName?: string;
+    message: string;
+  } | null>(null);
+  const descriptionInputRef = React.useRef<HTMLInputElement>(null);
+  const handledDraftIdRef = React.useRef<string | null>(null);
+  const appliedDraftIdRef = React.useRef<string | null>(null);
 
   const activeCategoryFilter =
     categoryFilter === 'ALL' || trip.categories.includes(categoryFilter)
@@ -83,6 +96,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     setPartialHeads(defaults);
     setFormError('');
     setConfirmDelete(false);
+    setReceiptHint(null);
     setSheetOpen(true);
   }, [trip.categories, trip.members]);
 
@@ -92,6 +106,87 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       onConsumeAddRequest();
     }
   }, [openAddRequest, onConsumeAddRequest, openNewExpense]);
+
+  React.useEffect(() => {
+    if (!sharedReceiptDraft) {
+      handledDraftIdRef.current = null;
+      appliedDraftIdRef.current = null;
+      setReceiptHint(null);
+      return;
+    }
+
+    if (handledDraftIdRef.current !== sharedReceiptDraft.id) {
+      handledDraftIdRef.current = sharedReceiptDraft.id;
+      appliedDraftIdRef.current = null;
+      openNewExpense();
+    }
+
+    if (sharedReceiptDraft.status === 'parsing') {
+      setFormError('');
+      const pct =
+        typeof sharedReceiptDraft.progress === 'number' && sharedReceiptDraft.progress > 0
+          ? ` (${sharedReceiptDraft.progress}%)`
+          : '';
+      setReceiptHint({
+        status: 'parsing',
+        message: `Reading shared UPI receipt on device${pct}...`,
+      });
+      return;
+    }
+
+    if (sharedReceiptDraft.status === 'error') {
+      setReceiptHint(null);
+      setFormError(
+        sharedReceiptDraft.error ||
+          'Could not read details from this receipt. Enter the amount manually.',
+      );
+      return;
+    }
+
+    if (
+      sharedReceiptDraft.status === 'ready' &&
+      sharedReceiptDraft.parsed &&
+      appliedDraftIdRef.current !== sharedReceiptDraft.id
+    ) {
+      appliedDraftIdRef.current = sharedReceiptDraft.id;
+      const p = sharedReceiptDraft.parsed;
+      if (p.amount !== null && Number.isFinite(p.amount) && p.amount > 0) {
+        setAmount(String(p.amount));
+      }
+      if (p.date) {
+        setDate(p.date);
+      }
+      if (p.notes) {
+        setNotes(p.notes);
+      }
+      if (
+        p.suggestedCategory &&
+        trip.categories.some(
+          (c) => c.toLowerCase() === p.suggestedCategory.toLowerCase(),
+        )
+      ) {
+        const matched = trip.categories.find(
+          (c) => c.toLowerCase() === p.suggestedCategory.toLowerCase(),
+        );
+        if (matched) {
+          setCategory(matched);
+          setAddingCustomCat(false);
+        }
+      }
+      setFormError('');
+      setReceiptHint({
+        status: 'ready',
+        payeeName: p.payeeName || undefined,
+        message:
+          p.amount !== null
+            ? 'Receipt details prefilled — write the expense name and choose the split.'
+            : 'Receipt info added to notes — check amount, write the expense name, and choose the split.',
+      });
+      window.setTimeout(() => {
+        descriptionInputRef.current?.focus();
+      }, 120);
+    }
+  }, [sharedReceiptDraft, openNewExpense, trip.categories]);
 
   const openEditExpense = (exp: TripExpense) => {
     setEditingId(exp.id);
@@ -120,6 +215,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     setPartialHeads(heads);
     setFormError('');
     setConfirmDelete(false);
+    setReceiptHint(null);
     setSheetOpen(true);
   };
 
@@ -205,6 +301,8 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
         partialHeads: partialMap,
       });
       setSheetOpen(false);
+      setReceiptHint(null);
+      onDismissSharedReceipt?.();
     } catch (err) {
       setFormError(
         err instanceof Error
@@ -355,7 +453,11 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       <BottomSheet
         open={sheetOpen}
         onClose={() => {
-          if (!saving) setSheetOpen(false);
+          if (!saving) {
+            setSheetOpen(false);
+            setReceiptHint(null);
+            onDismissSharedReceipt?.();
+          }
         }}
         title={editingId ? 'Edit Expense' : 'Add Trip Expense'}
         subtitle={
@@ -436,6 +538,23 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           autoComplete="off"
           className="space-y-4"
         >
+          {receiptHint && (
+            <div
+              className={`p-3 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+                receiptHint.status === 'parsing'
+                  ? 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.10] text-slate-700 dark:text-slate-200'
+                  : 'bg-teal-50 dark:bg-teal-500/12 border-teal-200/80 dark:border-teal-400/30 text-teal-900 dark:text-teal-200'
+              }`}
+            >
+              {receiptHint.status === 'parsing' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-700 dark:text-teal-400 shrink-0" />
+              ) : (
+                <Receipt className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+              )}
+              <span>{receiptHint.message}</span>
+            </div>
+          )}
+
           {formError && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs font-medium text-rose-800 dark:text-rose-300">
               {formError}
@@ -494,13 +613,22 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
               </span>
             </label>
             <input
+              ref={descriptionInputRef}
               id="exp-desc"
               type="text"
               autoComplete="off"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Highway Toll, Beach Shack Lunch"
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              placeholder={
+                receiptHint?.payeeName
+                  ? `e.g., Paid to ${receiptHint.payeeName} — enter expense name`
+                  : 'e.g., Highway Toll, Beach Shack Lunch'
+              }
+              className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border bg-white dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
+                receiptHint?.status === 'ready' && !description.trim()
+                  ? 'border-teal-600 dark:border-teal-400 ring-2 ring-teal-700/15 dark:ring-teal-400/20'
+                  : 'border-slate-300 dark:border-white/[0.12]'
+              }`}
             />
           </div>
 
